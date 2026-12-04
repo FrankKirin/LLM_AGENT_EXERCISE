@@ -198,6 +198,10 @@ build-backend = "uv_build"
 asyncio_mode = "auto"
 pythonpath = ["."]
 
+[[tool.uv.index]]
+url = "https://mirrors.aliyun.com/pypi/simple/"
+default = true
+
 [dependency-groups]
 dev = [
     "aiosqlite>=0.22.1",
