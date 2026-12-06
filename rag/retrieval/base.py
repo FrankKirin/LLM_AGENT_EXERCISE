@@ -1,5 +1,7 @@
 from abc import ABC, abstractmethod
+
 from rag.schemas.retrieval import RetrievalResponse
+
 
 # 抽象基类，为所有检索器定制一个统一的标准接口
 class BaseRetriever(ABC):

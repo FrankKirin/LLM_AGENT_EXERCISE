@@ -4,12 +4,18 @@
 重复绑定同一个租户+插件，校验唯一约束抛出异常
 查询租户已启用的全部插件列表
 """
+from uuid import uuid4
+
 import pytest
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+
 from core.saas_platform.models.plugin import AgentPlugin, TenantPluginRel
 
+
 async def test_create_plugin_and_bind_tenant(async_session):
+    tenant_id = uuid4()
+
     # 新建平台功能插件
     plugin = AgentPlugin(
         plugin_key="document_summary_agent",
@@ -23,7 +29,7 @@ async def test_create_plugin_and_bind_tenant(async_session):
 
     # 租户启用插件
     rel = TenantPluginRel(
-        tenant_id="tenant_test_001",
+        tenant_id=tenant_id,
         plugin_id=plugin.id,
         plugin_config={"max_token": 1024}
     )
@@ -32,7 +38,7 @@ async def test_create_plugin_and_bind_tenant(async_session):
 
     # 重复绑定触发唯一索引报警
     rel_dup = TenantPluginRel(
-        tenant_id="tenant_test_001",
+        tenant_id=tenant_id,
         plugin_id=plugin.id,
     )
     async_session.add(rel_dup)
@@ -42,7 +48,7 @@ async def test_create_plugin_and_bind_tenant(async_session):
 
     # 查询租户可用插件
     res = await async_session.execute(
-        select(AgentPlugin).join(TenantPluginRel).where(TenantPluginRel.tenant_id=="tenant_test_001")
+        select(AgentPlugin).join(TenantPluginRel).where(TenantPluginRel.tenant_id == tenant_id)
     )
     plugins = res.scalars().all()
     assert len(plugins) == 1

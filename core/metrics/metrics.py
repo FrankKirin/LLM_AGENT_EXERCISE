@@ -41,3 +41,42 @@ AGENT_ESCALATION_DECISIONS = Counter(
     "agent_escalation_decisions_total",
     "Agent 判断需要转人工的累计次数",
 )
+
+# 4. LLM / Tool / Agent 细粒度指标（手动埋点）
+AGENT_LLM_CALLS = Counter(
+    "agent_llm_calls_total",
+    "LLM 调用总数",
+    ["model", "status"],
+)
+
+AGENT_LLM_TOKENS = Counter(
+    "agent_llm_tokens_total",
+    "LLM Token 消耗",
+    ["model", "token_type"],
+)
+
+AGENT_LLM_DURATION = Histogram(
+    "agent_llm_duration_seconds",
+    "LLM 调用延迟(秒)",
+    ["model"],
+    buckets=[0.5, 1, 2, 5, 10, 30, 60],
+)
+
+AGENT_TOOL_CALLS = Counter(
+    "agent_tool_calls_total",
+    "工具调用总数",
+    ["tool_name", "status"],
+)
+
+AGENT_ERRORS = Counter(
+    "agent_errors_total",
+    "错误总数",
+    ["error_type", "endpoint"],
+)
+
+AGENT_ITERATION_COUNT = Histogram(
+    "agent_iterations",
+    "Agent 迭代轮次",
+    ["agent_type"],
+    buckets=[1, 2, 3, 5, 8, 10],
+)

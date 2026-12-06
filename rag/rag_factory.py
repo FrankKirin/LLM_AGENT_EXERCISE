@@ -1,40 +1,52 @@
-from rag.retrieval.vector_retriever import (
-    SemanticRetriever, KeywordRetriever, HybridRetriever, MMRRetriever
-)
+from collections.abc import Sequence
+
+from langchain_core.documents import Document
+
+from core.rag_vector_store import get_vector_store
+from rag.indexes.bm25 import build_bm25_retriever
 from rag.retrieval.service import RetrievalService
-from rag.vectorstore.chroma import get_vector_store
-# from rag.
+from rag.retrieval.vector_retriever import (
+    HybridRetriever,
+    KeywordRetriever,
+    MMRRetriever,
+    SemanticRetriever,
+)
 from rag.tools.retrieval_tools import build_retrieval_tools as create_retrieval_tools
 
-def build_retrieval_service() -> RetrievalService:
-    semantic_retriever = SemanticRetriever(
-        vector_store = get_vector_store()
-    )
 
-    # keyword_retriever = KeywordRetriever(
-    #     bm25_retriever = bm25_retriever
-    # )
+def _load_all_documents() -> list[Document]:
+    data = get_vector_store().get(include=["documents", "metadatas"])
+    return [
+        Document(page_content=content, metadata=metadata or {})
+        for content, metadata in zip(data["documents"], data["metadatas"])
+    ]
 
-    mmr_retriever = MMRRetriever(
-        vector_store=get_vector_store()
-    )
 
-    hybird_retriever = HybridRetriever(
-        semantic_retriever=get_vector_store()
-        keyword_retriever=keyword_retriever()
-    )
+def build_retrieval_service(
+    documents: Sequence[Document] | None = None,
+) -> RetrievalService:
+    """构建检索服务。
 
+    documents 为空时，从向量库读取全部文档用于构建 BM25 索引；
+    向量库也为空时，keyword / hybrid 策略不可用。
+    """
+    store = get_vector_store()
+    semantic = SemanticRetriever(vector_store=store)
+    mmr = MMRRetriever(vector_store=store)
+
+    docs = list(documents) if documents else _load_all_documents()
+    keyword = hybrid = None
+    if docs:
+        keyword = KeywordRetriever(bm25_retriever=build_bm25_retriever(docs))
+        hybrid = HybridRetriever(semantic, keyword)
 
     return RetrievalService(
-        semantic_retriever=semantic_retriever,
-        # keyword_retriever=keyword_retriever
-        hybrid_retriever=hybird_retriever,
-        mmr_retriever=mmr_retriever,
+        semantic_retriever=semantic,
+        keyword_retriever=keyword,
+        hybrid_retriever=hybrid,
+        mmr_retriever=mmr,
     )
+
 
 def build_retrieval_tools():
-    retrieval_service = build_retrieval_service()
-
-    return create_retrieval_tools(
-        retrieval_service
-    )
+    return create_retrieval_tools(build_retrieval_service())

@@ -1,7 +1,7 @@
-from query_understanding import (
+from examples.rag.query_understanding import (
     QuerySlots,
-    get_missing_required_slots,
     build_metadata_filter,
+    get_missing_required_slots,
 )
 
 
@@ -57,7 +57,7 @@ def test_metadata_filter_is_disabled_by_default():
 
     metadata_filter = build_metadata_filter(
         slots=slots,
-        enabled_metadata_fields=set(),
+        enable_metadata_fields=set(),
     )
 
     assert metadata_filter is None
@@ -72,7 +72,7 @@ def test_metadata_filter_is_generated_when_enabled():
 
     metadata_filter = build_metadata_filter(
         slots=slots,
-        enabled_metadata_fields={"product_model"},
+        enable_metadata_fields={"product_model"},
     )
 
     assert metadata_filter == {
@@ -92,7 +92,7 @@ def test_multiple_metadata_filters_use_and():
 
     metadata_filter = build_metadata_filter(
         slots=slots,
-        enabled_metadata_fields={
+        enable_metadata_fields={
             "product_brand",
             "product_model",
         },

@@ -45,6 +45,7 @@ class KeywordRetriever(BaseRetriever):
         self,
         query: str,
         top_k: int=5,
+        **kwargs,
     )->RetrievalResponse:
 
         docs = self.bm25_retriever.invoke(query)
@@ -127,7 +128,7 @@ class HybridRetriever(BaseRetriever):
             query,
             top_k = top_k,
         )
-        keyword_result = self.key_word_retriever.search(
+        keyword_result = self.keyword_retriever.search(
             query,
             top_k = top_k,
         )
@@ -140,7 +141,7 @@ class HybridRetriever(BaseRetriever):
 
         return RetrievalResponse(
             query=query,
-            strategy="hybird",
+            strategy="hybrid",
             results=merged,
         )
 

@@ -1,8 +1,10 @@
 # 路由具体实现
-from pydantic import BaseModel
+import json
+
 from fastapi import APIRouter, HTTPException
-from typing import List, Dict
 from fastapi.responses import StreamingResponse
+from pydantic import BaseModel
+
 from core.llm_client import llm_stream_chat
 from core.logger import logger
 
@@ -11,31 +13,34 @@ router = APIRouter(prefix="/chat", tags=["对话接口"])
 
 # 会校验前端传的json是否符合format
 class ChatRequest(BaseModel):
-    messages: List[Dict[str, str]]
+    messages: list[dict[str, str]]
+
 
 def stream_generator(messages):
-    # 用请求参数调用流式接口，strem保存respnose
+    # 用请求参数调用流式接口，stream保存response
     # token_usage会在最后一个Done之前发送，并且这个choices内容是空数组
     try:
-        stream = llm_stream_chat(messages)
-        total_tokens = None
-        for chunk in stream:
+        for chunk in llm_stream_chat(messages):
             if chunk.choices and chunk.choices[0].delta.content:
                 content = chunk.choices[0].delta.content
                 # SSE标准格式
                 yield f"data: {content}\n\n"
-                # yield f"data: {content}\n"
-            # SSE流结束标志
-            if not chunk.choices[0].delta.content and chunk.usage:   # 方式1: 标准防御性写法
-                total_tokens = chunk.usage.total_tokens
-                print(f"本次使用的tokens数为:{total_tokens}")
-            yield "data: [DONE]\n\n"
-            # yield "data: [DONE]\n"
-    except Exception as e:
-        # 错误放在error关键词参数中
+
+            # usage-only 的最后一个 chunk，choices 是空数组
+            if chunk.usage:
+                yield "event: usage\ndata: " + json.dumps(
+                    {"total_tokens": chunk.usage.total_tokens},
+                    ensure_ascii=False,
+                ) + "\n\n"
+
+        # SSE流结束标志，只在流结束时发送一次
+        yield "data: [DONE]\n\n"
+    except Exception as e:  # noqa: BLE001  SSE 建立后只能通过事件返回错误
+        # 用yield，而不是raise：SSE连接建立后不能再返回新的HTTP响应
         logger.error("流式输出异常", error=str(e))
-        # 用yield，而不是raise，SSE核心限制：连接建立后，不能再返回新的HTTP响应, 所以不用raise，用yield
-        yield f"data: [ERROR]{str(e)}\n\n"
+        yield "event: error\ndata: " + json.dumps(
+            {"message": str(e)}, ensure_ascii=False
+        ) + "\n\n"
 
 
 @router.post("/stream")
@@ -43,9 +48,12 @@ async def chat_stream(req: ChatRequest):
     try:
         return StreamingResponse(
             stream_generator(req.messages),
-            media_type="text/event-stream"
+            media_type="text/event-stream",
+            headers={
+                "Cache-Control": "no-cache",
+                "X-Accel-Buffering": "no",
+            },
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  统一转成 HTTP 500
         logger.error("对话接口顶层异常", error=str(e))
-        raise HTTPException(status_code=500, detail=f"服务异常：{str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"服务异常：{e!s}")

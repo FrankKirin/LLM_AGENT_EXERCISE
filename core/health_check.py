@@ -1,6 +1,8 @@
+import time
+
 from fastapi import APIRouter
 from pydantic import BaseModel
-import time
+
 from core.config import settings
 
 router = APIRouter(tags=["健康检查"])
@@ -40,7 +42,7 @@ async def readiness_check():
     try:
         _ = settings.llm_base_url
         checks["config"] = "ok"
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  就绪检查需要吞掉异常并记录
         checks["config"] = f"error: {e}"
         all_healthy = False
 
@@ -48,7 +50,11 @@ async def readiness_check():
     try:
         import psutil
         mem_percent = psutil.virtual_memory().percent
-        checks["memory"] = f"ok ({mem_percent}%)" if mem_percent < 90 else f"warning (mem_percent)%"
+        checks["memory"] = (
+            f"ok ({mem_percent}%)"
+            if mem_percent < 90
+            else f"warning ({mem_percent}%)"
+        )
     except ImportError:
         checks["memory"] = "skipped"
 

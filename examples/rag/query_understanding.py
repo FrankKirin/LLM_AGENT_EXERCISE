@@ -140,6 +140,8 @@ def build_metadata_filter(
         if slot_value is None:
             continue
 
+        conditions.append({metadata_field: {"$eq": slot_value}})
+
     if not conditions:  # 一个条件都没有，不过滤，纯语义检索
         return None
 

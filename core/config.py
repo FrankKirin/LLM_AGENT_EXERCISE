@@ -1,9 +1,12 @@
-from pydantic_settings import BaseSettings, SettingsConfigDict
-from pydantic import SecretStr, Field, field_validator
 import os
-from pathlib import Path
 from enum import Enum
 from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+from pydantic import Field, SecretStr, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
 
 class Environment(str, Enum):
     # 环境枚举
@@ -84,17 +87,28 @@ class Settings(BaseSettings):
         return v
 
 # 第一次调用get_settings会创建settings对象，后面都是用缓存的对象
-@lru_cache()
+@lru_cache
 def get_settings() -> Settings:
-    return Settings()
+    s = Settings()
+    # Langchain底层只去os.environ里查信息，统一在这里写入
+    os.environ["LANGSMITH_TRACING"] = str(s.langsmith_tracing)
+    os.environ["LANGSMITH_API_KEY"] = s.langsmith_api_key
+    os.environ["LANGSMITH_PROJECT"] = s.langsmith_project
+    return s
 
-# 如果 .env里缺少任何一个必填项（比如忘了写 LLM_API_KEY），程序会立刻报错并停止运行，防止带着错误配置启动服务。
-settings = get_settings()
 
-# # Langchain底层只去os.environ里查信息
-os.environ["LANGSMITH_TRACING"] = str(settings.langsmith_tracing)
-os.environ["LANGSMITH_API_KEY"] = settings.langsmith_api_key
-os.environ["LANGSMITH_PROJECT"] = settings.langsmith_project
+class _LazySettings:
+    """导入时不触发校验；首次访问属性时才加载并 fail-fast。
+
+    这样单元测试可以只 import 模块，不必提前准备完整 .env。
+    """
+
+    def __getattr__(self, item: str) -> Any:
+        return getattr(get_settings(), item)
+
+
+# 如果 .env里缺少任何一个必填项（比如忘了写 LLM_API_KEY），首次访问配置属性时会立刻报错并停止运行。
+settings = _LazySettings()
 
 """
 快速失败（Fail Fast）：与其等到调用 llm.invoke() 时收到 DeepSeek/OpenAI 返回的 401 Unauthorized 报错（日志难查），

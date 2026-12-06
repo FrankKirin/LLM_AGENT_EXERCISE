@@ -11,3 +11,5 @@ class RAGService:
         vector_store: VectorStore,
         top_k: int=4,
     ):
+        # TODO: 待补充实现
+        raise NotImplementedError
