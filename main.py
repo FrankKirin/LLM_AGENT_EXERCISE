@@ -21,6 +21,7 @@ from infra.checkpointer import init_pg_checkpointer
 from infra.health_check import router as health_router
 from infra.logger import logger
 from infra.metrics import MetricsMiddleware, get_metrics_response
+from infra.middleware.tenant_middleware import TenantResolutionMiddleware
 from infra.saas_platform.api import router as saas_router
 
 
@@ -41,6 +42,8 @@ def create_app() -> FastAPI:
     app = FastAPI(title="LLM Agent Exercise API", lifespan=lifespan)
 
     app.add_middleware(MetricsMiddleware)
+    # 租户解析最先执行：tenant_id 就绪是后续配额/记忆/检索的前提
+    app.add_middleware(TenantResolutionMiddleware)
 
     for router in (
         health_router,
