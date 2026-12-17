@@ -6,6 +6,7 @@ Agentic rag是将不同检索策略封装成工具，让智能体选择调用
 """
 import json
 import operator
+from functools import lru_cache
 from typing import Annotated, TypedDict
 
 from langchain.messages import (
@@ -15,10 +16,10 @@ from langchain.messages import (
     SystemMessage,
 )
 from langchain_core.tools import StructuredTool
-from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.prebuilt import ToolNode
 
+from core.checkpointer import get_checkpointer
 from core.lc_baseline import llm
 from core.logger import logger
 from rag.rag_factory import build_retrieval_service
@@ -328,6 +329,12 @@ def route_after_evaluation(state: AgenticRAGState):
         return "generate_answer"
     return "query_rewrite"
 
+@lru_cache
+def get_agentic_rag_graph():
+    """模块级单例：首次构建后复用，进程内零重复构建。"""
+    return build_agentic_rag_graph()
+
+
 def build_agentic_rag_graph():
     workflow = StateGraph(AgenticRAGState)
 
@@ -348,7 +355,7 @@ def build_agentic_rag_graph():
     )
     workflow.add_edge("generate_answer", END)
 
-    checkpointer = MemorySaver()
+    checkpointer = get_checkpointer()
 
     return workflow.compile(checkpointer=checkpointer)
 

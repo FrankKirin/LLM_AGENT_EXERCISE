@@ -1,5 +1,5 @@
 from fastapi import APIRouter
-from core.multi_agent import build_multi_agent_graph
+from core.multi_agent import get_multi_agent_graph
 from core.human_loop import build_human_loop_graph, human_approve, human_reject
 from pydantic import BaseModel
 from core.logger import logger
@@ -16,7 +16,7 @@ class TaskRequest(BaseModel):
 async def submit_multi_agent_task(req: TaskRequest):
     """根据用户请求，返回多个agent做好的report
     """
-    graph = build_multi_agent_graph()
+    graph = get_multi_agent_graph()
 
     result = await graph.ainvoke(
         {

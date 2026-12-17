@@ -1,14 +1,16 @@
-from core.config import settings
-import operator
-from langgraph.checkpoint.memory import MemorySaver
-from typing import TypedDict, Annotated
-from langchain.messages import AnyMessage, AIMessage, HumanMessage, SystemMessage
-from core.logger import logger
-from langgraph.graph import StateGraph, END, START
-from langgraph.checkpoint.memory import MemorySaver
-from core.lc_baseline import llm
 import json
+import operator
+from functools import lru_cache
+from typing import Annotated, TypedDict
+
+from langchain.messages import AIMessage, AnyMessage, HumanMessage, SystemMessage
+from langgraph.graph import END, START, StateGraph
 from rich import print
+
+from core.checkpointer import get_checkpointer
+from core.lc_baseline import llm
+from core.logger import logger
+
 
 class MultiAgentState(TypedDict):
     messages: Annotated[list[AnyMessage], operator.add]
@@ -179,6 +181,12 @@ async def report_aggregate_node(state: MultiAgentState):
         "messages": [AIMessage(content=response.content)]
     }
 
+@lru_cache
+def get_multi_agent_graph():
+    """模块级单例：首次构建后复用，进程内零重复构建。"""
+    return build_multi_agent_graph()
+
+
 def build_multi_agent_graph():
     workflow = StateGraph(MultiAgentState)
 
@@ -204,9 +212,7 @@ def build_multi_agent_graph():
 
     workflow.add_edge("report_aggregate", END)
 
-    # checkpointer = MemorySaver()
-    # graph = workflow.compile(checkpointer=checkpointer)
-    graph = workflow.compile()
+    graph = workflow.compile(checkpointer=get_checkpointer())
 
 
     print("*"*50 + "agent graph架构图" + "*"*50)

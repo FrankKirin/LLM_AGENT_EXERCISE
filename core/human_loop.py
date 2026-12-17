@@ -1,12 +1,13 @@
-import asyncio
-from core.config import settings
-from typing import TypedDict, Annotated
 import operator
-from langchain.messages import AnyMessage, AIMessage, ToolMessage, HumanMessage
+from functools import lru_cache
+from typing import Annotated, TypedDict
+
+from langchain.messages import AIMessage, AnyMessage, HumanMessage
+from langgraph.graph import END, START, StateGraph
 from rich import print
+
+from core.checkpointer import get_checkpointer
 from core.lc_baseline import llm
-from langgraph.graph import START, END, StateGraph
-from langgraph.checkpoint.memory import MemorySaver
 
 
 class HumanLoopState(TypedDict):
@@ -69,6 +70,12 @@ def route_after_review(state: HumanLoopState):
         return "adjust"
     return END
 
+@lru_cache
+def get_human_loop_graph():
+    """模块级单例：首次构建后复用，进程内零重复构建。"""
+    return build_human_loop_graph()
+
+
 def build_human_loop_graph():
     workflow = StateGraph(HumanLoopState)
 
@@ -87,7 +94,7 @@ def build_human_loop_graph():
 
     workflow.add_edge("adjust", "human_review")
 
-    checkpointer = MemorySaver()
+    checkpointer = get_checkpointer()
 
     return workflow.compile(
         checkpointer=checkpointer,

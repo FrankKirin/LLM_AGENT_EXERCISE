@@ -13,7 +13,7 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from core.memory_manager import memory_manager
-from core.agentic_rag import build_agentic_rag_graph
+from core.agentic_rag import get_agentic_rag_graph
 from langchain.messages import HumanMessage, AIMessage
 
 
@@ -45,7 +45,7 @@ async def agentic_rag_chat(req: ChatReqeust):
     请结合用户背景和问题，进行检索和问答
     """
     # 构建Agentic Rag
-    graph = build_agentic_rag_graph()
+    graph = get_agentic_rag_graph()
     config = {"configurable": {"thread_id": f"{req.user_id}_{req.session_id}"}}
 
     try:

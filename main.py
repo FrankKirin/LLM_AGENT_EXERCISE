@@ -3,6 +3,9 @@ from dotenv import load_dotenv
 # 必须在导入 core.* 之前加载 .env，否则配置会先被读取
 load_dotenv()
 
+import os
+from contextlib import asynccontextmanager
+
 import uvicorn
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
@@ -14,14 +17,28 @@ from api.graph_agent_router import router as graph_agent_router
 from api.multi_agent_router import router as multi_agent_router
 from api.rag_router import router as rag_router
 from api.tool_router import router as tool_router
+from core.checkpointer import init_pg_checkpointer
 from core.health_check import router as health_router
 from core.logger import logger
 from core.metrics import MetricsMiddleware, get_metrics_response
 from core.saas_platform.api import router as saas_router
 
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """启动时初始化 PG checkpointer（DATABASE_URL 为 postgres 才生效）。
+
+    无 PG 配置时为空操作——checkpointer 工厂回退 InMemorySaver，
+    本地与测试零成本。
+    """
+    if os.getenv("DATABASE_URL", "").startswith("postgresql"):
+        await init_pg_checkpointer()
+        logger.info("Postgres checkpointer 初始化完成")
+    yield
+
+
 def create_app() -> FastAPI:
-    app = FastAPI(title="LLM Agent Exercise API")
+    app = FastAPI(title="LLM Agent Exercise API", lifespan=lifespan)
 
     app.add_middleware(MetricsMiddleware)
 
