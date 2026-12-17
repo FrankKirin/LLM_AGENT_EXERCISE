@@ -159,13 +159,26 @@ class MemoryManager:
                     for m in memories
                 ]
                 if docs:
-                    self.long_term.add_documents(docs)
+                    self.add_long_term_memories(docs)
                     logger.info("长期记忆提取完成", count=len(docs))
                 return memories # 把提取结果给调用方
         except json.JSONDecodeError as e:
             logger.error("长期记忆提取失败", error=str(e))
 
         return []
+
+    def add_long_term_memories(self, documents: list[Document]) -> int:
+        """长期记忆的公开写入入口（写入时统一携带 user_id metadata）。
+
+        输入：待写入的 Document 列表
+        处理：空列表直接跳过；否则写入向量库
+        输出：实际写入条数
+        """
+        if not documents:
+            return 0
+        self.long_term.add_documents(documents)
+        logger.info("长期记忆写入完成", count=len(documents))
+        return len(documents)
 
     # 记忆检索
     # 检索长期记忆(事实和偏好)，中期记忆(会话摘要)组合成上下文，注入到智能体

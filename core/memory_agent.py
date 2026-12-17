@@ -173,13 +173,13 @@ def save_memories_node(state: MemoryAgentState):
             page_content=mem.get("content", ""),
             metadata={
                 "user_id": state["user_id"],
-                "importtance": mem.get("importance", "medium"),
-                "memory_type": "long_term_memory",
+                "importance": mem.get("importance", "medium"),
+                "type": "long_term_memory",
             }
         )
         for mem in memories
     ]
-    memory_manager.long_term.add_documents(document)
+    memory_manager.add_long_term_memories(document)
 
     return {
         "messages": [AIMessage(content="新的长期记忆保存成功")]
