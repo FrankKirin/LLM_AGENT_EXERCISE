@@ -2,8 +2,8 @@ from uuid import uuid4
 
 import pytest
 
-from core.saas_platform.context.tool_context import ToolContext
-from core.saas_platform.tool_market.dynamic_tool_builder import build_dynamic_tool
+from infra.saas_platform.context.tool_context import ToolContext
+from infra.saas_platform.tool_market.dynamic_tool_builder import build_dynamic_tool
 
 TEST_TOOL_CODE = """
 def tool_func(a:int, b:int):

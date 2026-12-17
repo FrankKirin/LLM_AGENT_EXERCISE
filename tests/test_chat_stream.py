@@ -14,7 +14,7 @@ def test_stream_done_only_once(client, monkeypatch):
         yield _chunk("好")
         yield _chunk(None, SimpleNamespace(total_tokens=3))
 
-    monkeypatch.setattr("api.chat_router.llm_stream_chat", fake_stream)
+    monkeypatch.setattr("apps.api.chat_router.llm_stream_chat", fake_stream)
 
     with client.stream(
         "POST",

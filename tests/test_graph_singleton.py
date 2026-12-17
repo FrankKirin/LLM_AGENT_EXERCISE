@@ -1,8 +1,8 @@
 """P0-3 验收：图构建单例身份（构建不调 LLM，离线可验）。"""
 
-from core.agentic_rag import get_agentic_rag_graph
-from core.human_loop import get_human_loop_graph
-from core.multi_agent import get_multi_agent_graph
+from domain.agentic_rag import get_agentic_rag_graph
+from domain.human_loop import get_human_loop_graph
+from domain.multi_agent import get_multi_agent_graph
 
 
 def test_agentic_rag_graph_singleton():
@@ -20,7 +20,7 @@ def test_human_loop_graph_singleton():
 def test_checkpointer_is_memory_by_default(monkeypatch):
     """无 DATABASE_URL 时回退 InMemorySaver（测试零成本）。"""
     monkeypatch.delenv("DATABASE_URL", raising=False)
-    from core import checkpointer
+    from infra import checkpointer
 
     checkpointer._pg_checkpointer = None  # 重置注入态
     cp = checkpointer.get_checkpointer()

@@ -1,6 +1,6 @@
 from sqlalchemy import select
 
-from core.saas_platform.models.tenant import Tenant
+from infra.saas_platform.models.tenant import Tenant
 
 
 async def test_two_tenant_separate(async_session):

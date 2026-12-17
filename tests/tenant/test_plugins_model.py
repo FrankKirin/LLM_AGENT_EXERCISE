@@ -10,7 +10,7 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
-from core.saas_platform.models.plugin import AgentPlugin, TenantPluginRel
+from infra.saas_platform.models.plugin import AgentPlugin, TenantPluginRel
 
 
 async def test_create_plugin_and_bind_tenant(async_session):

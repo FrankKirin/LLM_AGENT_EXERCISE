@@ -1,10 +1,10 @@
 import asyncio
 import random
 from sqlalchemy import select, text, delete
-from core.saas_platform.db.session import AsyncSessionLocal
-from core.saas_platform.models.storage import StorageInfo
-from core.saas_platform.models.tenant import (Tenant, TenantAgentConfig, AgentConversation, TokenUsageLog)
-from core.saas_platform.models.plugin import (AgentPlugin, TenantPluginRel, TenantTool)
+from infra.saas_platform.db.session import AsyncSessionLocal
+from infra.saas_platform.models.storage import StorageInfo
+from infra.saas_platform.models.tenant import (Tenant, TenantAgentConfig, AgentConversation, TokenUsageLog)
+from infra.saas_platform.models.plugin import (AgentPlugin, TenantPluginRel, TenantTool)
 from uuid import UUID
 import textwrap
 
@@ -155,9 +155,9 @@ async def init_tenanttool(tenant_id:UUID):
         )
         run_code ="""
             from uuid import UUID
-            from core.saas_platform.models.storage import StorageInfo
+            from infra.saas_platform.models.storage import StorageInfo
             from sqlalchemy import select
-            from core.saas_platform.db.session import AsyncSessionLocal
+            from infra.saas_platform.db.session import AsyncSessionLocal
             async def tool_func(context)->int:    
                 async with AsyncSessionLocal() as db:        
                     tenant_id = UUID(context.tenant_id)

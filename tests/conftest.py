@@ -11,9 +11,9 @@ import pytest_asyncio
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import StaticPool
 
-import core.saas_platform.models.plugin
-import core.saas_platform.models.tenant  # noqa: F401
-from core.saas_platform.db.base import Base
+import infra.saas_platform.models.plugin
+import infra.saas_platform.models.tenant  # noqa: F401
+from infra.saas_platform.db.base import Base
 
 
 def pytest_configure(config):

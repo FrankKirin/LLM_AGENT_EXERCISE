@@ -2,7 +2,7 @@ from collections.abc import Sequence
 
 from langchain_core.documents import Document
 
-from core.rag_vector_store import get_vector_store
+from capabilities.rag_vector_store import get_vector_store
 from rag.indexes.bm25 import build_bm25_retriever
 from rag.retrieval.service import RetrievalService
 from rag.retrieval.vector_retriever import (

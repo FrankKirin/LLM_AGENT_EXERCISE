@@ -1,6 +1,6 @@
 import pytest
 
-from core.saas_platform.plugins.plugin_loader import (
+from infra.saas_platform.plugins.plugin_loader import (
     instantiate_plugin,
     load_pulgin_class,
 )
@@ -8,7 +8,7 @@ from core.saas_platform.plugins.plugin_loader import (
 
 def test_load_valid_plugin():
     plugin = instantiate_plugin(
-        "core.saas_platform.plugins.fetch_weather:FetchWeather",
+        "infra.saas_platform.plugins.fetch_weather:FetchWeather",
         {"location": "Beijing"},
     )
     node_name, runnable = plugin.build_sub_graph()

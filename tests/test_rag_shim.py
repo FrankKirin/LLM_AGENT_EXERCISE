@@ -7,7 +7,7 @@ from rag.schemas.retrieval import RetrievalResponse, RetrievalResult
 
 def test_adapter_returns_documents():
     """_RetrieverAdapter 把 RetrievalResponse 还原为 list[Document]。"""
-    from core.rag_vector_store import _RetrieverAdapter
+    from capabilities.rag_vector_store import _RetrieverAdapter
 
     response = RetrievalResponse(
         query="q",
@@ -29,7 +29,7 @@ def test_adapter_returns_documents():
 
 def test_format_search_results_preserves_contract():
     """agentic_rag 的适配器输出与旧契约完全一致（LLM 看到的格式不变）。"""
-    from core.agentic_rag import format_search_results
+    from domain.agentic_rag import format_search_results
 
     response = RetrievalResponse(
         query="q",

@@ -120,51 +120,62 @@ graph TB
 
 ## 📂 目录结构
 
-```
+```text
 .
 ├── main.py                  # FastAPI 入口：create_app() 统一装配路由与中间件
-├── api/                     # HTTP 路由层（只做协议转换，不含业务逻辑）
+├── apps/api/                # 入口层：HTTP 路由（只做协议转换，不含业务逻辑）
 │   ├── chat_router.py       #   对话接口（SSE 流式）
 │   ├── rag_router.py        #   RAG 检索
 │   ├── agent_router.py      #   ReAct Agent
 │   ├── agentic_rag_router.py#   Agentic RAG
 │   ├── graph_agent_router.py#   LangGraph 图 Agent
 │   ├── multi_agent_router.py#   多 Agent
-│   ├── tool_router.py       #   工具调用
-│   └── ...
-├── core/                    # 核心能力层
+│   └── tool_router.py       #   工具调用
+├── domain/                  # 编排层：Agent 图定义与执行
 │   ├── react_agent_new.py   #   ReAct 循环实现
 │   ├── agentic_rag.py       #   Agentic RAG 流水线
 │   ├── react_graph.py       #   LangGraph 状态机
 │   ├── multi_agent.py       #   Supervisor 多 Agent
 │   ├── human_loop.py        #   人工审批子图
+│   └── memory_agent.py      #   记忆维护触发器编排
+├── capabilities/            # 能力层：可插拔能力实现
 │   ├── memory_manager.py    #   三级记忆管理器
-│   ├── rag_vector_store.py  #   向量库 / BM25 / Hybrid 检索器
-│   ├── rag_search.py        #   检索策略
-│   ├── new_tools.py / tools.py  # 工具集
+│   ├── rag_vector_store.py  #   向量库 / 检索器（Chroma 适配器）
+│   ├── rag_chain.py         #   基线 RAG（评测对照组，deprecated）
+│   ├── tools.py / new_tools.py / tool_executor.py / error_tools.py
+│   ├── retriever_manager.py #   检索器管理
+│   └── performance_optimizer.py # 答案缓存等性能优化
+├── infra/                   # 平台层：横切关注点（原 platform/，因与 Python
+│   │                          #   标准库 platform 模块冲突而改名）
+│   ├── config.py / llm_client.py / logger.py / structured_logger.py
+│   ├── metrics/             #   Prometheus 指标
 │   ├── security/            #   鉴权 / 限流 / 熔断 / 注入校验 / PII 脱敏
 │   ├── rate_limiter.py      #   滑动窗口限流
-│   ├── performance_optimizer.py # 答案缓存等性能优化
-│   ├── metrics/             #   Prometheus 指标
-│   ├── eval/                #   离线评测 / LLM-Judge / AB 实验
-│   ├── structured_logger.py #   结构化日志
+│   ├── checkpointer.py      #   统一 checkpointer 工厂
+│   ├── response.py          #   统一响应包装
 │   ├── health_check.py      #   健康检查
+│   ├── eval/                #   离线评测 / LLM-Judge / AB 实验
+│   ├── chat_memory.py       #   兼容适配层（deprecated）
 │   └── saas_platform/       #   多租户 SaaS 平台
 │       ├── api.py           #     租户接口
 │       ├── auth.py          #     租户鉴权 + Token 配额
 │       ├── models/          #     租户 / Agent 配置 / 用量 / 插件模型
-│       ├── graph/           #     按租户配置构建 Agent 图
+│       ├── agent_graph/     #     按租户配置构建 Agent 图
+│       ├── graph/           #     租户图构建
 │       ├── tool_market/     #     动态工具构建器
 │       ├── plugins/         #     插件加载器 + 示例插件
 │       └── db/              #     SQLAlchemy 异步引擎与会话
+├── rag/                     # 检索契约层：BaseRetriever + RetrievalService
 ├── tests/                   # pytest 测试
-├── examples/                # 学习过程归档（只读，不参与主链路）
+├── examples/ scripts/       # 学习过程归档（只读，不参与主链路，
+│                            #   保留旧 import 路径，不再维护）
 ├── arch_design/             # 架构设计文档与图
-├── docs/                    # 架构文档 / ADR 决策记录
+├── docs/                    # 架构文档 / ADR / 里程碑清单
 └── combine_roadmap.md       # 整合路线图（现状盘点与演进规划）
 ```
 
-> `examples/` 是从早期练习代码归档而来，保留作为学习过程记录；产品代码集中在 `core/` 与 `api/`。
+> 分层依赖方向：`apps/` → `domain/` → `capabilities/` → `infra/`，自上而下单向。
+> `examples/` 与 `scripts/` 是从早期练习代码归档而来，保留作为学习过程记录；产品代码集中在 `apps/`、`domain/`、`capabilities/`、`infra/`。
 
 ---
 

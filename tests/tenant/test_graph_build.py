@@ -1,6 +1,6 @@
 # import pytest
 # from unittest.mock import AsyncMock, MagicMock, patch
-# from core.saas_platform.agent_graph.graph_builder import build_tenant_graph
+# from infra.saas_platform.agent_graph.graph_builder import build_tenant_graph
 
 # @pytest.mark.asyncio
 # async def test_build_tenant_graph():

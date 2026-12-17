@@ -2,8 +2,8 @@
 
 from langchain.messages import HumanMessage
 
-from core.chat_memory import memory_manager as shim_manager
-from core.memory_manager import memory_manager as real_manager
+from capabilities.memory_manager import memory_manager as real_manager
+from infra.chat_memory import memory_manager as shim_manager
 
 
 async def test_single_store_shared():

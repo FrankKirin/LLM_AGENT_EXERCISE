@@ -11,7 +11,7 @@ pytestmark = pytest.mark.integration
     reason="需要真实 embedding 服务，设置 RUN_INTEGRATION=1 开启",
 )
 def test_vector_store_roundtrip():
-    from core.rag_vector_store import (
+    from capabilities.rag_vector_store import (
         add_documents_to_vector,
         get_vector_retriever,
         get_vector_store,

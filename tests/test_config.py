@@ -1,4 +1,4 @@
-from core.config import get_settings, settings
+from infra.config import get_settings, settings
 
 
 def test_settings_loaded_from_test_env():

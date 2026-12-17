@@ -9,8 +9,8 @@ from langchain_community.document_loaders import PyMuPDFLoader, TextLoader
 from langchain_openai import OpenAIEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from core.config import settings
-from core.logger import logger
+from infra.config import settings
+from infra.logger import logger
 
 # 配置好硅基流动的embedding模型
 embedding = OpenAIEmbeddings(
@@ -42,7 +42,7 @@ def load_txt(file_path: str):
     return text_splitter.split_documents(docs)
 
 # 本地持久化向量库
-CHROMA_DIR = Path(__file__).resolve().parent.parent/"core"/"chroma_db"
+CHROMA_DIR = Path(__file__).resolve().parent.parent/"infra"/"chroma_db"
 GLOBAL_VECTOR_STORE = Chroma(
     persist_directory=str(CHROMA_DIR),
     embedding_function=embedding

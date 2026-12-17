@@ -1,7 +1,6 @@
-from langchain_core.tools import tool
+"""deprecated shim：转发到 capabilities.error_tools。
 
-@tool
-def bad_tool(param: str)-> str:
-    """测试专用的异常工具，用于测试报错处理流程。
-    """
-    raise RuntimeError("模拟网络连接超时或数据库崩溃")
+P1 目录收敛后旧路径 core.* 已迁至新位置（apps/domain/capabilities/infra）。
+本壳仅为让 examples/ scripts/ 归档脚本保持可导入，新代码请勿使用。
+"""
+from capabilities.error_tools import *

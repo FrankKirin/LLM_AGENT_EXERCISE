@@ -10,18 +10,18 @@ import uvicorn
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from api.agent_router import router as agent_react_router
-from api.agentic_rag_router import router as agentic_rag_router
-from api.chat_router import router as chat_router
-from api.graph_agent_router import router as graph_agent_router
-from api.multi_agent_router import router as multi_agent_router
-from api.rag_router import router as rag_router
-from api.tool_router import router as tool_router
-from core.checkpointer import init_pg_checkpointer
-from core.health_check import router as health_router
-from core.logger import logger
-from core.metrics import MetricsMiddleware, get_metrics_response
-from core.saas_platform.api import router as saas_router
+from apps.api.agent_router import router as agent_react_router
+from apps.api.agentic_rag_router import router as agentic_rag_router
+from apps.api.chat_router import router as chat_router
+from apps.api.graph_agent_router import router as graph_agent_router
+from apps.api.multi_agent_router import router as multi_agent_router
+from apps.api.rag_router import router as rag_router
+from apps.api.tool_router import router as tool_router
+from infra.checkpointer import init_pg_checkpointer
+from infra.health_check import router as health_router
+from infra.logger import logger
+from infra.metrics import MetricsMiddleware, get_metrics_response
+from infra.saas_platform.api import router as saas_router
 
 
 @asynccontextmanager

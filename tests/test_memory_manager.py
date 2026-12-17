@@ -4,8 +4,8 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 from langchain.messages import HumanMessage
 
-import core.memory_manager as memory_module
-from core.memory_manager import MemoryManager
+import capabilities.memory_manager as memory_module
+from capabilities.memory_manager import MemoryManager
 
 
 @pytest.fixture
