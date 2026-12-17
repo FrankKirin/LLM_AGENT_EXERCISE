@@ -10,6 +10,7 @@ from fastapi.responses import StreamingResponse
 from core.saas_platform.models.tenant import Tenant
 from core.saas_platform.graph.agent_graph import build_agent_with_tenant_config 
 from core.structured_logger import log_info
+from core.response import ok
 
 router = APIRouter(prefix="/saas", tags=["API service for SasS User"])
 
@@ -24,11 +25,11 @@ async def create_tenant(tenant_name:str, x_tenant_api_key:str=Header("X-Tenant-A
     await db.commit()
     await db.refresh(tenant)
     log_info(f"租户:{x_tenant_api_key}写入成功")
-    return {
+    return ok({
         "id": str(tenant.id),
         "tenant_name": tenant.tenant_name,
         "api_key": tenant.api_key,
-    }
+    })
 
 @router.post("/add_or_update_agent_config")
 async def update_agent_config(system_prompt:str=None,
@@ -57,7 +58,12 @@ async def update_agent_config(system_prompt:str=None,
         db.add(new_tenant) # add是同步方法
         await db.commit()
         await db.refresh(new_tenant)
-        return new_tenant
+        return ok({
+            "id": str(new_tenant.id),
+            "system_prompt": new_tenant.system_prompt,
+            "model_name": new_tenant.model_name,
+            "temperature": new_tenant.temperature,
+        })
     # 找到就更新
     if model_name:
         agent_config.model_name = model_name
@@ -68,7 +74,12 @@ async def update_agent_config(system_prompt:str=None,
 
     await db.commit()
     await db.refresh(agent_config)
-    return agent_config
+    return ok({
+        "id": str(agent_config.id),
+        "system_prompt": agent_config.system_prompt,
+        "model_name": agent_config.model_name,
+        "temperature": agent_config.temperature,
+    })
 
 @router.post("/agent/stream")
 async def agent_system(user_query:str,

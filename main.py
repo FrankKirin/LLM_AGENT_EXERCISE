@@ -47,7 +47,7 @@ def create_app() -> FastAPI:
         logger.error("全局未捕获异常", url=str(request.url), error=str(exc))
         return JSONResponse(
             status_code=500,
-            content={"code": 500, "msg": f"服务内部错误: {exc}"},
+            content={"code": 500, "data": None, "message": f"服务内部错误: {exc}"},
         )
 
     return app

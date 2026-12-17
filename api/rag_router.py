@@ -3,6 +3,7 @@ from pydantic import BaseModel
 
 from core.chat_memory import memory_manager
 from core.rag_chain import rag_chain
+from core.response import ok
 
 # 创建router，打上tags
 router = APIRouter(prefix="/rag", tags=["RAG知识库"])
@@ -18,4 +19,4 @@ async def rag_chat(req: RagReq):
     answer = await rag_chain.ainvoke(req.query)
     await memory_manager.add_HumanMessage(req.session_id, req.query)
     await memory_manager.add_AIMessage(req.session_id, answer)
-    return {"code":0, "data":{"reply": answer}}
+    return ok({"reply": answer})

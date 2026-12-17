@@ -7,6 +7,7 @@ from pydantic import BaseModel
 
 from core.llm_client import llm_chat_with_tools
 from core.logger import logger
+from core.response import ok
 from core.tool_executor import execute_tool
 from core.tools import TOOLS_DEF
 
@@ -44,11 +45,11 @@ async def tool_chat(req: ToolChatReq):
 
         final_resp = llm_chat_with_tools(messages=messages, tools=TOOLS_DEF)
         answer = final_resp.choices[0].message.content
-        return {"code": 0, "data": {"reply": answer}}
+        return ok({"reply": answer})
 
     result = resp.choices[0].message.content
     logger.debug(f"非工具调用分支，输出回答: {result}")
-    return {"code": 0, "data": {"reply": result}}
+    return ok({"reply": result})
 
 # 异步函数调试代码
 # if __name__ == "__main__":
