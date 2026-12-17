@@ -6,37 +6,49 @@ Agentic rag是将不同检索策略封装成工具，让智能体选择调用
 """
 import json
 import operator
-from core.config import settings
-from core.rag_vector_store import get_vector_retriever, get_bm25_retriever, get_hybrid_retriever
+from typing import Annotated, TypedDict
+
+from langchain.messages import (
+    AIMessage,
+    AnyMessage,
+    HumanMessage,
+    SystemMessage,
+)
 from langchain_core.tools import StructuredTool
-from langgraph.prebuilt import ToolNode
-from typing import TypedDict, Annotated
-from langgraph.graph import StateGraph, END, START
-from langchain.messages import AnyMessage, SystemMessage, HumanMessage, ToolMessage, AIMessage
 from langgraph.checkpoint.memory import MemorySaver
+from langgraph.graph import END, START, StateGraph
+from langgraph.prebuilt import ToolNode
+
 from core.lc_baseline import llm
 from core.logger import logger
+from rag.rag_factory import build_retrieval_service
+from rag.retrieval.service import RetrievalStrategy
+from rag.schemas.retrieval import RetrievalResponse
+
 
 # 一、统一检索结果格式
 # 设计思路：所有检索策略返回统一格式，便于后续处理和评估
-def format_search_results(docs: list, strategy: str)->list[dict]:
-    """统一格式化检索结果
-    输入：
-        JSON格式的docs: list[Document], strategy: 向量策略
-    处理：
-        enumerate函数拼接list中每个Document数据
-    输出： 
-        list[dict(str, Any)] = [{"rank1", "content1", "metadata1", "strategy1"}, ...]
+def format_search_results(response: RetrievalResponse) -> list[dict]:
+    """统一格式化检索结果（RetrievalResponse → list[dict] 适配器）
+
+    输入：rag/ 检索服务返回的统一格式 RetrievalResponse
+    处理：逐条取出 RetrievalResult，序列化为旧契约 dict
+    输出：list[dict] = [{"rank", "content", "metadata", "strategy"}, ...]
+    字段与旧版完全一致，保证 LLM 看到的工具返回文本不变。
     """
     res = []
-    for i, doc in enumerate(docs):
+    for r in response.results:
         res.append({
-            "rank": i+1,
-            "content": doc.page_content[:500],
-            "metadata": doc.metadata,
-            "strategy": strategy
+            "rank": r.rank,
+            "content": r.document.page_content[:500],
+            "metadata": r.document.metadata,
+            "strategy": r.strategy,
         })
     return res
+
+
+# 唯一检索服务实例：首次构建后复用（BM25 索引随向量库文档构建）
+RETRIEVAL_SERVICE = build_retrieval_service()
 
 # 二、定义不同检索工具
 # 不同检索方法封装成一个独立函数，用StructuredTool.from_function包装
@@ -52,10 +64,9 @@ def semantic_search(query: str, k: int=4) -> str:
         query: 检索查询
         k: 返回文档数量，默认为4
     """
-    retriever = get_vector_retriever(k=k)
-    # invoke的时候会把query 先embedding然后检索
-    docs = retriever.invoke(query)
-    results = format_search_results(docs, "semantic")
+    results = format_search_results(
+        RETRIEVAL_SERVICE.search(query=query, strategy=RetrievalStrategy.SEMANTIC, top_k=k)
+    )
 
     # ensure_ascii=False能够实现原生中文文本的输出
     # indent=2，美化输出格式，每层嵌套缩进2空格，并自动换行排版
@@ -71,10 +82,9 @@ def keyword_search(query: str, k: int=4)->str:
         query: 检索查询（建议用关键词组合）
         k: 返回文档数量, 默认4
     """
-    # 简化实现：用语义检索模拟，实际生产用BM25等关键词
-    retriever = get_bm25_retriever(k=k)
-    docs = retriever.invoke(query)
-    results = format_search_results(docs, "keyword")
+    results = format_search_results(
+        RETRIEVAL_SERVICE.search(query=query, strategy=RetrievalStrategy.KEYWORD, top_k=k)
+    )
     return json.dumps(results, ensure_ascii=False, indent=2)
 
 def hybrid_search(query: str, k: int=4)->str:
@@ -87,9 +97,9 @@ def hybrid_search(query: str, k: int=4)->str:
         query: 检索查询
         k: 返回文档数量，默认为4
     """
-    retriever = get_hybrid_retriever(k=k)
-    docs = retriever.invoke(query)
-    results = format_search_results(docs, "hybrid")
+    results = format_search_results(
+        RETRIEVAL_SERVICE.search(query=query, strategy=RetrievalStrategy.HYBRID, top_k=k)
+    )
     return json.dumps(results, ensure_ascii=False, indent=2)
 
 def mmr_search(query:str, k: int=4)->str:
@@ -101,9 +111,9 @@ def mmr_search(query:str, k: int=4)->str:
         query: 检索查询
         k: 返回文档数量，默认4
     """
-    retriever = get_vector_retriever(k=k, search_type="mmr")
-    docs = retriever.invoke(query)
-    results = format_search_results(docs, "mmr")
+    results = format_search_results(
+        RETRIEVAL_SERVICE.search(query=query, strategy=RetrievalStrategy.MMR, top_k=k)
+    )
     return json.dumps(results, ensure_ascii=False, indent=2)
 
 retrieval_tools = [

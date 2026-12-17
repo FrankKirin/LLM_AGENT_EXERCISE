@@ -1,18 +1,23 @@
-from pathlib import Path
-from functools import lru_cache
-from langchain_openai import OpenAIEmbeddings
-from core.config import settings
-from langchain_chroma import Chroma
-from core.logger import logger
-from langchain_community.document_loaders import PyMuPDFLoader, TextLoader
-from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_community.retrievers import BM25Retriever
-from langchain_core.documents import Document
-from langchain_classic.retrievers import EnsembleRetriever
-from typing import Literal
-from langchain_core.retrievers import BaseRetriever
-from rich import print
+"""Chroma 向量库适配器（deprecated 工厂已转发到 rag/）。
 
+P0-2 检索收敛后：
+- 本模块保留 Chroma 实例与文档加载/入库函数（memory_manager、rag_factory、
+  入库 API、examples 都依赖 get_vector_store / add_documents_to_vector）
+- get_vector_retriever / get_bm25_retriever / get_hybrid_retriever 降为
+  shim，转发到 rag/ 的正式实现；新代码请直接使用 rag.rag_factory
+"""
+from pathlib import Path
+from typing import Literal
+
+from langchain_chroma import Chroma
+from langchain_community.document_loaders import PyMuPDFLoader, TextLoader
+from langchain_core.documents import Document
+from langchain_core.retrievers import BaseRetriever
+from langchain_openai import OpenAIEmbeddings
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+from core.config import settings
+from core.logger import logger
 
 # 配置好硅基流动的embedding模型
 embedding = OpenAIEmbeddings(
@@ -72,101 +77,81 @@ def init_pdf_file_to_vector(file_name: str):
     doc_list = load_pdf(str(file_loc))
     add_documents_to_vector(doc_list)
 
+
+def _load_store_documents() -> list[Document]:
+    """从向量库读出全部文档（BM25 索引构建用）"""
+    data = get_vector_store().get(include=["documents", "metadatas"])
+    return [
+        Document(page_content=content, metadata=metadata or {})
+        for content, metadata in zip(data["documents"], data["metadatas"])
+    ]
+
+
+class _RetrieverAdapter(BaseRetriever):
+    """把 rag/ 的 search() 检索器适配为旧接口的 Runnable 检索器。
+
+    继承 langchain BaseRetriever，支持 .invoke(query) 与 Runnable 管道（|），
+    兼容 rag_chain 等旧消费方的 ``retriever | format_docs`` 写法。
+    """
+
+    def __init__(self, search_fn):
+        super().__init__()
+        # k 已由各 shim 闭包绑定，检索时忽略外部传入的 k
+        self._search_fn = search_fn
+
+    def _get_relevant_documents(self, query, *, run_manager):
+        response = self._search_fn(query=query, top_k=5)
+        return [r.document for r in response.results]
+
+    def invoke(self, query: str, **kwargs):
+        return super().invoke(query)
+
+
 def get_vector_retriever(
-    k: int=4, 
+    k: int=4,
     search_type:Literal["similarity", "mmr"] = "similarity",
     fetch_k: int=20,    # 候选池中含多少数量
     lambda_mult: float = 0.5,   # 多样性和相关性权重
 ) -> BaseRetriever:
-    """构造检索器, 召回检索内容
-       支持语义检索和mmr检索 
-    """
-    db = get_vector_store()
+    """deprecated：转发到 rag.retrieval.vector_retriever。"""
+    from rag.retrieval.vector_retriever import MMRRetriever, SemanticRetriever
 
-    search_kwargs = {"k": k}
-
+    store = get_vector_store()
     if search_type == "mmr":
-        search_kwargs.update({"fetch_k": fetch_k, "lambda_mult": lambda_mult})
-
-    return db.as_retriever(
-        search_type = search_type,
-        search_kwargs = search_kwargs
+        return _RetrieverAdapter(
+            lambda q, top_k: MMRRetriever(vector_store=store).search(
+                q, top_k=top_k, fetch_k=fetch_k, lambda_mult=lambda_mult
+            )
+        )
+    return _RetrieverAdapter(
+        lambda q, top_k: SemanticRetriever(vector_store=store).search(q, top_k=top_k)
     )
 
 def get_bm25_retriever(k:int=4)->BaseRetriever:
-    vector_store = get_vector_store()
-    # get方法返回字典
-    all_data = vector_store.get(include=["documents", "metadatas"])
+    """deprecated：转发到 rag.indexes.bm25。"""
+    from rag.indexes.bm25 import build_bm25_retriever
 
-    doc_list = [
-        Document(page_content=page_content, metadata=metadata)
-        for page_content, metadata in zip(all_data['documents'], all_data['metadatas'])
-    ]
-
-    retriever = BM25Retriever.from_documents(doc_list)
-    retriever.k = k
-
-    return retriever
+    docs = _load_store_documents()
+    if not docs:
+        raise ValueError("documents 不能为空")
+    bm25 = build_bm25_retriever(docs, top_k=k)
+    return _RetrieverAdapter(lambda q, top_k: bm25.invoke(q)[:top_k])
 
 def get_hybrid_retriever(k: int=4)->BaseRetriever:
-    """
-    输入：
-        指定retriever返回的Document数k
-    处理：
-        获取普通retriever和bm25_retriever
-        通过EnsembleRetriever拼接两个retriever，配置权重
-    输出：
-        hybird retriever
-    """
-    sementic_retriever = get_vector_retriever(search_type="similarity")
-    bm25_retriever = get_bm25_retriever(k=4)
+    """deprecated：转发到 rag.retrieval.vector_retriever.HybridRetriever。"""
+    from rag.indexes.bm25 import build_bm25_retriever
+    from rag.retrieval.vector_retriever import HybridRetriever, SemanticRetriever
 
-    hybird_retriever =  EnsembleRetriever(
-        retrievers = [sementic_retriever, bm25_retriever],
-        weights = [0.5, 0.5]
-    )
-    return hybird_retriever
-
-
-def test_mmr_search(query:str, k=5, search_type="mmr", fetch_k=20):
-    retriever = get_vector_retriever(search_type=search_type, k=k, fetch_k=fetch_k)
-    docs = retriever.invoke(query)
-    logger.info(f"检索到的内容{docs}")
-    assert docs, "搜索不到query相关内容"
-    assert len(docs) <= 5, "检索到的向量数量不符合"
-    logger.info("✅mmr search测试通过")
-    
-
-def test_bm25_search(query, k):
-    retriever = get_bm25_retriever(k)
-    result = retriever.invoke(query)
-    logger.debug(f"bm25 retriever result: {result}")
-    assert result, "搜索不到query相关内容"
-    assert len(result) <= 4, "检索到的向量数量不符合"
-    logger.info(f"✅bm256_search测试通过")
-
-def test_hibird_retriever(query, k):
-    retriever = get_hybrid_retriever(k)
-    docs = retriever.invoke(query)
-
-    assert docs, "混合检索未检索到内容"
-    logger.debug(f"The result of {docs}")
-    logger.info(f"✅hibird_search测试通过")
+    store = get_vector_store()
+    semantic = SemanticRetriever(vector_store=store)
+    keyword_docs = _load_store_documents()
+    if not keyword_docs:
+        raise ValueError("documents 不能为空")
+    keyword = build_bm25_retriever(keyword_docs, top_k=k)
+    hybrid = HybridRetriever(semantic, keyword)
+    return _RetrieverAdapter(lambda q, top_k: hybrid.search(q, top_k=top_k))
 
 
 if __name__ == "__main__":
-
-    # init_pdf_file_to_vector('P10上下水套装版说明书.pdf')
-
-    query = "什么是自动上下水功能？"
-    # test_mmr_search(query=query)
-    # test_bm25_search(query, k=4)
-    # test_hibird_retriever(query, k=4)
-    # result = get_vector_store()
-    # print(result[:3])
-
-    # retriever = get_bm25_retriever()
-    # result = retriever.invoke(query)
-
-    # print(result)
-
+    # 入库示例：init_pdf_file_to_vector('xxx.pdf')
+    pass

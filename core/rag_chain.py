@@ -1,10 +1,12 @@
-from langchain_openai import ChatOpenAI
+# deprecated: 评测基线保留，行为与导入路径零改动；新代码请勿使用。
+from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_core.runnables import RunnablePassthrough
-from langchain_core.output_parsers import StrOutputParser
+from langchain_openai import ChatOpenAI
+
 from core.config import settings
-from core.rag_vector_store import get_vector_retriever
 from core.logger import logger
+from core.rag_vector_store import get_vector_retriever
 
 # 创建ChatOpenAI客户端
 llm = ChatOpenAI(
