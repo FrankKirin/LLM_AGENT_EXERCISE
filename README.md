@@ -221,6 +221,24 @@ uv run python main.py
 # Prometheus 指标: http://0.0.0.0:8000/metrics
 ```
 
+### 4. 可视化 UI（Streamlit）
+
+```bash
+# 另一个终端（服务须先起）
+uv run streamlit run apps/ui/app.py
+# 浏览器打开 http://localhost:8501
+```
+
+三页面：对话（SSE 流式渲染 + citation 引用回链卡片）、租户切换（隔离演示——citation 卡片消失即隔离生效）、会话列表。UI 消费 `/v1/chat` 的 SSE 事件协议——协议即渲染数据源。
+
+### 5. 2 分钟演示脚本
+
+```bash
+bash scripts/demo_2min.sh   # 前置：服务已启动 + .env 的 key 有效
+```
+
+六幕 curl 链路：服务就绪 → 建租户 → 入库提单样本 → 带引用问答 → 切租户验证隔离 → 看指标。
+
 ---
 
 ## 🗺️ 演进规划
