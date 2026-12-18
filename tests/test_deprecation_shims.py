@@ -6,10 +6,10 @@
 
 import importlib
 
-import infra.logger
-import infra.saas_platform.models.tenant
 import capabilities.rag_vector_store
 import domain.agentic_rag
+import infra.logger
+import infra.saas_platform.models.tenant
 
 
 def _imp(name: str):
@@ -21,7 +21,7 @@ def test_shim_forwards_same_objects():
     core_logger = _imp("core.logger")
     assert core_logger.logger is infra.logger.logger
 
-    assert _imp("core.config").settings is _imp("infra.config").settings
+    assert _imp("core.config").settings is _imp("infra.settings").settings
     assert _imp("core.lc_baseline").llm is _imp("infra.lc_baseline").llm
     assert _imp("core.memory_manager").memory_manager is not None
     assert _imp("core.rag_vector_store").get_vector_store is capabilities.rag_vector_store.get_vector_store

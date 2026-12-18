@@ -13,7 +13,7 @@
 import hashlib
 from enum import Enum
 
-from infra.config import settings
+from infra.settings import settings
 from infra.structured_logger import log_info
 
 

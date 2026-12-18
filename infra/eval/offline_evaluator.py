@@ -15,7 +15,7 @@ from typing import Any
 from infra.eval.eval_metrics import AgentEvalMetric, AgentEvalSummary, MetricCalculator
 from infra.structured_logger import log_info, log_warning
 
-CASE_PATH = "datasets"
+CASE_PATH = "datasets/eval"
 
 class OfflineEvaluator:
     def __init__(self):

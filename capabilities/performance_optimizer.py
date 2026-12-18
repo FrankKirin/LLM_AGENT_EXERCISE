@@ -6,7 +6,7 @@ from collections import defaultdict
 from collections.abc import Callable
 from typing import Any
 
-from infra.config import settings
+from infra.settings import settings
 
 
 # 1.答案缓存

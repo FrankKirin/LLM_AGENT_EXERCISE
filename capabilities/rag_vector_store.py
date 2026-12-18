@@ -16,8 +16,8 @@ from langchain_core.retrievers import BaseRetriever
 from langchain_openai import OpenAIEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from infra.config import settings
 from infra.logger import logger
+from infra.settings import settings
 
 # 配置好硅基流动的embedding模型
 embedding = OpenAIEmbeddings(

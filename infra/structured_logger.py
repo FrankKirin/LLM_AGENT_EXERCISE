@@ -17,7 +17,7 @@ from contextvars import ContextVar  # 用来跟踪异步上下文
 
 from structlog import get_logger
 
-from infra.config import settings
+from infra.settings import settings
 
 # 定义trace_id、user_id、session_id
 # 类型参数，ContextVar中的值可以是str，也可以是None

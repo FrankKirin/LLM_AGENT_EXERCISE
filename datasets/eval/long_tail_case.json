@@ -1,0 +1,32 @@
+[
+  {
+    "case_id": "lt_001",
+    "query": "客户说要到港前付运费的是不是 CIF",
+    "expect": {"key_contain": ["CIF", "卖方"], "doc": "incoterms/CIF.md"}
+  },
+  {
+    "case_id": "lt_002",
+    "query": "客人问电池出口要办什么检测",
+    "expect": {"key_contain": ["UN38.3", "锂电池"], "doc": "customs/un38_3_lithium.md"}
+  },
+  {
+    "case_id": "lt_003",
+    "query": "提单上那个收货人跟通知方是不是得写一样的",
+    "expect": {"key_contain": ["收货人", "通知方"], "doc": "bl_fields/parties.md"}
+  },
+  {
+    "case_id": "lt_004",
+    "query": "货到港没人来提货产生了滞箱费算谁的",
+    "expect": {"key_contain": ["滞箱费", "收货人"], "doc": "shortqa/demurrage_vs_detention.md"}
+  },
+  {
+    "case_id": "lt_005",
+    "query": "海关单子上品名跟发票写的不一样会怎样",
+    "expect": {"key_contain": ["品名", "海关"], "doc": "faq/customs_faq.md"}
+  },
+  {
+    "case_id": "lt_006",
+    "query": "我们出口的玩具小孩玩的那种，要什么认证",
+    "expect": {"key_contain": ["玩具", "认证"], "doc": "hs_codes/toys.md"}
+  }
+]

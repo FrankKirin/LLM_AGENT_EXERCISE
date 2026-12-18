@@ -12,8 +12,8 @@ from tenacity import (
     wait_exponential,
 )
 
-from infra.config import settings
 from infra.logger import logger
+from infra.settings import settings
 
 
 @lru_cache
@@ -57,9 +57,13 @@ def llm_chat_with_tools(messages: list, tools: list | None = None):
 
 def llm_stream_chat(messages: list):
     logger.info("发起LLM流式请求", messages=messages)
+    # temperature 显式 0.1：与 Agentic RAG 链路（get_llm 默认）一致——
+    # 不传时走 API 默认（DeepSeek 默认偏高），是评测回归链路波动与
+    # 长回答倾向（拒答防线被击穿）的真实来源
     stream = get_client().chat.completions.create(
         model=settings.llm_model,
         messages=messages,
+        temperature=0.1,
         stream=True,
         stream_options={"include_usage": True},
     )

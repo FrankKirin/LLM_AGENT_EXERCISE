@@ -5,8 +5,8 @@ from langchain_core.runnables import RunnablePassthrough
 from langchain_openai import ChatOpenAI
 
 from capabilities.rag_vector_store import get_vector_retriever
-from infra.config import settings
 from infra.logger import logger
+from infra.settings import settings
 
 # 创建ChatOpenAI客户端
 llm = ChatOpenAI(

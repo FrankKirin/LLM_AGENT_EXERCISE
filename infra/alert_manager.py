@@ -10,7 +10,7 @@ from enum import Enum
 
 import httpx
 
-from infra.config import settings
+from infra.settings import settings
 from infra.structured_logger import log_error
 
 

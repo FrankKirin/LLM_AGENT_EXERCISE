@@ -3,7 +3,7 @@ import time
 from fastapi import APIRouter
 from pydantic import BaseModel
 
-from infra.config import settings
+from infra.settings import settings
 
 router = APIRouter(tags=["健康检查"])
 START_TIME = time.time()

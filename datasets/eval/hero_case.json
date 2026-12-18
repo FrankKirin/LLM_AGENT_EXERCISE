@@ -1,0 +1,37 @@
+[
+  {
+    "case_id": "hero_001",
+    "query": "FOB 和 CIF 的主要区别是什么",
+    "expect": {"key_contain": ["风险转移", "运费"], "doc": "incoterms/FOB.md", "timeout": 20}
+  },
+  {
+    "case_id": "hero_002",
+    "query": "CIF 条款下海运途中货物损毁谁承担损失",
+    "expect": {"key_contain": ["风险转移", "保险"], "doc": "incoterms/CIF.md", "timeout": 20}
+  },
+  {
+    "case_id": "hero_003",
+    "query": "锂电池出口 HS 编码是多少，要什么监管文件",
+    "expect": {"key_contain": ["8507", "UN38.3"], "doc": "hs_codes/lithium_battery.md", "timeout": 20}
+  },
+  {
+    "case_id": "hero_004",
+    "query": "提单收货人写错会产生什么后果",
+    "expect": {"key_contain": ["提单", "收货人"], "doc": "bl_fields/parties.md", "timeout": 20}
+  },
+  {
+    "case_id": "hero_005",
+    "query": "滞期费和滞箱费怎么区分",
+    "expect": {"key_contain": ["滞期费", "滞箱费"], "doc": "shortqa/demurrage_vs_detention.md", "timeout": 20}
+  },
+  {
+    "case_id": "hero_006",
+    "query": "出口退运海关要什么手续",
+    "expect": {"key_contain": ["退运", "海关"], "doc": "customs/return_process.md", "timeout": 20}
+  },
+  {
+    "case_id": "hero_007",
+    "query": "上海到汉堡的海运费怎么构成",
+    "expect": {"key_contain": ["运费", "附加费"], "doc": "rates_and_ports/freight_composition.md", "timeout": 20}
+  }
+]
