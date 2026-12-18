@@ -26,14 +26,16 @@ embedding = OpenAIEmbeddings(
     model=settings.embedding_model
 )
 
-CHUNK_SIZE = 1000
+CHUNK_SIZE = 1300
 CHUNK_OVERLAP = 200
 
 # 递归尝试不同字符进行分割，找到一个有效的分割方式
 text_splitter = RecursiveCharacterTextSplitter(
     chunk_size = CHUNK_SIZE,
     chunk_overlap = CHUNK_OVERLAP,
-    separators = ["\n\n", "\n", "。", "，", "！", "？", " ", "", "；"],
+    # "|" 在 "。" 之前：表格节超 chunk_size 时按行原子化（行是表格的语义单位），
+    # 避免退化到句号级切断把表格行腰斩
+    separators = ["\n\n", "\n", "|", "。", "，", "！", "？", " ", "", "；"],
     length_function = len
 )
 

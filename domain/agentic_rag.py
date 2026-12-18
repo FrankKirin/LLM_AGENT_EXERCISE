@@ -19,6 +19,7 @@ from langchain_core.tools import StructuredTool
 from langgraph.graph import END, START, StateGraph
 from langgraph.prebuilt import ToolNode
 
+from capabilities.freight_tools import build_freight_tools
 from infra.checkpointer import get_checkpointer
 from infra.lc_baseline import llm
 from infra.logger import logger
@@ -123,6 +124,13 @@ retrieval_tools = [
     StructuredTool.from_function(hybrid_search),
     StructuredTool.from_function(mmr_search),
 ]
+
+# M3-P1：领域工具（检索之外的确定性能力——数据/计算型回答）。
+# 设计判断：答案是数据/计算（编码、校验、时效值）→ 工具；
+# 答案是知识/解释（规则、流程）→ 检索。两者重叠时先检索后工具。
+# 工具 docstring 写清"何时用我/何时不用我"，引导 LLM 正确选择。
+freight_tools = build_freight_tools()
+retrieval_tools = retrieval_tools + freight_tools
 
 # 智能体 系统提示词
 # 明确告知智能体的角色、任务、工作流程
