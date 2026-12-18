@@ -1,14 +1,25 @@
 # 路由具体实现
 import json
+import uuid
 
-from fastapi import APIRouter, HTTPException
-from fastapi.responses import StreamingResponse
+from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import JSONResponse, StreamingResponse
+from langchain_core.messages import HumanMessage
 from pydantic import BaseModel
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from capabilities.memory_manager import memory_manager
 from infra.llm_client import llm_stream_chat
 from infra.logger import logger
+from infra.response import ErrorCode, fail
+from infra.saas_platform.auth import check_token_quota
+from infra.saas_platform.db.session import get_db
+from infra.saas_platform.models.tenant import TokenUsageLog
+from infra.tenant_context import get_tenant_id
+from rag.rag_factory import build_retrieval_service
+from rag.retrieval.service import RetrievalStrategy
 
-# tags会讲这个路由的接口归到“对话接口”分类下
+# tags会讲这个路由的接口归到"对话接口"分类下
 router = APIRouter(prefix="/chat", tags=["对话接口"])
 
 # 会校验前端传的json是否符合format
@@ -57,3 +68,179 @@ async def chat_stream(req: ChatRequest):
     except Exception as e:  # noqa: BLE001  统一转成 HTTP 500
         logger.error("对话接口顶层异常", error=str(e))
         raise HTTPException(status_code=500, detail=f"服务异常：{e!s}")
+
+
+# ==================== M2-P2：统一对话入口 ====================
+
+# 路由决策的初版规则：含检索意图关键词 → RAG 检索；否则直接回答。
+# 简单规则而非 LLM 路由——复杂意图识别留 M3，此处如实标注为初版规则。
+RAG_KEYWORDS = ("多少", "怎么", "如何", "是什么", "区别", "条款", "费用", "解释")
+
+RAG_SYSTEM_PROMPT = """你是企业知识库问答助手。
+严格**仅根据参考文档内容回答**。
+如果文档没有相关信息，直接回答【暂无相关信息】，禁止编造。
+
+参考文档：
+{context}
+
+用户问题：{question}"""
+
+
+class UnifiedChatRequest(BaseModel):
+    """统一对话入口请求体。租户身份从 Header（中间件解析），不在 body 里重复传。"""
+
+    user_id: str
+    session_id: str
+    query: str
+
+
+_retrieval_service = None
+
+
+def _get_retrieval_service():
+    """惰性单例：BM25 索引构建一次复用（文档量小，惰性构建避免空库时浪费）。"""
+    global _retrieval_service
+    if _retrieval_service is None:
+        _retrieval_service = build_retrieval_service()
+    return _retrieval_service
+
+
+def _build_citation_events(response) -> list[str]:
+    """检索结果 → citation 事件（doc_id/source/score）。
+
+    引用可回链原文从口号变协议字段：RetrievalResult.metadata 直接复用
+    （M2-P1 已带 tenant 过滤，citation 天然只含本租户文档）。
+    """
+    events = []
+    for r in response.results:
+        meta = r.document.metadata
+        events.append(
+            "event: citation\ndata: " + json.dumps(
+                {
+                    "doc_id": meta.get("chunk_id", ""),
+                    "source": meta.get("source", ""),
+                    # 当前 rag RetrievalResult 未携带相似度数值（score 列预留），如实置 None
+                    "score": None,
+                    "strategy": r.strategy,
+                },
+                ensure_ascii=False,
+            ) + "\n\n"
+        )
+    return events
+
+
+async def _write_usage_log(tenant_id: str, session_id: str, usage) -> None:
+    """流式 usage → TokenUsageLog 落库（配额统计的真实数据源）。
+
+    OpenAI 流式最后一个 chunk 的 usage 分设 prompt/completion，
+    与 TokenUsageLog 列一一对应——配额检查（check_token_quota）读这张表。
+    尽力而为：客户端断连导致生成器中断时日志缺失，配额统计略有偏差，
+    以 try/except 兜底不阻断响应。
+    """
+    try:
+        from infra.saas_platform.db.session import AsyncSessionLocal
+
+        async with AsyncSessionLocal() as db:
+            db.add(TokenUsageLog(
+                tenant_id=uuid.UUID(tenant_id),
+                thread_id=f"{session_id}",
+                prompt_tokens=usage.prompt_tokens,
+                completion_tokens=usage.completion_tokens,
+            ))
+            await db.commit()
+    except Exception as e:  # noqa: BLE001  尽力而为：断连/DB 故障不阻断已建立的 SSE 响应
+        logger.warning("Token用量落库失败（不影响响应）", error=str(e))
+
+
+v1_router = APIRouter(prefix="/v1", tags=["统一对话入口"])
+
+
+@v1_router.post("/chat")
+async def unified_chat(req: UnifiedChatRequest, db: AsyncSession = Depends(get_db)):
+    """统一对话入口：租户解析（中间件）→ 配额 → 记忆 → 路由决策 → SSE。
+
+    SSE 事件协议：meta → token* → citation（检索命中时）→ usage → done
+    """
+    tenant_id = get_tenant_id()
+    if tenant_id is None:
+        return fail(401, "当前请求无租户上下文：请携带 X-Tenant-Api-Key")
+
+    # ① 配额检查：超限 → 402 语义化（M0 的 QUOTA_EXCEEDED 首次启用）
+    if not await check_token_quota(uuid.UUID(tenant_id), db):
+        # 真实 HTTP 402（与中间件 401 一致：语义化状态码 + 包络 body）
+        return JSONResponse(
+            status_code=402,
+            content=fail(ErrorCode.QUOTA_EXCEEDED, "月度token配额耗尽，请联系管理员升级套餐"),
+        )
+
+    # ② 记忆加载（M2-P1：三级记忆按租户隔离）
+    memory_context = memory_manager.build_memory_context(req.query, tenant_id)
+
+    # ③ 路由决策（初版关键词规则）
+    use_rag = any(k in req.query for k in RAG_KEYWORDS)
+
+    citation_events = []
+    if use_rag:
+        response = _get_retrieval_service().search(
+            query=req.query,
+            strategy=RetrievalStrategy.SEMANTIC,
+            top_k=5,
+            tenant_id=tenant_id,
+        )
+        context = "\n\n".join(r.document.page_content for r in response.results)
+        citation_events = _build_citation_events(response)
+        messages = [
+            {"role": "system", "content": RAG_SYSTEM_PROMPT.format(
+                context=context or "（无相关文档）", question=req.query)},
+            {"role": "user", "content": req.query},
+        ]
+    else:
+        messages = [
+            {"role": "system", "content": f"用户背景：{memory_context}"},
+            {"role": "user", "content": req.query},
+        ]
+
+    # 短期记忆落库（会话历史，按租户 key）
+    memory_manager.add_to_short_term(
+        req.session_id,
+        HumanMessage(content=req.query),
+        tenant_id,
+    )
+
+    async def unified_stream():
+        # 首帧 meta：前端可立即显示会话上下文（session_id/model）
+        yield "event: meta\ndata: " + json.dumps(
+            {"session_id": req.session_id, "model": "unified-chat"},
+            ensure_ascii=False,
+        ) + "\n\n"
+        # 检索命中时先发 citation，再发 token 流
+        for ev in citation_events:
+            yield ev
+
+        usage = None
+        try:
+            for chunk in llm_stream_chat(messages):
+                if chunk.choices and chunk.choices[0].delta.content:
+                    yield f"data: {chunk.choices[0].delta.content}\n\n"
+                if chunk.usage:
+                    usage = chunk.usage
+                    yield "event: usage\ndata: " + json.dumps(
+                        {"total_tokens": chunk.usage.total_tokens},
+                        ensure_ascii=False,
+                    ) + "\n\n"
+            yield "data: [DONE]\n\n"
+        except Exception as e:  # noqa: BLE001  SSE 建立后只能通过事件返回错误
+            logger.error("统一入口流式异常", error=str(e))
+            yield "event: error\ndata: " + json.dumps(
+                {"message": str(e)}, ensure_ascii=False
+            ) + "\n\n"
+
+        # ④ 用量落库（配额统计闭环）
+        if usage is not None:
+            await _write_usage_log(tenant_id, req.session_id, usage)
+
+    return StreamingResponse(
+        unified_stream(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
