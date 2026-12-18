@@ -16,6 +16,7 @@ from pydantic import BaseModel
 
 from capabilities.memory_manager import memory_manager
 from domain.agentic_rag import get_agentic_rag_graph
+from infra.tenant_context import get_tenant_id
 
 router = APIRouter(prefix="/agentic-rag", tags=["Agentic RAG服务"])
 
@@ -33,7 +34,7 @@ class MemoryRequest(BaseModel):
 @router.post("/chat")
 async def agentic_rag_chat(req: ChatReqeust):
 
-    memory_context = memory_manager.build_memory_context(req.query)
+    memory_context = memory_manager.build_memory_context(req.query, get_tenant_id())
 
     enhanced_query = f"""
     [用户背景记忆]
@@ -61,8 +62,9 @@ async def agentic_rag_chat(req: ChatReqeust):
         config=config
         )
 
-        memory_manager.add_to_short_term(req.session_id, HumanMessage(content=req.query))
-        memory_manager.add_to_short_term(req.session_id, AIMessage(content=result["final_answer"]))
+        tenant_id = get_tenant_id()
+        memory_manager.add_to_short_term(req.session_id, HumanMessage(content=req.query), tenant_id)
+        memory_manager.add_to_short_term(req.session_id, AIMessage(content=result["final_answer"]), tenant_id)
 
         return {
             "code": 0,
@@ -80,8 +82,8 @@ async def agentic_rag_chat(req: ChatReqeust):
 def fetch_memory(req: MemoryRequest):
 
     try:
-        context = memory_manager.build_memory_context(req.query)
-        memory = memory_manager.retrieve_relevant_memories(req.query, req.top_k)
+        context = memory_manager.build_memory_context(req.query, get_tenant_id())
+        memory = memory_manager.retrieve_relevant_memories(req.query, get_tenant_id(), req.top_k)
 
         return {
             "code": "0",
@@ -98,7 +100,7 @@ def fetch_memory(req: MemoryRequest):
 async def fetch_summary(req: MemoryRequest):
 
     try:
-        summary = await memory_manager.generate_session_summary(req.session_id)
+        summary = await memory_manager.generate_session_summary(req.session_id, get_tenant_id())
 
         return {
             "code": 0,

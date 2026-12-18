@@ -14,6 +14,7 @@ from apps.api.agent_router import router as agent_react_router
 from apps.api.agentic_rag_router import router as agentic_rag_router
 from apps.api.chat_router import router as chat_router
 from apps.api.graph_agent_router import router as graph_agent_router
+from apps.api.kb_router import router as kb_router
 from apps.api.multi_agent_router import router as multi_agent_router
 from apps.api.rag_router import router as rag_router
 from apps.api.tool_router import router as tool_router
@@ -52,6 +53,7 @@ def create_app() -> FastAPI:
         rag_router,
         agent_react_router,
         graph_agent_router,
+        kb_router,
         agentic_rag_router,
         multi_agent_router,
         saas_router,

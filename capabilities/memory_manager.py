@@ -6,6 +6,9 @@ why？
 - 短期记忆完整但贵
 - 长期记忆便宜但不完整
 - 分级使用，在成本和效果之前找平衡
+
+M2-P1：tenant_id 进 key 与 metadata——写入携带 + 检索过滤双保险，
+租户 A 的长期记忆租户 B 检索不到。
 """
 import json
 
@@ -21,41 +24,40 @@ from infra.logger import logger
 
 class MemoryManager:
     """
-    三级记忆管理器
+    三级记忆管理器（tenant 维度贯穿三级）
     """
-    def __init__(self, user_id: str="default_user"):
-        # 为什么这里要设置一个default_user？
-        self.user_id = user_id
+    def __init__(self):
+        # M2-P1：去掉 user_id 构造绑定——此前 default_user 全局共享，
+        # 所有会话挤在同一个 user 维度，租户间记忆互通。tenant 改为方法参数透传。
 
-        # 短期记忆
-        self.short_term: dict[str, InMemoryChatMessageHistory] = {}
+        # 短期记忆：key=(tenant_id, session_id)
+        self.short_term: dict[tuple[str, str], InMemoryChatMessageHistory] = {}
 
-        # 中期记忆
-        # key=session_id, value=摘要文本
-        self.medium_term: dict[str, str] = {}
+        # 中期记忆：key=(tenant_id, session_id), value=摘要文本
+        self.medium_term: dict[tuple[str, str], str] = {}
 
-        # 长期记忆：向量存储(复用RAG的向量库)
+        # 长期记忆：向量存储(复用RAG的向量库)，写入 metadata 携带 tenant_id
         self.long_term :Chroma = get_vector_store()
 
         logger.info("三级记忆管理器初始化完成")
 
     # 短期记忆操作
-    def get_short_term(self, session_id: str) -> InMemoryChatMessageHistory:
+    def get_short_term(self, session_id: str, tenant_id: str) -> InMemoryChatMessageHistory:
         """
             输入：
-                session_id
+                session_id, tenant_id
             处理：
-                查找对应session_id的短期记忆是否被创建，返回对应session_id的历史会话
+                按 (tenant_id, session_id) 查找短期记忆，不存在则创建
             输出：
-                InMemoryChatMessageHistory对象，通过.messages访问所有消息内容，数据结构: [AnyMessage] 
+                InMemoryChatMessageHistory对象，通过.messages访问所有消息内容，数据结构: [AnyMessage]
         """
-        if session_id not in self.short_term:
-            self.short_term[session_id] = InMemoryChatMessageHistory()
-        # 巧妙包含已有和新建的情况
-        return self.short_term[session_id]
+        key = (tenant_id, session_id)
+        if key not in self.short_term:
+            self.short_term[key] = InMemoryChatMessageHistory()
+        return self.short_term[key]
 
-    def add_to_short_term(self, session_id: str, message: AnyMessage):
-        history = self.get_short_term(session_id)
+    def add_to_short_term(self, session_id: str, message: AnyMessage, tenant_id: str):
+        history = self.get_short_term(session_id, tenant_id)
         history.add_message(message)
 
     # 中期记忆：会话摘要
@@ -63,24 +65,20 @@ class MemoryManager:
     # 对话达到一定轮数，或者会话结束时
     # 短期记忆压缩成摘要，存入中期记忆
     # 会话开始时，可以快速回顾历史
-    async def generate_session_summary(self, session_id: str)->str:
+    async def generate_session_summary(self, session_id: str, tenant_id: str)->str:
         """会话压缩成摘要，存入中期记忆
-        1.拿到短期会话历史：太短->不存，够长->存入摘要 
-        2.拿到会话历史并进行拼接，AI和Human的都拿
-        3.写好prompt，让llm进行摘要
-        4.摘要存入中期记忆
         输入：
-            用户session_id
+            session_id, tenant_id
         处理：
-            用session_id拿到对应历史消息
+            用 (tenant_id, session_id) 拿到对应历史消息
             <2，判断无需摘要
             ≥2，构造一个列表[用户/助手:消息内容]
             列表内容让llm去形成摘要，拿到llm返回的content作为摘要
-            摘要保存到[session_id， 摘要内容]
+            摘要保存到[(tenant_id, session_id)， 摘要内容]
         输出：
-           摘要内容summary 
+           摘要内容summary
         """
-        history = self.get_short_term(session_id)
+        history = self.get_short_term(session_id, tenant_id)
         messages = history.messages
         if len(messages) < 2:
             logger.info("消息太少，无需摘要", session_id=session_id)
@@ -109,22 +107,23 @@ class MemoryManager:
         response = await llm.ainvoke(input=prompt)
         summary = str(response.content)
 
-        self.medium_term[session_id] = summary
+        self.medium_term[(tenant_id, session_id)] = summary
 
         return summary
 
-    async def extract_long_term_memories(self, session_id: str) -> list[str]:
+    async def extract_long_term_memories(self, session_id: str, tenant_id: str) -> list[str]:
         """从会话中提取重要事实，存入长期记忆
         输入：
-            session_id
+            session_id, tenant_id
         处理：
             短期记忆拿到历史，<4 返回空，否则将历史通过llm总结为历史会话列表，按照JSON数据格式返回
             ["记忆1", "记忆2", "记忆3", ...]
             JSON模块将JSON数据解析为python对象, 通过Chroma实例存入向量数据库
-        输出： 
+            写入 metadata 携带 tenant_id（检索时按 tenant_id 过滤的前提）
+        输出：
             历史会话内容，JSON数据格式
         """
-        history = self.get_short_term(session_id)
+        history = self.get_short_term(session_id, tenant_id)
         messages = history.messages
 
         if len(messages)<4:
@@ -150,14 +149,16 @@ class MemoryManager:
         输出JSON数组格式：["记忆1", "记忆2", ...]
         """
         response = await llm.ainvoke(prompt)
-        
+
         try:
             # 异常捕获：因为llm的输出不一定是完全可信的JSON数据
             memories = json.loads(response.content)
             # 如果是返回是个list，做成Chroma向量库形式
             if isinstance(memories, list):
                 docs = [
-                    Document(page_content=m, metadata={"session_id":session_id,"user_id": self.user_id, "type":"long_term_memory" })
+                    Document(page_content=m, metadata={"session_id":session_id,
+                                                     "tenant_id": tenant_id,
+                                                     "type":"long_term_memory" })
                     for m in memories
                 ]
                 if docs:
@@ -170,9 +171,9 @@ class MemoryManager:
         return []
 
     def add_long_term_memories(self, documents: list[Document]) -> int:
-        """长期记忆的公开写入入口（写入时统一携带 user_id metadata）。
+        """长期记忆的公开写入入口（写入时统一携带 tenant_id metadata）。
 
-        输入：待写入的 Document 列表
+        输入：待写入的 Document 列表（metadata 由调用方携带 tenant_id）
         处理：空列表直接跳过；否则写入向量库
         输出：实际写入条数
         """
@@ -184,47 +185,52 @@ class MemoryManager:
 
     # 记忆检索
     # 检索长期记忆(事实和偏好)，中期记忆(会话摘要)组合成上下文，注入到智能体
-    def retrieve_relevant_memories(self, query: str, top_k: int=3) -> dict:
+    def retrieve_relevant_memories(self, query: str, tenant_id: str, top_k: int=3) -> dict:
         """
             输入：
-                用户query的问题，top_k向量要求
+                用户query的问题，top_k向量要求，tenant_id
             处理：
-                长期记忆处理：Chroma中通过query找到k个相似的向量page_content
-                中期记忆处理: 拿到最新后3个medium_term的值列表构成中期记忆的summaries
-            输出： 
+                长期记忆处理：Chroma中通过query找到k个相似的向量page_content，
+                filter 双条件（type + tenant_id）——租户隔离
+                中期记忆处理: 拿到该租户最新后3个medium_term的摘要
+            输出：
                 {"long_term": [], "summary": []}
         """
         result = {
             "long_term": [],
             "medium_term": []
         }
-        retriever = self.long_term.as_retriever(
-            search_type = "similarity",
-            kwargs={"k":top_k, "filter": {"type": "long_term_memory"}}
-        )
+        # 注意：不走 as_retriever(kwargs={"filter": ...})——该路径在当前
+        # langchain_chroma 版本会静默丢弃 filter（实测 as_retriever 返回全库）。
+        # 直接 similarity_search(filter=...) 实测隔离生效。
         try:
-            pages = retriever.invoke(query)
+            pages = self.long_term.similarity_search(
+                query,
+                k=top_k,
+                filter={"$and": [{"type": "long_term_memory"},
+                                 {"tenant_id": tenant_id}]},
+            )
             result["long_term"] = [x.page_content for x in pages]
         except Exception as e:
             logger.warning("长期记忆检索失败", error=str(e))
 
-        recent_summaries = list(self.medium_term.values())[-3:]
+        recent_summaries = [v for (t, s), v in self.medium_term.items() if t == tenant_id][-3:]
         result["medium_term"] = recent_summaries
 
         return result
 
-    def build_memory_context(self, query: str) -> str:
+    def build_memory_context(self, query: str, tenant_id: str) -> str:
         # 构建上下文字符串，用于注入到prompt中
         # 输入是用户的query，根据用户的query，搜索最相关的的长期记忆和中期摘要
         """
         输入：
-            用户query
+            用户query, tenant_id
         处理：
-            通过用户的query，拿到相关长期记忆和中期记忆
+            通过用户的query，拿到相关长期记忆和中期记忆（仅限本租户）
         输出：
             返回长期记忆和中期记忆拼接成包含关于用户的已知信息和最近对话摘要的内容列表
         """
-        memories = self.retrieve_relevant_memories(query)
+        memories = self.retrieve_relevant_memories(query, tenant_id=tenant_id)
 
         context_parts = []
 
@@ -243,14 +249,16 @@ class MemoryManager:
 
 # 全局单例
 memory_manager = MemoryManager()
-    
+
 if __name__ == "__main__":
+    import asyncio
+
     memery = MemoryManager()
 
     session_id = "frank_test_001"
-    memery.add_to_short_term("frank_test_001", HumanMessage(content="2026年对初级AI Agent工程师的技能有什么要求？"))
-    memery.add_to_short_term("frank_test_001", HumanMessage(content="有了LLM是不是不需要AI Agent工程师写代码了？"))
-    memery.add_to_short_term("frank_test_001", HumanMessage(content="AI产品经理和AI Agent工程师薪资哪个高？"))
+    memery.add_to_short_term("frank_test_001", HumanMessage(content="2026年对初级AI Agent工程师的技能有什么要求？"), "tenant_frank")
+    memery.add_to_short_term("frank_test_001", HumanMessage(content="有了LLM是不是不需要AI Agent工程师写代码了？"), "tenant_frank")
+    memery.add_to_short_term("frank_test_001", HumanMessage(content="AI产品经理和AI Agent工程师薪资哪个高？"), "tenant_frank")
 
-    import asyncio
-    result = asyncio.run(memery.generate_session_summary(session_id))
+    result = asyncio.run(memery.generate_session_summary("frank_test_001", "tenant_frank"))
+    print(result)

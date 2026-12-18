@@ -25,6 +25,7 @@ from langgraph.graph import END, START, StateGraph
 from capabilities.memory_manager import memory_manager
 from infra.lc_baseline import llm
 from infra.logger import logger
+from infra.tenant_context import get_tenant_id
 
 
 class MemoryAgentState(TypedDict):
@@ -140,7 +141,7 @@ def deduplicate_memories_node(state: MemoryAgentState):
 
     # 用新的长期记忆内容，来检索已有记忆
     query = " ".join([m.get("content", "") for m in new_memories[:3]])
-    existing = memory_manager.retrieve_relevant_memories(query, top_k=5)
+    existing = memory_manager.retrieve_relevant_memories(query, get_tenant_id(), top_k=5)
     # existing_mem: list[str]
     existing_mem = existing["long_term"]
 
@@ -175,7 +176,7 @@ def save_memories_node(state: MemoryAgentState):
         Document(
             page_content=mem.get("content", ""),
             metadata={
-                "user_id": state["user_id"],
+                "tenant_id": get_tenant_id() or "unknown",
                 "importance": mem.get("importance", "medium"),
                 "type": "long_term_memory",
             }

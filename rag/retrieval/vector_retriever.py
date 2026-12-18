@@ -11,12 +11,14 @@ class SemanticRetriever(BaseRetriever):
         self,
         query: str,
         top_k: int = 5,
+        tenant_id: str | None = None,
         **kwargs,
     )-> RetrievalResponse:
 
         docs = self.vector_store.similarity_search(
             query,
             k = top_k,
+            filter={"tenant_id": tenant_id} if tenant_id else None,
         )
 
         results = [
@@ -45,11 +47,16 @@ class KeywordRetriever(BaseRetriever):
         self,
         query: str,
         top_k: int=5,
+        tenant_id: str | None = None,
         **kwargs,
     )->RetrievalResponse:
 
         docs = self.bm25_retriever.invoke(query)
 
+        # BM25 索引跨租户（无原生 metadata filter），检索后按 metadata 过滤——
+        # 隔离效果与向量检索相同，代价是召回池浪费在他租户文档上
+        if tenant_id:
+            docs = [d for d in docs if d.metadata.get("tenant_id") == tenant_id]
         docs = docs[:top_k]
 
         results = [
@@ -79,6 +86,7 @@ class MMRRetriever(BaseRetriever):
         top_k: int=5,
         fetch_k: int=20,
         lambda_mult: float=0.5,
+        tenant_id: str | None = None,
         **kwargs,
     )->RetrievalResponse:
 
@@ -87,6 +95,7 @@ class MMRRetriever(BaseRetriever):
             k=top_k,
             fetch_k=fetch_k,
             lambda_mult=lambda_mult,
+            filter={"tenant_id": tenant_id} if tenant_id else None,
         )
 
         results = [
@@ -120,6 +129,7 @@ class HybridRetriever(BaseRetriever):
         self,
         query: str,
         top_k: int=5,
+        tenant_id: str | None = None,
         **kwargs,
     ) -> RetrievalResponse:
 
@@ -127,10 +137,12 @@ class HybridRetriever(BaseRetriever):
         semantic_result = self.semantic_retriever.search(
             query,
             top_k = top_k,
+            tenant_id=tenant_id,
         )
         keyword_result = self.keyword_retriever.search(
             query,
             top_k = top_k,
+            tenant_id=tenant_id,
         )
 
         merged = self._merge_results(

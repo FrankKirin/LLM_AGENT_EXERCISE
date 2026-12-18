@@ -10,7 +10,7 @@ from capabilities.memory_manager import MemoryManager
 
 @pytest.fixture
 def manager():
-    return MemoryManager("user_1")
+    return MemoryManager()
 
 
 # 测试短期记忆可存可取
@@ -18,9 +18,10 @@ def test_short_term_memory(manager):
     manager.add_to_short_term(
         "session_1",
         HumanMessage(content="你好"),
+        "tenant_1",
     )
 
-    messages = manager.get_short_term("session_1").messages
+    messages = manager.get_short_term("session_1", "tenant_1").messages
 
     assert len(messages) == 1
     assert messages[0].content == "你好"
@@ -32,6 +33,7 @@ async def test_extract_memory(monkeypatch, manager):
         manager.add_to_short_term(
             "s1",
             HumanMessage(content=f"消息{i}"),
+            "tenant_1",
         )
 
     mock_llm = Mock()
@@ -42,7 +44,7 @@ async def test_extract_memory(monkeypatch, manager):
     monkeypatch.setattr(memory_module, "llm", mock_llm)
     manager.long_term = Mock()  # 阻断真实 embedding 写入
 
-    result = await manager.extract_long_term_memories("s1")
+    result = await manager.extract_long_term_memories("s1", "tenant_1")
 
     assert result == ["用户喜欢Python"]
     manager.long_term.add_documents.assert_called_once()
