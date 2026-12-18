@@ -1,9 +1,23 @@
 # 设计思路：
-# 生产环境：不挂载源码，用镜像内代码；资源限制；日志轮转
-
-version: "3.9"
+# 生产环境：不挂载源码，用镜像内代码；资源限制；日志轮转；PG 持久化
 
 services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-agent}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-agent}
+      POSTGRES_DB: ${POSTGRES_DB:-agent}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-agent} -d ${POSTGRES_DB:-agent}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - agent-network
+
   app:
     image: llm-agent-server:${VERSION:-latest}
     ports:
@@ -12,6 +26,9 @@ services:
       - .env.prod
     environment:
       - ENV=production
+      # Postgres checkpointer + 租户表（生产环境 DATABASE_URL 必填——
+      # 缺省时 app 回退 SQLite，生产部署应显式配置）
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-agent}:${POSTGRES_PASSWORD:-agent}@postgres:5432/${POSTGRES_DB:-agent}
     restart: always
     deploy:
       resources:
@@ -32,9 +49,15 @@ services:
       timeout: 5s
       retries: 3
       start_period: 15s
+    depends_on:
+      postgres:
+        condition: service_healthy
     networks:
       - agent-network
 
 networks:
   agent-network:
     driver: bridge
+
+volumes:
+  pgdata:
