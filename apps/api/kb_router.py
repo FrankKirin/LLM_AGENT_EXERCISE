@@ -49,6 +49,6 @@ async def upload_document(file: UploadFile = File(...)):
     for doc in docs:
         doc.metadata["tenant_id"] = tenant_id
 
-    count = add_documents_to_vector(docs)
-    logger.info("文档入库完成", tenant_id=tenant_id, documents=count)
-    return ok({"documents": count, "tenant_id": tenant_id})
+    add_documents_to_vector(docs)  # 只记日志不返回计数——用本地 len
+    logger.info("文档入库完成", tenant_id=tenant_id, documents=len(docs))
+    return ok({"documents": len(docs), "tenant_id": tenant_id})

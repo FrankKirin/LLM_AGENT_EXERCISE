@@ -18,10 +18,13 @@ from infra.tenant_context import clear_tenant_context, set_tenant_context
 
 
 class TenantResolutionMiddleware(BaseHTTPMiddleware):
+    # 建租户等管理路由：租户尚不存在——中间件若验证它们，建租户永远 401（自锁死）
+    TENANT_MGMT_PATHS = ("/saas/create_tenant",)
+
     async def dispatch(self, request, call_next):
         api_key = request.headers.get("X-Tenant-Api-Key")
-        if not api_key:
-            # 基础设施路由（/health、/metrics）不带 Key 也必须可访问
+        if not api_key or request.url.path in self.TENANT_MGMT_PATHS:
+            # 基础设施路由（/health、/metrics）与租户管理路由不带 Key 也必须可访问
             return await call_next(request)
 
         async with AsyncSessionLocal() as db:
