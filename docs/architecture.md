@@ -102,9 +102,11 @@
 | `chat_memory.py` | 记忆适配层（转发到 memory_manager） |
 | `alert_manager.py` / `version_manager.py` | 告警 / 版本管理 |
 
-### 兼容层 `core/`
+### 兼容层 `core/`（已移除）
 
-M1 收敛后的转发壳——`core/*` 转发到新位置，让 `examples/`、`scripts/` 归档脚本保持可导入。**新代码请勿使用**。
+M1 收敛后曾保留转发壳，让 `examples/`、`scripts/` 归档脚本通过 `core/*` 保持可导入。
+归档脚本的导入已统一改写为 `infra.*` / `domain.*` / `capabilities.*`，`core/` 目录随之整体删除——
+**收敛完成，项目不再有兼容层**。
 
 ---
 

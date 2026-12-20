@@ -1,8 +1,8 @@
 # One SubAgent one tool
 from langchain.agents import create_agent
 from langchain.tools import tool
-from core.config import settings
-from core.lc_baseline import llm
+from infra.settings import settings
+from infra.lc_baseline import llm
 
 # 创建有自主能力的agent
 research_agent = create_agent(

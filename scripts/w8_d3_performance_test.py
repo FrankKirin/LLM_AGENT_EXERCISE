@@ -1,7 +1,7 @@
-from core.logger import logger
+from infra.logger import logger
 import time
 import asyncio
-from core.performance_optimizer import AnswerCache, ConcurrencyLimiter
+from capabilities.performance_optimizer import AnswerCache, ConcurrencyLimiter
 
 def test_answer_cache():
     # 相同问题第二次命中，过期后失效

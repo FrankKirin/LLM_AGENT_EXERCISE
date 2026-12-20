@@ -1,8 +1,8 @@
-from core.config import settings
+from infra.settings import settings
 from typing import Annotated, List, TypedDict
 import operator
 from pydantic import BaseModel, Field
-from core.lc_baseline import llm
+from infra.lc_baseline import llm
 from langchain.messages import HumanMessage, SystemMessage, ToolMessage
 from langgraph.types import Send
 from langgraph.graph import StateGraph, END, START

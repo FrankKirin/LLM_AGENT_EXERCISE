@@ -1,10 +1,10 @@
 import asyncio
-from core.structured_logger import (
+from infra.structured_logger import (
     set_request_context, get_trace_id, clear_request_context,
     log_info, log_error, log_duration
 )
-from core.alert_manager import AlertManager, AlertRule, Alertlevel, alert_manager
-from core.logger import logger
+from infra.alert_manager import AlertManager, AlertRule, Alertlevel, alert_manager
+from infra.logger import logger
 
 def test_trace_id():
     trace_id = set_request_context(user_id="u1", session_id="s1")

@@ -9,7 +9,7 @@ from langchain_openai import ChatOpenAI
 from langchain.messages import SystemMessage, HumanMessage
 from langgraph.graph.message import add_messages
 from langchain_core.tools import StructuredTool, tool
-from core.config import settings # 为什么这句代码没有让langsmith配置生效
+from infra.settings import settings # 为什么这句代码没有让langsmith配置生效
 
 llm = ChatOpenAI(
     model=settings.llm_model,

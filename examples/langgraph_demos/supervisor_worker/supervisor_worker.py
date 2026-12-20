@@ -4,16 +4,16 @@ load_dotenv()
 from langgraph.graph import StateGraph, START, END
 from typing import TypedDict, Annotated
 from langchain_openai import ChatOpenAI
-from core.config import settings
+from infra.settings import settings
 from sqlalchemy import select
-from core.saas_platform.models.tenant import Tenant
+from infra.saas_platform.models.tenant import Tenant
 from langchain.messages import SystemMessage, AIMessage, HumanMessage, AnyMessage
 from langgraph.graph.message import add_messages
 from langgraph.types import Command
 from langchain_core.tools import StructuredTool, tool
-from core.lc_baseline import llm
+from infra.lc_baseline import llm
 from langchain.agents import create_agent
-# from core.config import settings # 为什么这句代码没什么作用
+# from infra.settings import settings # 为什么这句代码没什么作用
 
 class AgentState(TypedDict):
     messages: Annotated[list, add_messages]

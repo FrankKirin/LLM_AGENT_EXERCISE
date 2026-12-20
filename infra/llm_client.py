@@ -63,7 +63,7 @@ def llm_stream_chat(messages: list):
     stream = get_client().chat.completions.create(
         model=settings.llm_model,
         messages=messages,
-        temperature=0.1,
+        temperature=settings.llm_temperature,
         stream=True,
         stream_options={"include_usage": True},
     )
@@ -81,7 +81,7 @@ def get_llm(**overrides) -> ChatOpenAI:
         "base_url": settings.llm_base_url,
         "api_key": settings.llm_api_key,
         "model": settings.llm_model,
-        "temperature": 0.1,
+        "temperature": settings.llm_temperature,
         "timeout": settings.llm_timeout,
     }
     kwargs.update(overrides)

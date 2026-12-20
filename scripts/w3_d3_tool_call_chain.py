@@ -1,9 +1,9 @@
-from core.config import settings
+from infra.settings import settings
 from langchain_core.prompts import MessagesPlaceholder, ChatPromptTemplate
 from langchain_core.runnables import RunnablePassthrough
 from langchain_openai import ChatOpenAI
-from core.new_tools import tools
-from core.logger import logger
+from capabilities.new_tools import tools
+from infra.logger import logger
 
 # 创建了llm
 llm = ChatOpenAI(

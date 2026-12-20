@@ -75,7 +75,7 @@ async def init_agentplugin():
         weather = AgentPlugin(
             plugin_key="weather",
             plugin_name="get_weather",
-            entry_cls="core.saas_platform.plugins.fetch_weather:FetchWeather",
+            entry_cls="infra.saas_platform.plugins.fetch_weather:FetchWeather",
             config_schema={"location":"Shanghai"},
             is_public=True,
         )
@@ -86,7 +86,7 @@ async def init_agentplugin():
         query_storage = AgentPlugin(
             plugin_key="api_usage",
             plugin_name="fetch_storage_info",
-            entry_cls="core.saas_platform.plugins.api_usage:ApiUsage",
+            entry_cls="infra.saas_platform.plugins.api_usage:ApiUsage",
             config_schema={"tenant_id":""},
             is_public=False
         )

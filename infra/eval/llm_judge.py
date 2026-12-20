@@ -4,6 +4,7 @@ import json
 from pydantic import BaseModel, Field, ValidationError
 
 from infra.llm_client import get_llm
+from infra.settings import settings
 from infra.structured_logger import log_warning
 
 JUDGE_PROMPT = """
@@ -32,7 +33,7 @@ class JudgeResult(BaseModel):
 
 class LLMJudge:
     def __init__(self):
-        self.llm = get_llm(temperature=0.0)
+        self.llm = get_llm(temperature=settings.judge_temperature)
 
     async def score(self, query: str, context: str, response: str)->JudgeResult | None:
         prompt = JUDGE_PROMPT.format(

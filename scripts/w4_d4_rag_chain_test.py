@@ -1,4 +1,4 @@
-from core.rag_chain import rag_chain
+from capabilities.rag_chain import rag_chain
 import asyncio
 
 async def test_rag():

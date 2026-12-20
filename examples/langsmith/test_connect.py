@@ -4,7 +4,7 @@ load_dotenv(override=True)
 from langchain_openai import ChatOpenAI
 from langchain_core.tracers.langchain import LangChainTracer
 from langchain_core.tracers.langchain import wait_for_all_tracers
-from core.config import settings
+from infra.settings import settings
 
 tracer = LangChainTracer(
     project_name="LS_DEBUG_TEST"

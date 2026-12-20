@@ -1,6 +1,8 @@
 import asyncio
-from core.eval.llm_judge import judge
-from core.logger import logger
+
+from infra.eval.llm_judge import judge
+from infra.logger import logger
+
 
 async def test_llm_judge():
     logger.info("===== Week9 Day2 LLM-Judge 评测测试 =====")

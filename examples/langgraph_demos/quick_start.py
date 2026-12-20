@@ -1,7 +1,7 @@
 from langchain.tools import tool
 from langchain_openai import ChatOpenAI
-from core.logger import logger
-from core.config import settings
+from infra.logger import logger
+from infra.settings import settings
 from typing_extensions import TypedDict, Annotated
 from langchain.messages import AnyMessage, SystemMessage, HumanMessage
 import operator

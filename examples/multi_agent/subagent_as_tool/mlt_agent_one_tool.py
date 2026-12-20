@@ -1,6 +1,6 @@
 from langchain.tools import tool
 from langchain.agents import create_agent
-from core.lc_baseline import llm
+from infra.lc_baseline import llm
 
 # Sub-agnets developed by different teams
 research_agent = create_agent(

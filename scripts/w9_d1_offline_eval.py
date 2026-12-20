@@ -1,5 +1,11 @@
-from core.eval.offline_evaluator import evaluator
-from core.logger import logger
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from infra.eval.offline_evaluator import evaluator
+from infra.logger import logger
+
 
 def moick_agent_run(query: str)-> str:
     if "幻觉" in query:

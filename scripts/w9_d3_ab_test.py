@@ -1,6 +1,8 @@
 import random
-from core.eval.ab_test import ab_manager
-from core.logger import logger
+
+from infra.eval.ab_test import ab_manager
+from infra.logger import logger
+
 
 def mock_run_version(is_new: bool) -> tuple[bool, float, float]:
     """

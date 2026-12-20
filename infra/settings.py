@@ -36,6 +36,8 @@ class Settings(BaseSettings):
     llm_api_key: SecretStr = Field(alias="LLM_API_KEY")
     llm_model: str = Field(default="deepseek-v4-flash", alias="LLM_MODEL")
     llm_timeout: int = Field(default=60, alias="LLM_TIMEOUT")
+    llm_temperature: float = Field(default=0.1, alias="LLM_TEMPERATURE")      # 主链路默认
+    judge_temperature: float = Field(default=0.0, alias="JUDGE_TEMPERATURE")  # judge 专用
     max_retry_times: int = Field(default=3, alias="MAX_RETRY_TIMES")
 
     # LangSmith配置

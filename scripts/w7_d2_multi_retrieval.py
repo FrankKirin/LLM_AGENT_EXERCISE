@@ -5,9 +5,9 @@
 验证多伦检索迭代是否正常工作
 验证最大检索次数限制是否生效
 """
-from core.logger import logger
-from core.lc_baseline import llm
-from core.agentic_rag import retrieval_tools, AGENTIC_RAG_PROMPT
+from infra.logger import logger
+from infra.lc_baseline import llm
+from domain.agentic_rag import retrieval_tools, AGENTIC_RAG_PROMPT
 from langchain.messages import SystemMessage, HumanMessage
 
 async def test_agent_tool_selection():

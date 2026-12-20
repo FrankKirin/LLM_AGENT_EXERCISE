@@ -20,7 +20,7 @@ async def test_create_plugin_and_bind_tenant(async_session):
     plugin = AgentPlugin(
         plugin_key="document_summary_agent",
         plugin_name="文档总结Agent",
-        entry_cls="core.saas_platform.models.plugin:SummaryAgentPlugin",
+        entry_cls="infra.saas_platform.models.plugin:SummaryAgentPlugin",
         is_public=True
     )
     async_session.add(plugin)

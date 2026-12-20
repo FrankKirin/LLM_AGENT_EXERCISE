@@ -1,6 +1,6 @@
 # main.py
-from core.lc_baseline import llm
-from core.rag_vector_store import get_vector_store
+from infra.lc_baseline import llm
+from capabilities.rag_vector_store import get_vector_store
 
 from query_understanding import (
     QueryContext,

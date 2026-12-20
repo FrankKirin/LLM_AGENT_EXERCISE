@@ -1,6 +1,6 @@
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.document_loaders import PyMuPDFLoader, TextLoader
-from core.logger import logger
+from infra.logger import logger
 
 
 CHUNK_SIZE = 1000

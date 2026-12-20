@@ -6,8 +6,8 @@
 -版本回滚
 -灰度比例调整
 """
-from core.version_manager import VersionManager, VersionStatus
-from core.logger import logger
+from infra.version_manager import VersionManager, VersionStatus
+from infra.logger import logger
 
 def test_version_register():
     version_manager = VersionManager()

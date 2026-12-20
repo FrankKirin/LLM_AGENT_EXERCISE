@@ -7,8 +7,8 @@
 """
 import os
 import subprocess
-from core.logger import logger
-from core.config import Settings, Environment, get_settings
+from infra.logger import logger
+from infra.settings import Settings, Environment, get_settings
 
 def test_config_loading():
     settings = get_settings()

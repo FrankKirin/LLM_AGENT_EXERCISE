@@ -1,9 +1,9 @@
 # 手动实现函数调用
 import json
-from core.logger import logger
+from infra.logger import logger
 from openai import OpenAI
-from core.config import settings
-from core.tools import TOOLS_DEF, TOOLS_MAP
+from infra.settings import settings
+from capabilities.tools import TOOLS_DEF, TOOLS_MAP
 
 client = OpenAI(base_url=settings.llm_base_url,api_key=settings.llm_api_key)
 
