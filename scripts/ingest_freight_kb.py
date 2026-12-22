@@ -73,6 +73,10 @@ def ingest(tenant_id: str) -> int:
             doc.metadata["tenant_id"] = tenant_id
             doc.metadata["source"] = str(fp.relative_to(DATASETS_DIR.parent))
             doc.metadata["chunk_id"] = f"{fp.stem}#{idx}"
+            # 术语表文档打 lookup_table 标记——semantic/mmr/hybrid 检索 filter 排除，
+            # 它们是查找表非答案文档（keyword/BM25 已覆盖术语精确匹配）
+            if "glossary" in fp.relative_to(DATASETS_DIR.parent).parts:
+                doc.metadata["type"] = "lookup_table"
         add_documents_to_vector(docs)
         total_chunks += len(docs)  # add_documents_to_vector 只记日志不返回计数
         print(f"  {fp.relative_to(DATASETS_DIR.parent)}: {len(docs)} chunks")

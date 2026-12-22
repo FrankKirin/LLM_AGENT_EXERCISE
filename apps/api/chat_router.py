@@ -9,7 +9,7 @@ from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from capabilities.memory_manager import memory_manager
-from infra.llm_client import llm_stream_chat
+from infra.llm_client import llm_chat_with_tools, llm_stream_chat
 from infra.logger import logger
 from infra.response import ErrorCode, fail
 from infra.saas_platform.auth import check_token_quota
@@ -72,9 +72,64 @@ async def chat_stream(req: ChatRequest):
 
 # ==================== M2-P2：统一对话入口 ====================
 
-# 路由决策的初版规则：含检索意图关键词 → RAG 检索；否则直接回答。
-# 简单规则而非 LLM 路由——复杂意图识别留 M3，此处如实标注为初版规则。
-RAG_KEYWORDS = ("多少", "怎么", "如何", "是什么", "区别", "条款", "费用", "解释")
+# 路由决策（方案 B：业务词快路径 + 虚词移出 + 生成意图词前置）：
+# - 生成意图词（写一份/模板/报告等）先查——防"写保函模板"被业务词（提单/保函）
+#   误命中检索分支（检索分支拒答规则会卡死生成任务）
+# - 业务词（HS/提单/运价/滞期费等货代专属词）再查——闲聊里几乎不出现，
+#   命中基本是检索；虚词（怎么/如何/是什么/区别/费用/解释/多少）全部移出快路径——
+#   虚词在闲聊里到处都是（"怎么样"含"怎么"实测误命中天气 query），虚词命中的走分类器
+# - 都不命中 → LLM 分类（retrieval/generation/chat），判不准默认 retrieval
+GENERATION_KEYWORDS = ("写一份", "写个", "写篇", "模板", "报告", "草稿", "邮件", "起草")
+RETRIEVAL_KEYWORDS = (
+    # 贸易术语
+    "FOB", "CIF", "CFR", "CIP", "DDP", "EXW", "FCA", "Incoterms", "条款",
+    # 单证
+    "提单", "收货人", "通知方", "发票", "装箱单", "舱单", "唛码", "箱号", "封号",
+    "电放", "保函", "报关", "清关", "海关", "通关单",
+    # 费用
+    "运价", "海运费", "THC", "BAF", "DDC", "滞期费", "滞箱费", "附加费",
+    # 编码监管
+    "HS", "编码", "监管", "法检", "许可证", "UN38.3", "危险品", "认证", "检验", "检测",
+    # 货物品类
+    "锂电池", "电池", "玩具", "食品", "服装", "机械", "电子", "旧机电",
+    # 流程
+    "出口", "进口", "退运", "退税", "截关", "甩柜", "集装箱", "订舱", "掏箱",
+)
+
+
+def classify_intent(query: str) -> str:
+    """意图分类：generation / retrieval / chat。
+
+    三层决策：
+    1. 生成意图词命中 → generation（免费——防"写保函模板"被业务词误命中检索）
+    2. 业务词命中 → retrieval（免费——闲聊里业务词几乎不出现，误伤率极低）
+    3. 都不命中 → LLM 分类（虚词命中的 query 全走这层——虚词在闲聊里到处都是）
+       LLM 异常或判不准 → retrieval（安全默认：宁可多检索不可漏检索——
+       检索型 query 漏检索 = 幻觉风险，生成型误判检索 = 拒答，谈不上风险）
+    """
+    if any(k in query for k in GENERATION_KEYWORDS):
+        return "generation"
+    if any(k in query for k in RETRIEVAL_KEYWORDS):
+        return "retrieval"
+
+    prompt = (
+        "判断用户问题的意图，只输出一个词：\n"
+        "- retrieval：询问知识、规则、费用、流程、后果等，需要查知识库回答\n"
+        "- generation：要求撰写内容（模板、报告、草稿、邮件）\n"
+        "- chat：问候、闲聊、与业务无关\n"
+        f"用户问题：{query}"
+    )
+    try:
+        resp = llm_chat_with_tools([{"role": "user", "content": prompt}], tools=None)
+        verdict = (resp.choices[0].message.content or "").strip().lower()
+    except Exception as e:  # noqa: BLE001  LLM 分类失败 → 安全默认 retrieval
+        logger.warning("意图分类失败，默认检索", error=str(e))
+        return "retrieval"
+    if verdict.startswith("generation"):
+        return "generation"
+    if verdict.startswith("chat"):
+        return "chat"
+    return "retrieval"  # 判不准 → 检索型（安全默认）
 
 RAG_SYSTEM_PROMPT = """你是企业知识库问答助手。
 严格**仅根据参考文档内容回答**。
@@ -176,14 +231,15 @@ async def unified_chat(req: UnifiedChatRequest, db: AsyncSession = Depends(get_d
     # ② 记忆加载（M2-P1：三级记忆按租户隔离）
     memory_context = memory_manager.build_memory_context(req.query, tenant_id)
 
-    # ③ 路由决策（初版关键词规则）
-    use_rag = any(k in req.query for k in RAG_KEYWORDS)
+    # ③ 路由决策（关键词快路径 + LLM 意图分类）
+    intent = classify_intent(req.query)
+    use_rag = intent == "retrieval"
 
     citation_events = []
     if use_rag:
         response = _get_retrieval_service().search(
             query=req.query,
-            strategy=RetrievalStrategy.SEMANTIC,
+            strategy=RetrievalStrategy.HYBRID,
             top_k=5,
             tenant_id=tenant_id,
         )
@@ -195,8 +251,17 @@ async def unified_chat(req: UnifiedChatRequest, db: AsyncSession = Depends(get_d
             {"role": "user", "content": req.query},
         ]
     else:
+        # chat / generation 共用分支的范围护栏（方案一：system prompt 划范围）：
+        # 闲聊友好回应，但超纲问题（天气/诗词/娱乐）温和引导回业务——
+        # 防止用户拿知识库助手当通用聊天机器人薅 token。
+        # generation 任务（写保函模板等业务写作）不受影响——业务写作在范围内。
         messages = [
-            {"role": "system", "content": f"用户背景：{memory_context}"},
+            {"role": "system", "content": (
+                f"用户背景：{memory_context}\n"
+                "你是货代业务助手。闲聊时可以友好回应，但不要展开回答货代之外的问题"
+                "（天气、诗词、娱乐等）——遇到超纲问题，温和地说"
+                "“我是货代业务助手，这个帮不了你，但货代问题随时问我”"
+            )},
             {"role": "user", "content": req.query},
         ]
 

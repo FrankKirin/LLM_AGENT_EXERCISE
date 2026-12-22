@@ -1,12 +1,5 @@
 # AI Coding Instructions
 
-## 项目基本信息
-
-- Python 版本：3.11
-- 依赖管理：uv
-- Agent 框架：LangGraph
-- 测试框架：pytest
-
 ## 编码约束
 
 1. 修改代码前，先阅读相关模块和已有测试。

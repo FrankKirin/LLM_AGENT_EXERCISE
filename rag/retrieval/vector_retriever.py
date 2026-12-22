@@ -1,4 +1,5 @@
 from rag.retrieval.base import BaseRetriever
+from rag.retrieval.reranker import rerank_documents
 from rag.schemas.retrieval import RetrievalResponse, RetrievalResult
 
 
@@ -15,10 +16,18 @@ class SemanticRetriever(BaseRetriever):
         **kwargs,
     )-> RetrievalResponse:
 
+        # semantic 检索排除术语表（lookup_table）——它们是查找表非答案文档，
+        # 任何术语 query 都和术语表语义相近（query 磁铁），挤占主题文档 top5 位置。
+        # keyword/BM25 已覆盖术语精确匹配，术语表对 semantic 纯属干扰。
         docs = self.vector_store.similarity_search(
             query,
             k = top_k,
-            filter={"tenant_id": tenant_id} if tenant_id else None,
+            # semantic 检索排除术语表（lookup_table）——它们是查找表非答案文档，
+            # 任何术语 query 都和术语表语义相近（query 磁铁），挤占主题文档 top5 位置。
+            # keyword/BM25 已覆盖术语精确匹配，术语表对 semantic 纯属干扰。
+            # Chroma 多条件 where 必须嵌套 $and（扁平 dict 报"exactly one operator"）
+            filter={"$and": [{"tenant_id": tenant_id}, {"type": {"$ne": "lookup_table"}}]}
+                    if tenant_id else {"type": {"$ne": "lookup_table"}},
         )
 
         results = [
@@ -95,7 +104,10 @@ class MMRRetriever(BaseRetriever):
             k=top_k,
             fetch_k=fetch_k,
             lambda_mult=lambda_mult,
-            filter={"tenant_id": tenant_id} if tenant_id else None,
+            # MMR 同样排除术语表——候选池去掉磁铁，多样性锚点转向答案文档
+            # Chroma 多条件 where 必须嵌套 $and
+            filter={"$and": [{"tenant_id": tenant_id}, {"type": {"$ne": "lookup_table"}}]}
+                    if tenant_id else {"type": {"$ne": "lookup_table"}},
         )
 
         results = [
@@ -167,16 +179,27 @@ class HybridRetriever(BaseRetriever):
         merged = self._merge_results(
             semantic_result.results,
             keyword_result.results,
-            top_k,
+            self.fetch_k,   # 候选池：融合后保留 fetch_k 条（rerank 的候选池）
         )
 
-        # Bug 2 修复：合并后重编号——rank 反映融合后的真实顺序。
-        # 旧实现直接透传子检索器的 rank：semantic 第 1 条和 keyword 第 1 条
-        # 都带 rank=1，最终响应里出现两个 rank 1，前端 citation 卡片排序失真。
-        # model_copy(update=...) 是 pydantic 不可变更新——不 mutate 原对象。
+        # rerank 阶段（cross-encoder 精排）：融合候选池 → top_k。
+        # bi-encoder（bge-m3）算相似度是粗粒度——surcharge_table 大表顺带提到
+        # "滞期费"就能压过整篇讲滞期费的 demurrage_vs_detention.md；
+        # cross-encoder 对 (query, 文档) 逐对算匹配意图，"怎么区分"问的是
+        # 两个费的区别 → demurrage_vs_detention.md 匹配意图高于大表。
+        merged = rerank_documents(
+            query,
+            [r.document for r in merged],
+            top_k,
+        )
         merged = [
-            r.model_copy(update={"rank": i + 1})
-            for i, r in enumerate(merged)
+            RetrievalResult(
+                document=doc,
+                rank=i + 1,
+                strategy="hybrid",
+                metadata=doc.metadata,
+            )
+            for i, doc in enumerate(merged)
         ]
 
         return RetrievalResponse(

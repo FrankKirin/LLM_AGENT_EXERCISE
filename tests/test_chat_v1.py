@@ -58,6 +58,15 @@ def client(monkeypatch):
     ]
     chat_router.llm_stream_chat = lambda messages: iter(stream_chunks)
 
+    # mock 意图分类：生成词/业务词快路径 + 未知 query 判 chat（避免测试打真实 LLM）
+    chat_router.classify_intent = (
+        lambda q: "generation"
+        if any(k in q for k in chat_router.GENERATION_KEYWORDS)
+        else "retrieval"
+        if any(k in q for k in chat_router.RETRIEVAL_KEYWORDS)
+        else "chat"
+    )
+
     # mock 配额：充足
     async def fake_quota_ok(tenant_id, db):
         return True

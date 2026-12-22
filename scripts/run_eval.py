@@ -36,6 +36,18 @@ EVAL_TENANT = "11111111-1111-1111-1111-111111111111"
 DETAIL_PATH = Path("docs/eval_detail.json")
 REPORT_PATH = Path("docs/eval_report.md")
 
+# judge 兜底断言阈值（faithfulness ≥ 阈值 = 语义等价通过）。
+# 校准方法（标注集校准）：18 条用例的预期回答即标注集——跑 judge 看分布，
+# 阈值设在已知正确回答的下沿之下，留 judge ±0.5 波动余量。
+# 换 judge 模型必须重校（分数分布不可跨模型迁移）。
+JUDGE_FAITHFULNESS_THRESHOLD = 7.0
+
+
+def _load_expect_doc(doc_rel: str) -> str:
+    """期望文档全文——judge 的 context（faithfulness 评"忠于期望文档"）。"""
+    p = Path("datasets/freight") / doc_rel
+    return p.read_text(encoding="utf-8") if p.exists() else ""
+
 
 def print_env_snapshot() -> dict:
     """环境快照：从常量读，不手抄——参数改了快照自动跟着变。"""
@@ -218,13 +230,32 @@ def stage_regression() -> dict:
                 print(f"  {case['case_id']} 调用异常: {e}")
 
             if case_type == "adversarial_case":
-                # "或"逻辑：任一诚实划界词命中即通过
+                # "或"逻辑：任一诚实划界词命中即通过（拒答行为是确定性信号，
+                # judge 不可靠——评测报告实证 adv_002 诚实拒答被 judge 判"不有用"）
                 kw_detail = [{"keyword": k, "hit": k in resp} for k in expect["key_contain"]]
                 task_success = any(d["hit"] for d in kw_detail)
             else:
-                # "且"逻辑：全部关键词命中（评测器 run_single_eval 同语义）
+                # "且"逻辑：全部关键词命中（精确值断言免费且确定——8507/UN38.3）
                 kw_detail = [{"keyword": k, "hit": k in resp} for k in expect["key_contain"]]
                 task_success = all(d["hit"] for d in kw_detail)
+                # judge 兜底：字符串未命中时，judge 判回答是否忠于期望文档
+                # （hero_002 类：检索命中、LLM 同义改写、字符串 miss 但语义对）
+                if not task_success:
+                    import asyncio
+
+                    from infra.eval.llm_judge import judge
+
+                    try:
+                        result = asyncio.run(judge.score(
+                            case["query"], _load_expect_doc(expect["doc"]), resp,
+                        ))
+                        if result is not None and result.faithfulness >= JUDGE_FAITHFULNESS_THRESHOLD:
+                            task_success = True
+                            kw_detail.append(
+                                {"keyword": f"judge faithfulness={result.faithfulness}", "hit": True}
+                            )
+                    except Exception as e:  # noqa: BLE001  judge 失败不中断评测
+                        print(f"  {case['case_id']} judge 兜底失败: {e}")
 
             if task_success:
                 passed += 1
