@@ -446,9 +446,14 @@
         "rate": 0.38461538461538464
       },
       "mmr": {
-        "hits": 2,
+        "hits": 3,
         "total": 13,
-        "rate": 0.15384615384615385
+        "rate": 0.23076923076923078
+      },
+      "hybrid": {
+        "hits": 5,
+        "total": 13,
+        "rate": 0.38461538461538464
       }
     },
     "details": [
@@ -466,22 +471,22 @@
           },
           {
             "rank": 2,
-            "source": "freight/glossary/freight_glossary.md",
-            "is_expected": false
-          },
-          {
-            "rank": 3,
             "source": "freight/longdocs/incoterms_2020_full.md",
             "is_expected": false
           },
           {
+            "rank": 3,
+            "source": "freight/glossary/charges_fees.md",
+            "is_expected": false
+          },
+          {
             "rank": 4,
-            "source": "freight/bl_fields/bl_process.md",
+            "source": "freight/glossary/codes_standards.md",
             "is_expected": false
           },
           {
             "rank": 5,
-            "source": "freight/processs/bl_amendment.md",
+            "source": "freight/bl_fields/bl_process.md",
             "is_expected": false
           }
         ],
@@ -496,27 +501,27 @@
         "top5": [
           {
             "rank": 1,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/glossary/charges_fees.md",
             "is_expected": false
           },
           {
             "rank": 2,
-            "source": "freight/shortqa/telex_vs_original.md",
+            "source": "freight/glossary/codes_standards.md",
             "is_expected": false
           },
           {
             "rank": 3,
-            "source": "freight/incoterms/CFR.md",
+            "source": "freight/glossary/trade_terms.md",
             "is_expected": false
           },
           {
             "rank": 4,
-            "source": "freight/incoterms/FCA.md",
+            "source": "freight/shortqa/telex_vs_original.md",
             "is_expected": false
           },
           {
             "rank": 5,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/incoterms/CFR.md",
             "is_expected": false
           }
         ],
@@ -536,8 +541,8 @@
           },
           {
             "rank": 2,
-            "source": "freight/glossary/freight_glossary.md",
-            "is_expected": false
+            "source": "freight/hs_codes/lithium_battery.md",
+            "is_expected": true
           },
           {
             "rank": 3,
@@ -546,12 +551,12 @@
           },
           {
             "rank": 4,
-            "source": "freight/hs_codes/lithium_battery.md",
-            "is_expected": true
+            "source": "freight/shortqa/telex_vs_original.md",
+            "is_expected": false
           },
           {
             "rank": 5,
-            "source": "freight/shortqa/telex_vs_original.md",
+            "source": "freight/glossary/charges_fees.md",
             "is_expected": false
           }
         ],
@@ -566,22 +571,22 @@
         "top5": [
           {
             "rank": 1,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/longdocs/incoterms_2020_full.md",
             "is_expected": false
           },
           {
             "rank": 2,
-            "source": "freight/shortqa/telex_vs_original.md",
+            "source": "freight/longdocs/un38_3_full_process.md",
             "is_expected": false
           },
           {
             "rank": 3,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/customs/export_licenses.md",
             "is_expected": false
           },
           {
             "rank": 4,
-            "source": "freight/shortqa/hawb_vs_master.md",
+            "source": "freight/longdocs/export_licenses_system.md",
             "is_expected": false
           },
           {
@@ -611,7 +616,7 @@
           },
           {
             "rank": 3,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/glossary/charges_fees.md",
             "is_expected": false
           },
           {
@@ -621,7 +626,7 @@
           },
           {
             "rank": 5,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/glossary/codes_standards.md",
             "is_expected": false
           }
         ],
@@ -636,12 +641,12 @@
         "top5": [
           {
             "rank": 1,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/tables/surcharge_table.md",
             "is_expected": false
           },
           {
             "rank": 2,
-            "source": "freight/tables/surcharge_table.md",
+            "source": "freight/glossary/trade_terms.md",
             "is_expected": false
           },
           {
@@ -651,12 +656,12 @@
           },
           {
             "rank": 4,
-            "source": "freight/shortqa/telex_vs_original.md",
+            "source": "freight/glossary/codes_standards.md",
             "is_expected": false
           },
           {
             "rank": 5,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/shortqa/telex_vs_original.md",
             "is_expected": false
           }
         ],
@@ -676,12 +681,12 @@
           },
           {
             "rank": 2,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/glossary/codes_standards.md",
             "is_expected": false
           },
           {
             "rank": 3,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/glossary/charges_fees.md",
             "is_expected": false
           },
           {
@@ -691,7 +696,7 @@
           },
           {
             "rank": 5,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/bl_fields/parties.md",
             "is_expected": false
           }
         ],
@@ -706,7 +711,7 @@
         "top5": [
           {
             "rank": 1,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/glossary/charges_fees.md",
             "is_expected": false
           },
           {
@@ -716,17 +721,17 @@
           },
           {
             "rank": 3,
-            "source": "freight/shortqa/telex_vs_original.md",
+            "source": "freight/glossary/codes_standards.md",
             "is_expected": false
           },
           {
             "rank": 4,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/shortqa/telex_vs_original.md",
             "is_expected": false
           },
           {
             "rank": 5,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/incoterms/EXW.md",
             "is_expected": false
           }
         ],
@@ -751,17 +756,17 @@
           },
           {
             "rank": 3,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/shortqa/telex_vs_original.md",
             "is_expected": false
           },
           {
             "rank": 4,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/hs_codes/food.md",
             "is_expected": false
           },
           {
             "rank": 5,
-            "source": "freight/shortqa/telex_vs_original.md",
+            "source": "freight/glossary/charges_fees.md",
             "is_expected": false
           }
         ],
@@ -776,22 +781,22 @@
         "top5": [
           {
             "rank": 1,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/glossary/codes_standards.md",
             "is_expected": false
           },
           {
             "rank": 2,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/glossary/charges_fees.md",
             "is_expected": false
           },
           {
             "rank": 3,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/shortqa/telex_vs_original.md",
             "is_expected": false
           },
           {
             "rank": 4,
-            "source": "freight/shortqa/telex_vs_original.md",
+            "source": "freight/incoterms/EXW.md",
             "is_expected": false
           },
           {
@@ -811,27 +816,27 @@
         "top5": [
           {
             "rank": 1,
-            "source": "freight/shortqa/hawb_vs_master.md",
+            "source": "freight/glossary/trade_terms.md",
             "is_expected": false
           },
           {
             "rank": 2,
-            "source": "freight/shortqa/telex_vs_original.md",
+            "source": "freight/shortqa/hawb_vs_master.md",
             "is_expected": false
           },
           {
             "rank": 3,
+            "source": "freight/shortqa/telex_vs_original.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
             "source": "freight/shortqa/demurrage_vs_detention.md",
             "is_expected": true
           },
           {
-            "rank": 4,
-            "source": "freight/glossary/freight_glossary.md",
-            "is_expected": false
-          },
-          {
             "rank": 5,
-            "source": "freight/incoterms/CFR.md",
+            "source": "freight/glossary/charges_fees.md",
             "is_expected": false
           }
         ],
@@ -856,17 +861,17 @@
           },
           {
             "rank": 3,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/glossary/charges_fees.md",
             "is_expected": false
           },
           {
             "rank": 4,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/glossary/codes_standards.md",
             "is_expected": false
           },
           {
             "rank": 5,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/longdocs/export_licenses_system.md",
             "is_expected": false
           }
         ],
@@ -886,12 +891,12 @@
           },
           {
             "rank": 2,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/shortqa/telex_vs_original.md",
             "is_expected": false
           },
           {
             "rank": 3,
-            "source": "freight/shortqa/telex_vs_original.md",
+            "source": "freight/glossary/codes_standards.md",
             "is_expected": false
           },
           {
@@ -1381,17 +1386,17 @@
           },
           {
             "rank": 3,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/glossary/charges_fees.md",
             "is_expected": false
           },
           {
             "rank": 4,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/longdocs/un38_3_full_process.md",
             "is_expected": false
           },
           {
             "rank": 5,
-            "source": "freight/longdocs/un38_3_full_process.md",
+            "source": "freight/shortqa/telex_vs_original.md",
             "is_expected": false
           }
         ],
@@ -1406,27 +1411,27 @@
         "top5": [
           {
             "rank": 1,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/glossary/charges_fees.md",
             "is_expected": false
           },
           {
             "rank": 2,
-            "source": "freight/shortqa/telex_vs_original.md",
+            "source": "freight/glossary/codes_standards.md",
             "is_expected": false
           },
           {
             "rank": 3,
-            "source": "freight/incoterms/FCA.md",
+            "source": "freight/glossary/trade_terms.md",
             "is_expected": false
           },
           {
             "rank": 4,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/shortqa/telex_vs_original.md",
             "is_expected": false
           },
           {
             "rank": 5,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/incoterms/FCA.md",
             "is_expected": false
           }
         ],
@@ -1446,8 +1451,8 @@
           },
           {
             "rank": 2,
-            "source": "freight/glossary/freight_glossary.md",
-            "is_expected": false
+            "source": "freight/hs_codes/lithium_battery.md",
+            "is_expected": true
           },
           {
             "rank": 3,
@@ -1461,11 +1466,11 @@
           },
           {
             "rank": 5,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/glossary/charges_fees.md",
             "is_expected": false
           }
         ],
-        "hit": false
+        "hit": true
       },
       {
         "case_id": "hero_004",
@@ -1481,22 +1486,22 @@
           },
           {
             "rank": 2,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/longdocs/un38_3_full_process.md",
             "is_expected": false
           },
           {
             "rank": 3,
-            "source": "freight/longdocs/un38_3_full_process.md",
+            "source": "freight/bl_fields/bl_process.md",
             "is_expected": false
           },
           {
             "rank": 4,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/longdocs/un38_3_full_process.md",
             "is_expected": false
           },
           {
             "rank": 5,
-            "source": "freight/longdocs/un38_3_full_process.md",
+            "source": "freight/shortqa/telex_vs_original.md",
             "is_expected": false
           }
         ],
@@ -1521,13 +1526,13 @@
           },
           {
             "rank": 3,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/glossary/charges_fees.md",
             "is_expected": false
           },
           {
             "rank": 4,
-            "source": "freight/glossary/freight_glossary.md",
-            "is_expected": false
+            "source": "freight/shortqa/demurrage_vs_detention.md",
+            "is_expected": true
           },
           {
             "rank": 5,
@@ -1535,7 +1540,7 @@
             "is_expected": false
           }
         ],
-        "hit": false
+        "hit": true
       },
       {
         "case_id": "hero_006",
@@ -1546,27 +1551,27 @@
         "top5": [
           {
             "rank": 1,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/incoterms/FCA.md",
             "is_expected": false
           },
           {
             "rank": 2,
-            "source": "freight/shortqa/telex_vs_original.md",
-            "is_expected": false
-          },
-          {
-            "rank": 3,
             "source": "freight/shortqa/demurrage_vs_detention.md",
             "is_expected": false
           },
           {
-            "rank": 4,
+            "rank": 3,
             "source": "freight/tables/surcharge_table.md",
             "is_expected": false
           },
           {
+            "rank": 4,
+            "source": "freight/shortqa/telex_vs_original.md",
+            "is_expected": false
+          },
+          {
             "rank": 5,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/glossary/trade_terms.md",
             "is_expected": false
           }
         ],
@@ -1586,12 +1591,12 @@
           },
           {
             "rank": 2,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/glossary/codes_standards.md",
             "is_expected": false
           },
           {
             "rank": 3,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/glossary/charges_fees.md",
             "is_expected": false
           },
           {
@@ -1616,7 +1621,7 @@
         "top5": [
           {
             "rank": 1,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/glossary/charges_fees.md",
             "is_expected": false
           },
           {
@@ -1626,17 +1631,17 @@
           },
           {
             "rank": 3,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/glossary/codes_standards.md",
             "is_expected": false
           },
           {
             "rank": 4,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/shortqa/hawb_vs_master.md",
             "is_expected": false
           },
           {
             "rank": 5,
-            "source": "freight/incoterms/DDP.md",
+            "source": "freight/incoterms/EXW.md",
             "is_expected": false
           }
         ],
@@ -1661,17 +1666,17 @@
           },
           {
             "rank": 3,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/shortqa/telex_vs_original.md",
             "is_expected": false
           },
           {
             "rank": 4,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/glossary/charges_fees.md",
             "is_expected": false
           },
           {
             "rank": 5,
-            "source": "freight/shortqa/telex_vs_original.md",
+            "source": "freight/hs_codes/toys.md",
             "is_expected": false
           }
         ],
@@ -1686,27 +1691,27 @@
         "top5": [
           {
             "rank": 1,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/glossary/codes_standards.md",
             "is_expected": false
           },
           {
             "rank": 2,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/glossary/charges_fees.md",
             "is_expected": false
           },
           {
             "rank": 3,
-            "source": "freight/glossary/freight_glossary.md",
-            "is_expected": false
-          },
-          {
-            "rank": 4,
             "source": "freight/shortqa/telex_vs_original.md",
             "is_expected": false
           },
           {
-            "rank": 5,
+            "rank": 4,
             "source": "freight/bl_fields/bl_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/incoterms/DDP.md",
             "is_expected": false
           }
         ],
@@ -1721,27 +1726,27 @@
         "top5": [
           {
             "rank": 1,
-            "source": "freight/shortqa/hawb_vs_master.md",
+            "source": "freight/glossary/trade_terms.md",
             "is_expected": false
           },
           {
             "rank": 2,
+            "source": "freight/shortqa/hawb_vs_master.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
             "source": "freight/shortqa/demurrage_vs_detention.md",
             "is_expected": true
           },
           {
-            "rank": 3,
-            "source": "freight/glossary/freight_glossary.md",
-            "is_expected": false
-          },
-          {
             "rank": 4,
-            "source": "freight/incoterms/DDP.md",
+            "source": "freight/glossary/charges_fees.md",
             "is_expected": false
           },
           {
             "rank": 5,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/incoterms/DDP.md",
             "is_expected": false
           }
         ],
@@ -1766,21 +1771,21 @@
           },
           {
             "rank": 3,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/glossary/charges_fees.md",
             "is_expected": false
           },
           {
             "rank": 4,
-            "source": "freight/faq/customs_faq.md",
-            "is_expected": true
+            "source": "freight/glossary/codes_standards.md",
+            "is_expected": false
           },
           {
             "rank": 5,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/longdocs/export_licenses_system.md",
             "is_expected": false
           }
         ],
-        "hit": true
+        "hit": false
       },
       {
         "case_id": "lt_006",
@@ -1796,22 +1801,477 @@
           },
           {
             "rank": 2,
-            "source": "freight/glossary/freight_glossary.md",
-            "is_expected": false
-          },
-          {
-            "rank": 3,
             "source": "freight/shortqa/telex_vs_original.md",
             "is_expected": false
           },
           {
+            "rank": 3,
+            "source": "freight/glossary/codes_standards.md",
+            "is_expected": false
+          },
+          {
             "rank": 4,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/shortqa/demurrage_vs_detention.md",
             "is_expected": false
           },
           {
             "rank": 5,
-            "source": "freight/glossary/freight_glossary.md",
+            "source": "freight/glossary/charges_fees.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false
+      },
+      {
+        "case_id": "hero_001",
+        "stage": "recall",
+        "strategy": "hybrid",
+        "query": "FOB 和 CIF 的主要区别是什么",
+        "expect_doc": "incoterms/FOB.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/longdocs/incoterms_2020_full.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/faq/trade_terms_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/incoterms/FOB.md",
+            "is_expected": true
+          },
+          {
+            "rank": 4,
+            "source": "freight/longdocs/un38_3_full_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/incoterms/CIF.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true
+      },
+      {
+        "case_id": "hero_002",
+        "stage": "recall",
+        "strategy": "hybrid",
+        "query": "CIF 条款下海运途中货物损毁谁承担损失",
+        "expect_doc": "incoterms/CIF.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/incoterms/CFR.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/incoterms/CIF.md",
+            "is_expected": true
+          },
+          {
+            "rank": 3,
+            "source": "freight/incoterms/CIP.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/incoterms/FOB.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/glossary/charges_fees.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true
+      },
+      {
+        "case_id": "hero_003",
+        "stage": "recall",
+        "strategy": "hybrid",
+        "query": "锂电池出口 HS 编码是多少，要什么监管文件",
+        "expect_doc": "hs_codes/lithium_battery.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/hs_codes/lithium_battery.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/longdocs/export_licenses_system.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/incoterms/EXW.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/customs/customs_declaration.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/shortqa/demurrage_vs_detention.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true
+      },
+      {
+        "case_id": "hero_004",
+        "stage": "recall",
+        "strategy": "hybrid",
+        "query": "提单收货人写错会产生什么后果",
+        "expect_doc": "bl_fields/parties.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/hs_codes/lithium_battery.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/hs_codes/food.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/longdocs/incoterms_2020_full.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/tables/surcharge_table.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false
+      },
+      {
+        "case_id": "hero_005",
+        "stage": "recall",
+        "strategy": "hybrid",
+        "query": "滞期费和滞箱费怎么区分",
+        "expect_doc": "shortqa/demurrage_vs_detention.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/hs_codes/lithium_battery.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/longdocs/incoterms_2020_full.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/tables/surcharge_table.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/longdocs/un38_3_full_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false
+      },
+      {
+        "case_id": "hero_006",
+        "stage": "recall",
+        "strategy": "hybrid",
+        "query": "出口退运海关要什么手续",
+        "expect_doc": "customs/return_process.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/tables/surcharge_table.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/incoterms/FCA.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/shortqa/demurrage_vs_detention.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/hs_codes/lithium_battery.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false
+      },
+      {
+        "case_id": "hero_007",
+        "stage": "recall",
+        "strategy": "hybrid",
+        "query": "上海到汉堡的海运费怎么构成",
+        "expect_doc": "rates_and_ports/freight_composition.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/hs_codes/lithium_battery.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/longdocs/un38_3_full_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/tables/surcharge_table.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/glossary/codes_standards.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false
+      },
+      {
+        "case_id": "lt_001",
+        "stage": "recall",
+        "strategy": "hybrid",
+        "query": "客户说要到港前付运费的是不是 CIF",
+        "expect_doc": "incoterms/CIF.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/incoterms/CIP.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/incoterms/CIF.md",
+            "is_expected": true
+          },
+          {
+            "rank": 3,
+            "source": "freight/incoterms/CFR.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/incoterms/FOB.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/faq/trade_terms_faq.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true
+      },
+      {
+        "case_id": "lt_002",
+        "stage": "recall",
+        "strategy": "hybrid",
+        "query": "客人问电池出口要办什么检测",
+        "expect_doc": "customs/un38_3_lithium.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/hs_codes/food.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/hs_codes/lithium_battery.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/incoterms/EXW.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/tables/surcharge_table.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/shortqa/demurrage_vs_detention.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false
+      },
+      {
+        "case_id": "lt_003",
+        "stage": "recall",
+        "strategy": "hybrid",
+        "query": "提单上那个收货人跟通知方是不是得写一样的",
+        "expect_doc": "bl_fields/parties.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/glossary/codes_standards.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/tables/surcharge_table.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/glossary/charges_fees.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/shortqa/telex_vs_original.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false
+      },
+      {
+        "case_id": "lt_004",
+        "stage": "recall",
+        "strategy": "hybrid",
+        "query": "货到港没人来提货产生了滞箱费算谁的",
+        "expect_doc": "shortqa/demurrage_vs_detention.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/hs_codes/food.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/tables/surcharge_table.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/glossary/trade_terms.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/shortqa/hawb_vs_master.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false
+      },
+      {
+        "case_id": "lt_005",
+        "stage": "recall",
+        "strategy": "hybrid",
+        "query": "海关单子上品名跟发票写的不一样会怎样",
+        "expect_doc": "faq/customs_faq.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/hs_codes/food.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/hs_codes/lithium_battery.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/hs_codes/electronics.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/longdocs/un38_3_full_process.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true
+      },
+      {
+        "case_id": "lt_006",
+        "stage": "recall",
+        "strategy": "hybrid",
+        "query": "我们出口的玩具小孩玩的那种，要什么认证",
+        "expect_doc": "hs_codes/toys.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/hs_codes/food.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/hs_codes/lithium_battery.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/incoterms/EXW.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/tables/surcharge_table.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/shortqa/telex_vs_original.md",
             "is_expected": false
           }
         ],

@@ -8,7 +8,7 @@ from langchain_community.retrievers import BM25Retriever
 from langchain_core.documents import Document
 
 
-def build_bm25_retriever(documents: Sequence[Document], top_k:int=4) -> BM25Retriever:
+def build_bm25_retriever(documents: Sequence[Document], top_k:int=5) -> BM25Retriever:
     # 构建一个简易的BM25检索器
     if not documents:
         raise ValueError("documents 不能为空")

@@ -26,6 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from rag.indexes.bm25 import build_bm25_retriever
 from rag.retrieval.vector_retriever import (
+    HybridRetriever,
     KeywordRetriever,
     MMRRetriever,
     SemanticRetriever,
@@ -146,10 +147,13 @@ def stage_recall() -> dict:
 
     cases = load_cases()
     store = get_vector_store()
+    semantic_r = SemanticRetriever(vector_store=store)
+    keyword_r = KeywordRetriever(bm25_retriever=build_bm25_retriever(_store_docs(store), top_k=5))
     strategies = {
-        "semantic": SemanticRetriever(vector_store=store),
-        "keyword": KeywordRetriever(bm25_retriever=build_bm25_retriever(_store_docs(store), top_k=5)),
+        "semantic": semantic_r,
+        "keyword": keyword_r,
         "mmr": MMRRetriever(vector_store=store),
+        "hybrid": HybridRetriever(semantic_r, keyword_r),
     }
     details = []
     summary = {}
