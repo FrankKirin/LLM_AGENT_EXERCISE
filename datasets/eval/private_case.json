@@ -1,0 +1,32 @@
+[
+  {
+    "case_id": "priv_001",
+    "query": "我们公司提单收货人跟通知方写得不一致，单证员要做什么？",
+    "expect": {"key_contain": ["单证员复核"], "doc": "internal/sop_bl_checklist.md"}
+  },
+  {
+    "case_id": "priv_002",
+    "query": "我们锂电池出口报关前要向海关科做预审吗？要提前几天？",
+    "expect": {"key_contain": ["2 个工作日", "预审"], "doc": "internal/sop_customs_window.md"}
+  },
+  {
+    "case_id": "priv_003",
+    "query": "公司欧线旺季 PSS 加收多少？",
+    "expect": {"key_contain": ["$300/TEU", "$500/FEU"], "doc": "internal/rate_rules.md"}
+  },
+  {
+    "case_id": "priv_004",
+    "query": "Acme 客户的提单能寄正本吗？收货人必须写什么？",
+    "expect": {"key_contain": ["电放", "Acme Logistics LLC"], "doc": "internal/client_sop_acme.md"}
+  },
+  {
+    "case_id": "priv_005",
+    "query": "我们箱号跟设备交接单对不上，进港怎么办？",
+    "expect": {"key_contain": ["拒收重报"], "doc": "internal/sop_bl_checklist.md"}
+  },
+  {
+    "case_id": "priv_006",
+    "query": "公司退运申报要附什么？退税的退运还要什么？",
+    "expect": {"key_contain": ["原出口报关单复印件", "退税转出说明"], "doc": "internal/sop_customs_window.md"}
+  }
+]

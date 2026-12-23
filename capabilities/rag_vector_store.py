@@ -35,7 +35,7 @@ text_splitter = RecursiveCharacterTextSplitter(
     chunk_overlap = CHUNK_OVERLAP,
     # "|" 在 "。" 之前：表格节超 chunk_size 时按行原子化（行是表格的语义单位），
     # 避免退化到句号级切断把表格行腰斩
-    separators = ["\n\n", "\n", "|", "。", "，", "！", "？", " ", "", "；"],
+    separators = ["\n\n", "\n", "|", "。", "，", "！", "？", ";", " ", ""],
     length_function = len
 )
 

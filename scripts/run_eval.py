@@ -41,7 +41,9 @@ REPORT_PATH = Path("docs/eval_report.md")
 # 校准方法（标注集校准）：18 条用例的预期回答即标注集——跑 judge 看分布，
 # 阈值设在已知正确回答的下沿之下，留 judge ±0.5 波动余量。
 # 换 judge 模型必须重校（分数分布不可跨模型迁移）。
-JUDGE_FAITHFULNESS_THRESHOLD = 7.0
+# 2026-12-23 重校（裁判 zai-org/GLM-5.3-Flash）：13 条正样本（回答=期望文档全文）
+# faithfulness 全部 10.0，编造/无关回答全部 0.0，分离度干净 → 阈值 9.0（下沿 10.0 减 1.0 余量）。
+JUDGE_FAITHFULNESS_THRESHOLD = 9.0
 
 
 def _load_expect_doc(doc_rel: str) -> str:
@@ -80,7 +82,8 @@ def load_cases() -> dict[str, list[dict]]:
     from infra.eval.offline_evaluator import CASE_PATH
 
     cases = {}
-    for case_type in ("hero_case", "long_tail_case", "adversarial_case"):
+    for case_type in ("hero_case", "long_tail_case", "adversarial_case",
+                      "private_case", "multi_hop_case"):
         fp = Path(CASE_PATH) / f"{case_type}.json"
         with open(fp, encoding="utf-8") as f:
             cases[case_type] = json.load(f)
@@ -198,19 +201,32 @@ def stage_recall() -> dict:
 
     for strat_name, retriever in strategies.items():
         hits, total = 0, 0
-        for case in cases["hero_case"] + cases["long_tail_case"]:
+        for case in cases["hero_case"] + cases["long_tail_case"] + cases["private_case"] + cases["multi_hop_case"]:
             total += 1
             try:
                 resp = retriever.search(case["query"], top_k=5, tenant_id=EVAL_TENANT)
+                # multi_hop 题：docs 数组（两篇都召回才算 hit）；其余题：doc 字符串
+                expected_docs = case["expect"].get("docs") or [case["expect"]["doc"]]
                 top5 = [
                     {
                         "rank": i + 1,
                         "source": r.document.metadata.get("source", "?"),
-                        "is_expected": r.document.metadata.get("source", "?").endswith(case["expect"]["doc"]),
+                        "is_expected": any(
+                            r.document.metadata.get("source", "?").endswith(d)
+                            for d in expected_docs
+                        ),
                     }
                     for i, r in enumerate(resp.results)
                 ]
-                hit = any(t["is_expected"] for t in top5)
+                # multi_hop：期望文档须全部出现在 top5（组合召回）
+                found_docs = {
+                    r.document.metadata.get("source", "?")
+                    for r in resp.results
+                }
+                hit = all(
+                    any(d.endswith(e) for d in found_docs)
+                    for e in expected_docs
+                )
             except Exception as e:  # noqa: BLE001  单用例检索异常不中断整策略评测
                 top5, hit = [], False
                 print(f"  {case['case_id']} 检索异常: {e}")
@@ -228,13 +244,19 @@ def stage_recall() -> dict:
                     case["query"], top_k=retriever.fetch_k, tenant_id=EVAL_TENANT
                 ).results
                 pool = retriever._merge_results(sem20, kw20, retriever.fetch_k)
+                expected_docs = case["expect"].get("docs") or [case["expect"]["doc"]]
                 for i, r in enumerate(pool, 1):
-                    if r.document.metadata.get("source", "").endswith(case["expect"]["doc"]):
+                    if any(
+                        r.document.metadata.get("source", "").endswith(d)
+                        for d in expected_docs
+                    ):
                         pool_rank = i
                         break
             details.append({
                 "case_id": case["case_id"], "stage": "recall", "strategy": strat_name,
-                "query": case["query"], "expect_doc": case["expect"]["doc"],
+                "query": case["query"],
+                "expect_doc": case["expect"].get("doc")
+                or ",".join(case["expect"].get("docs", [])),
                 "top5": top5, "hit": hit, "pool_rank": pool_rank,
             })
 
@@ -288,8 +310,10 @@ def stage_regression() -> dict:
                     from infra.eval.llm_judge import judge
 
                     try:
+                        # 多跳题用 docs 数组（拼前两篇作裁判参考）；其余题 doc 字符串
+                        expect_doc = (expect.get("docs") or [expect["doc"]])[0]
                         result = asyncio.run(judge.score(
-                            case["query"], _load_expect_doc(expect["doc"]), resp,
+                            case["query"], _load_expect_doc(expect_doc), resp,
                         ))
                         if result is not None and result.faithfulness >= JUDGE_FAITHFULNESS_THRESHOLD:
                             task_success = True
@@ -434,7 +458,9 @@ def write_report(env: dict, stages: dict) -> None:
         f"> **语料**: {corpus_files} 个 md 文件（datasets/freight/）→ {chunk_count} chunks（评测租户）",
         f"> **用例总数**: {total_cases} 条（hero_case {counts.get('hero_case', 0)} + "
         f"long_tail_case {counts.get('long_tail_case', 0)} + "
-        f"adversarial_case {counts.get('adversarial_case', 0)}）",
+        f"adversarial_case {counts.get('adversarial_case', 0)} + "
+        f"private_case {counts.get('private_case', 0)} + "
+        f"multi_hop_case {counts.get('multi_hop_case', 0)}）",
         f"> **评测环境**: SiliconFlow API（embedding {env.get('embedding_model')} / "
         f"reranker BAAI/bge-reranker-v2-m3 / LLM {env.get('llm_model')}），"
         f"评测租户 {EVAL_TENANT}",
@@ -492,8 +518,13 @@ def write_report(env: dict, stages: dict) -> None:
                         extra = f"——期望文档在融合池第 {m['pool_rank']} 名，被 rerank 挤掉"
                     else:
                         extra = "——期望文档不在融合池 top20 内（子检索器未召回）"
+                # multi_hop 用例期望文档是逗号分隔的多文档，逐个拼实际位置
+                expect_paths = [
+                    f"`datasets/freight/{d.strip()}`" for d in m["expect_doc"].split(",")
+                ]
                 lines.append(
-                    f"- {m['case_id']} miss：期望 `{m['expect_doc']}`，"
+                    f"- {m['case_id']} miss：期望 `{m['expect_doc']}`"
+                    f"（实际位置 {'、'.join(expect_paths)}），"
                     f"top5 = {[t['source'].split('/')[-1] for t in m['top5']]}{extra}"
                 )
             lines.append("")
@@ -511,7 +542,8 @@ def write_report(env: dict, stages: dict) -> None:
                else "与生成同模型，存在 self-preference bias"),
             "",
             "**通过判据**：",
-            "- hero_case / long_tail_case：`key_contain` 全部命中；字符串未命中时 judge 兜底，`faithfulness ≥ 7.0` 视为通过。",
+            f"- hero_case / long_tail_case：`key_contain` 全部命中；字符串未命中时 judge 兜底，"
+            f"`faithfulness ≥ {JUDGE_FAITHFULNESS_THRESHOLD}` 视为通过。",
             "- adversarial_case：`key_contain` 任一命中即通过（诚实划界有\"暂无相关信息\"\"知识库\"等多种说法，用\"或\"逻辑）。",
             "",
         ]
@@ -569,7 +601,7 @@ def write_report(env: dict, stages: dict) -> None:
                 for k in d["key_contain_detail"]
             )
             if judge_hit:
-                mode = "judge 兜底（faithfulness ≥ 7.0）"
+                mode = f"judge 兜底（faithfulness ≥ {JUDGE_FAITHFULNESS_THRESHOLD}）"
             elif d["case_type"] == "adversarial_case":
                 mode = "任一关键词命中"
             else:
