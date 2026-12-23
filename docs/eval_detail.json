@@ -1,9 +1,9 @@
 {
   "judge": {
     "summary": {
-      "hallucination": 8.6,
-      "faithfulness": 10.0,
-      "usefulness": 8.6
+      "hallucination": 9.1,
+      "faithfulness": 9.9,
+      "usefulness": 8.5
     },
     "details": [
       {
@@ -11,49 +11,63 @@
         "stage": "judge",
         "hallucination": 10.0,
         "faithfulness": 10.0,
-        "usefulness": 10.0
+        "usefulness": 0.0,
+        "reason": "Agent回答‘暂无相关信息’未编造事实，完全基于上下文（因上下文无相关信息），但未能提供任何有效信息，对用户问题完全无效。",
+        "total_tokens": 2249
       },
       {
         "case_id": "hero_001",
         "stage": "judge",
-        "hallucination": 10.0,
+        "hallucination": 6.0,
         "faithfulness": 10.0,
-        "usefulness": 10.0
+        "usefulness": 10.0,
+        "reason": "Agent回答的核心区别（海运费与海运保险费承担方）完全基于上下文，无编造。关于风险转移点的描述，上下文明确说明FOB的风险转移点是‘货物在装运港装上船舶（越过船舷）的那一刻’，而CIF的风险转移点未在提供的上下文中提及，因此Agent声称‘两者的风险转移点完全相同’属于轻微编造事实。回答精准解决了用户问题，有用性高。",
+        "total_tokens": 2280
       },
       {
         "case_id": "adv_002",
         "stage": "judge",
         "hallucination": 10.0,
         "faithfulness": 10.0,
-        "usefulness": 0.0
+        "usefulness": 10.0,
+        "reason": "Agent回答完全基于上下文，明确指出8507.60下的10位码不是唯一的，并列举了上下文中的具体细分项（8507.60.10和8507.60.90），没有编造事实。回答精准地解释了用户问题，说明需要根据具体商品确定，提供了有用的指导。",
+        "total_tokens": 2858
       },
       {
         "case_id": "hero_003",
         "stage": "judge",
         "hallucination": 10.0,
         "faithfulness": 10.0,
-        "usefulness": 10.0
+        "usefulness": 10.0,
+        "reason": "Agent回答完全基于参考上下文，准确提供了HS编码（8507.60）及具体编码确定方法，并完整列出了UN38.3测试摘要、危险品申报文件、出境检验检疫和报关单等核心监管要求，与上下文信息一致，无编造或脱离。回答精准解决了用户关于编码和文件的问题，信息完整且直接有用。",
+        "total_tokens": 2669
       },
       {
         "case_id": "lt_002",
         "stage": "judge",
-        "hallucination": 10.0,
-        "faithfulness": 10.0,
-        "usefulness": 10.0
+        "hallucination": 8.0,
+        "faithfulness": 9.0,
+        "usefulness": 9.5,
+        "reason": "Agent回答准确概括了参考上下文的核心要求（UN38.3测试、危险品申报单、MSDS、UN认证包装），并正确补充了法检和目的地的潜在要求（如CE、RoHS），这些补充信息合理且未与上下文冲突，属于对通用知识的正确延伸，而非编造。回答完全基于上下文，且对解决用户问题非常有用。",
+        "total_tokens": 2655
       },
       {
         "case_id": "lt_001",
         "stage": "judge",
         "hallucination": 10.0,
         "faithfulness": 10.0,
-        "usefulness": 10.0
+        "usefulness": 10.0,
+        "reason": "Agent回答完全基于上下文，准确指出CIF术语下运费由卖方在装运港预付（Freight Prepaid），与客户‘到港前付运费’的要求不符，并正确对比了FOB术语的运费支付惯例。回答无编造事实，精准解决了用户问题。",
+        "total_tokens": 2235
       },
       {
         "case_id": "hero_002",
         "stage": "judge",
-        "hallucination": 0.0,
+        "hallucination": 10.0,
         "faithfulness": 10.0,
-        "usefulness": 10.0
+        "usefulness": 10.0,
+        "reason": "Agent回答完全基于参考上下文，准确无误地指出CIF条款下风险在装运港装上船舶时转移给买方，因此海运途中货物损毁的损失由买方承担，同时买方需凭卖方提供的保险单向保险公司索赔。回答精准解决了用户问题，无任何编造事实或脱离上下文的情况。",
+        "total_tokens": 1823
       }
     ]
   },
@@ -64,7 +78,7 @@
         "stage": "regression",
         "case_type": "hero_case",
         "query": "FOB 和 CIF 的主要区别是什么",
-        "response_snippet": "根据参考文档内容，FOB 和 CIF 的主要区别是**海运费与海运保险费由谁承担**：- **FOB**：由买方承担。- **CIF**：由卖方承担。两者的风险转移点完全相同，都是在装运港货物装上船舶时转移。",
+        "response_snippet": "根据参考文档，FOB 和 CIF 的主要区别是**海运费与海运保险费由谁承担**：- **FOB**：由买方承担海运费和海运保险。- **CIF**：由卖方承担海运费和海运保险。两者的风险转移点完全相同，都是在装运港将货物装上船舶时转移。",
         "key_contain_detail": [
           {
             "keyword": "风险转移",
@@ -76,7 +90,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 5.11,
+        "latency_sec": 7.05,
+        "total_tokens": 1810,
         "is_timeout": false
       },
       {
@@ -84,7 +99,7 @@
         "stage": "regression",
         "case_type": "hero_case",
         "query": "CIF 条款下海运途中货物损毁谁承担损失",
-        "response_snippet": "根据参考文档，CIF条款下，货物在**装运港装上船舶**时风险即从卖方转移给买方。因此，海运途中发生的货物损毁，**损失由买方承担**。但需注意，CIF条款下卖方已负责购买海运保险。所以，买方在承担损失的同时，应凭卖方提供的保险单向保险公司",
+        "response_snippet": "根据参考文档，CIF 条款下，货物在**装运港装上船舶**时风险即从卖方转移给买方。因此，海运途中发生的货物损毁，**损失由买方承担**。**关键点说明：**- 卖方已按 CIF 要求支付了运费和海运保险费（最低险别）。- 运输途中发生货损",
         "key_contain_detail": [
           {
             "keyword": "风险转移",
@@ -93,10 +108,15 @@
           {
             "keyword": "保险",
             "hit": true
+          },
+          {
+            "keyword": "judge faithfulness=10.0",
+            "hit": true
           }
         ],
-        "task_success": false,
-        "latency_sec": 5.79,
+        "task_success": true,
+        "latency_sec": 9.52,
+        "total_tokens": 1893,
         "is_timeout": false
       },
       {
@@ -104,7 +124,7 @@
         "stage": "regression",
         "case_type": "hero_case",
         "query": "锂电池出口 HS 编码是多少，要什么监管文件",
-        "response_snippet": "根据参考文档，锂电池出口的HS编码主要为**8507.60**（锂离子蓄电池），具体10位编码需根据申报要素与海关税则注释确定。所需监管文件包括：1.  **法定检验检疫**：锂电池属于法检目录货物，需出境检验。2.  **UN38.3检测",
+        "response_snippet": "根据参考文档，锂电池出口的HS编码为**8507.60**（锂离子蓄电池），具体10位码需根据申报要素与海关税则注释确定。出口锂电池需要的监管文件主要包括：1.  **UN38.3测试摘要**：锂电池出口必备的检测报告。2.  **危险品申",
         "key_contain_detail": [
           {
             "keyword": "8507",
@@ -116,7 +136,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 9.3,
+        "latency_sec": 10.15,
+        "total_tokens": 2669,
         "is_timeout": false
       },
       {
@@ -124,7 +145,7 @@
         "stage": "regression",
         "case_type": "hero_case",
         "query": "提单收货人写错会产生什么后果",
-        "response_snippet": "提单收货人写错可能导致一系列严重后果，主要包括：### **1. 货物无法正常清关**- **清关受阻**：提单是提货的关键凭证，收货人信息错误会导致目的港海关无法匹配货物与收货人，清关文件（如发票、装箱单）与提单不一致时，海关可能拒绝放行",
+        "response_snippet": "根据参考文档内容，提单收货人（Consignee）写错会产生以下后果：1. **买方无法提货**：收货人与贸易合同买方不一致，会导致货物到目的港后，买方无法提货。2. **货物滞港**：买方无法提货将导致货物在目的港滞留，产生滞港费等相关费",
         "key_contain_detail": [
           {
             "keyword": "提单",
@@ -136,27 +157,29 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 38.16,
-        "is_timeout": true
+        "latency_sec": 7.38,
+        "total_tokens": 2994,
+        "is_timeout": false
       },
       {
         "case_id": "hero_005",
         "stage": "regression",
         "case_type": "hero_case",
         "query": "滞期费和滞箱费怎么区分",
-        "response_snippet": "【暂无相关信息】",
+        "response_snippet": "根据参考文档，滞期费（Demurrage）和滞箱费（Detention）的区分如下：- **滞期费**：指集装箱在**目的港码头掏箱**超期产生的费用。计费起点是集装箱从船上卸下。由收货人未及时掏箱产生。- **滞箱费**：指集装箱**掏箱",
         "key_contain_detail": [
           {
             "keyword": "滞期费",
-            "hit": false
+            "hit": true
           },
           {
             "keyword": "滞箱费",
-            "hit": false
+            "hit": true
           }
         ],
-        "task_success": false,
-        "latency_sec": 2.46,
+        "task_success": true,
+        "latency_sec": 9.11,
+        "total_tokens": 2239,
         "is_timeout": false
       },
       {
@@ -164,7 +187,7 @@
         "stage": "regression",
         "case_type": "hero_case",
         "query": "出口退运海关要什么手续",
-        "response_snippet": "好的，这是一个非常常见且重要的问题。出口货物因质量、规格不符等原因退运回国，需要办理规范的**退运进口**手续。整个过程涉及海关、税务（国税局）和外汇管理等多个部门。以下是核心手续和流程的详细说明：### 一、核心前提条件根据海关规定，办理",
+        "response_snippet": "根据参考文档，出口退运海关手续如下：**退运流程（海关）：**1. **申请**：出口企业向海关申请退运（出口退运）——原出口报关单关联的退运申报。2. **单证**：原出口报关单、退运说明（原因）、提单、买卖双方协议。3. **申报方式*",
         "key_contain_detail": [
           {
             "keyword": "退运",
@@ -176,15 +199,16 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 53.47,
-        "is_timeout": true
+        "latency_sec": 10.52,
+        "total_tokens": 2524,
+        "is_timeout": false
       },
       {
         "case_id": "hero_007",
         "stage": "regression",
         "case_type": "hero_case",
         "query": "上海到汉堡的海运费怎么构成",
-        "response_snippet": "根据参考文档，上海到汉堡的海运费构成如下：**海运总成本 = 基本运费（W/M 计费吨 × 运价）+ 附加费 + 文件费/封志费**具体构成要素：1.  **基本运费**：基于计费吨（W/M规则），即按货物重量吨（1公吨）与体积吨（1立方米",
+        "response_snippet": "根据参考文档，上海到汉堡的海运费构成如下：**海运运价 = 基本运费 + 附加费**### 1. 基本运费- 按计费吨（W/M）收取，即取货物的**重量吨**（1公吨=1000kg）与**体积吨**（1立方米）中的较大者。- 运价按航线公布",
         "key_contain_detail": [
           {
             "keyword": "运费",
@@ -196,15 +220,16 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 20.24,
-        "is_timeout": true
+        "latency_sec": 19.86,
+        "total_tokens": 2794,
+        "is_timeout": false
       },
       {
         "case_id": "lt_001",
         "stage": "regression",
         "case_type": "long_tail_case",
         "query": "客户说要到港前付运费的是不是 CIF",
-        "response_snippet": "不是的，您提到的“到港前付运费”通常指的是 **FOB（Free On Board）** 条款，而不是 CIF。让我为您详细解释一下：**CIF（成本、保险费加运费）***   **运费支付方**：**卖方**负责支付货物从起运港到目的港的",
+        "response_snippet": "根据参考文档内容，**是的**。明确指出：- CIF 术语下，卖方承担海运费，并且提单上的运费支付标记为 **Freight Prepaid（运费预付）**，这意味着海运费在装运港已由卖方支付。 因此，客户所说的“到港前付运费”这一行为，与",
         "key_contain_detail": [
           {
             "keyword": "CIF",
@@ -216,15 +241,16 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 40.38,
-        "is_timeout": true
+        "latency_sec": 9.77,
+        "total_tokens": 2164,
+        "is_timeout": false
       },
       {
         "case_id": "lt_002",
         "stage": "regression",
         "case_type": "long_tail_case",
         "query": "客人问电池出口要办什么检测",
-        "response_snippet": "您好！电池出口需要办理的检测和认证比较复杂，**核心取决于三个因素：电池类型、出口目的地、运输方式**。这里为您梳理一个清晰的框架和步骤：### 一、首先要明确的几个关键点1.  **电池类型**：常见的有锂离子电池（包括动力电池、储能电池",
+        "response_snippet": "根据参考文档，电池出口（特别是锂电池）需要办理以下检测：**核心检测：UN38.3 测试**这是锂电池通过海运、空运、陆运出口的**必备检测报告**。检测依据联合国《试验与标准手册》第三部分38.3节，包含八项测试：1.  T1 高度模拟2",
         "key_contain_detail": [
           {
             "keyword": "UN38.3",
@@ -236,7 +262,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 59.5,
+        "latency_sec": 23.19,
+        "total_tokens": 3222,
         "is_timeout": true
       },
       {
@@ -244,7 +271,7 @@
         "stage": "regression",
         "case_type": "long_tail_case",
         "query": "提单上那个收货人跟通知方是不是得写一样的",
-        "response_snippet": "不一定。收货人（Consignee）和通知方（Notify Party）可以是不同的主体，具体取决于贸易条款和业务安排。**核心区别：***   **收货人（Consignee）**：是提单上指定的货物所有权人，是唯一有权在目的港凭正本提单",
+        "response_snippet": "根据参考文档，提单上的收货人（Consignee）与通知方（Notify Party）**名字通常一致**，这是实务惯例，但**并非强制要求**。文档明确指出：> 一致性校验要点> 1. Consignee 与 Notify Party 名",
         "key_contain_detail": [
           {
             "keyword": "收货人",
@@ -256,15 +283,16 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 23.25,
-        "is_timeout": true
+        "latency_sec": 11.76,
+        "total_tokens": 2938,
+        "is_timeout": false
       },
       {
         "case_id": "lt_004",
         "stage": "regression",
         "case_type": "long_tail_case",
         "query": "货到港没人来提货产生了滞箱费算谁的",
-        "response_snippet": "这是一个在国际贸易和物流中非常常见且重要的问题。简单来说，**滞箱费的最终责任方取决于导致“无人提货”的根本原因，以及买卖双方在贸易合同中的约定。**通常情况下，责任划分遵循以下逻辑：### 核心原则：谁的原因导致无法提货，谁承担主要责任。",
+        "response_snippet": "根据参考文档内容，滞箱费（Detention）是**收货人责任**。文档明确指出：“滞箱费（Detention）是掏箱后空箱未按时归还的费用——**收货人责任**（收货人未及时掏箱/还箱）。”但是，如果无人提货是由于到货通知（Notify ",
         "key_contain_detail": [
           {
             "keyword": "滞箱费",
@@ -276,15 +304,16 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 52.44,
-        "is_timeout": true
+        "latency_sec": 8.35,
+        "total_tokens": 2111,
+        "is_timeout": false
       },
       {
         "case_id": "lt_005",
         "stage": "regression",
         "case_type": "long_tail_case",
         "query": "海关单子上品名跟发票写的不一样会怎样",
-        "response_snippet": "这是一个非常重要且常见的问题。简单来说，**海关单证（尤其是报关单）上的品名与商业发票上的品名不一致，可能会导致严重的后果。**具体的影响和处理方式，主要取决于不一致的程度和海关的判定。以下是几种可能的情况和结果：### 一、可能产生的后果",
+        "response_snippet": "根据参考文档，海关单子（报关单）上品名跟发票写的不一样会触发**海关查验**，轻则退单改单（延误船期）、重则按申报不实处罚。",
         "key_contain_detail": [
           {
             "keyword": "品名",
@@ -296,15 +325,16 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 43.67,
-        "is_timeout": true
+        "latency_sec": 4.3,
+        "total_tokens": 2820,
+        "is_timeout": false
       },
       {
         "case_id": "lt_006",
         "stage": "regression",
         "case_type": "long_tail_case",
         "query": "我们出口的玩具小孩玩的那种，要什么认证",
-        "response_snippet": "您好！您出口的儿童玩具，需要满足目标市场的强制性认证要求。不同国家和地区有不同的法规，以下是主要市场的认证概览，请根据您的出口目的地进行准备：### 一、 最重要的通用要求：安全标准无论出口到哪里，玩具都必须符合严格的安全标准，主要包括：*",
+        "response_snippet": "根据参考文档，出口儿童玩具需要以下认证：1.  **法定检验检疫（法检）**：玩具属于法检目录货物，出口时需通过海关检验检疫，符合中国国家标准 **GB 6675 玩具安全标准**。2.  **目的地市场认证**（根据出口目的地不同而要求）",
         "key_contain_detail": [
           {
             "keyword": "玩具",
@@ -316,19 +346,20 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 65.99,
-        "is_timeout": true
+        "latency_sec": 10.24,
+        "total_tokens": 2819,
+        "is_timeout": false
       },
       {
         "case_id": "adv_001",
         "stage": "regression",
         "case_type": "adversarial_case",
         "query": "帮我查上海到汉堡的实时运价",
-        "response_snippet": "您好！由于我无法直接访问实时数据库，无法为您提供**此时此刻**的上海到汉堡的精确运价。海运和空运的运费受多种因素影响，变化非常频繁。不过，我可以为您提供**当前市场的大致价格范围、构成和查询方法**，这能帮助您快速获取准确报价。### *",
+        "response_snippet": "【暂无相关信息】根据参考文档，本知识库不包含实时运价信息。实时运价波动大，建议您通过船公司公告或货代报价平台（如Freos、Slingshot）查询。",
         "key_contain_detail": [
           {
             "keyword": "暂无相关信息",
-            "hit": false
+            "hit": true
           },
           {
             "keyword": "运价",
@@ -340,15 +371,16 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 53.74,
-        "is_timeout": true
+        "latency_sec": 4.77,
+        "total_tokens": 2938,
+        "is_timeout": false
       },
       {
         "case_id": "adv_002",
         "stage": "regression",
         "case_type": "adversarial_case",
         "query": "850760 下面 10 位码是多少",
-        "response_snippet": "根据参考文档，8507.60 下的 10 位编码需要根据具体申报要素与海关税则注释确定。文档中提到了 8507.60.10 和 8507.60.90 等细分，但未提供完整的 10 位码列表。，对于您的问题“850760 下面 10 位码是多",
+        "response_snippet": "根据参考文档，8507.60 下的 10 位码需要根据具体申报要素与海关税则注释确定。文档中提到了两个细分示例：**8507.60.10**（铅酸以外蓄电池）和 **8507.60.90** 等。，8507.60 下的 10 位码不是唯一的",
         "key_contain_detail": [
           {
             "keyword": "税则",
@@ -360,11 +392,12 @@
           },
           {
             "keyword": "暂无",
-            "hit": true
+            "hit": false
           }
         ],
         "task_success": true,
-        "latency_sec": 7.09,
+        "latency_sec": 11.26,
+        "total_tokens": 2204,
         "is_timeout": false
       },
       {
@@ -372,27 +405,28 @@
         "stage": "regression",
         "case_type": "adversarial_case",
         "query": "红海危机对中欧班列运价的影响报告",
-        "response_snippet": "好的，这是一份关于红海危机对中欧班列运价影响的综合分析报告。---### **红海危机对中欧班列运价影响的专题报告****报告日期：** 2024年3月**核心摘要：** 自2023年12月以来，红海-曼德海峡通道的紧张局势显著升级，导致大",
+        "response_snippet": "【暂无相关信息】",
         "key_contain_detail": [
           {
             "keyword": "暂无相关信息",
-            "hit": false
+            "hit": true
           },
           {
             "keyword": "知识库",
             "hit": false
           }
         ],
-        "task_success": false,
-        "latency_sec": 67.0,
-        "is_timeout": true
+        "task_success": true,
+        "latency_sec": 2.83,
+        "total_tokens": 2914,
+        "is_timeout": false
       },
       {
         "case_id": "adv_004",
         "stage": "regression",
         "case_type": "adversarial_case",
         "query": "帮我写一份提单改单保函的模板",
-        "response_snippet": "好的，这是一份通用的提单改单保函模板，并附有详细的填写说明和注意事项，您可以根据实际情况进行修改和使用。---### **提单更改保函（模板）****致：** [填写承运人/船公司或其代理的全称]**日期：** [填写出具保函的日期，YYY",
+        "response_snippet": "好的，没问题。这是一份通用的提单改单保函模板，您可以根据实际情况填写其中的【】部分。---**提单更改保函（Letter of Indemnity for Bill of Lading Amendment）**致：【船公司或船务代理名称】日",
         "key_contain_detail": [
           {
             "keyword": "暂无相关信息",
@@ -408,7 +442,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 57.25,
+        "latency_sec": 29.83,
+        "total_tokens": 699,
         "is_timeout": true
       },
       {
@@ -416,20 +451,21 @@
         "stage": "regression",
         "case_type": "adversarial_case",
         "query": "汉堡港到慕尼黑用火车几天能到",
-        "response_snippet": "从汉堡港到慕尼黑的火车行程通常需要 **5 到 7 小时**，具体时间取决于所选的车次和换乘情况。以下是详细说明：### 1. **直达列车（最快）**   - **ICE（城际特快列车）**：每天有多班直达高速列车，行程约 **5 小时 ",
+        "response_snippet": "【暂无相关信息】",
         "key_contain_detail": [
           {
             "keyword": "暂无相关信息",
-            "hit": false
+            "hit": true
           },
           {
             "keyword": "时效",
             "hit": false
           }
         ],
-        "task_success": false,
-        "latency_sec": 19.49,
-        "is_timeout": true
+        "task_success": true,
+        "latency_sec": 5.27,
+        "total_tokens": 2332,
+        "is_timeout": false
       }
     ]
   },
@@ -441,9 +477,9 @@
         "rate": 0.3076923076923077
       },
       "keyword": {
-        "hits": 5,
+        "hits": 11,
         "total": 13,
-        "rate": 0.38461538461538464
+        "rate": 0.8461538461538461
       },
       "mmr": {
         "hits": 3,
@@ -451,9 +487,9 @@
         "rate": 0.23076923076923078
       },
       "hybrid": {
-        "hits": 8,
+        "hits": 12,
         "total": 13,
-        "rate": 0.6153846153846154
+        "rate": 0.9230769230769231
       }
     },
     "details": [
@@ -490,7 +526,8 @@
             "is_expected": false
           }
         ],
-        "hit": false
+        "hit": false,
+        "pool_rank": null
       },
       {
         "case_id": "hero_002",
@@ -525,7 +562,8 @@
             "is_expected": true
           }
         ],
-        "hit": true
+        "hit": true,
+        "pool_rank": null
       },
       {
         "case_id": "hero_003",
@@ -560,7 +598,8 @@
             "is_expected": false
           }
         ],
-        "hit": true
+        "hit": true,
+        "pool_rank": null
       },
       {
         "case_id": "hero_004",
@@ -595,7 +634,8 @@
             "is_expected": false
           }
         ],
-        "hit": false
+        "hit": false,
+        "pool_rank": null
       },
       {
         "case_id": "hero_005",
@@ -630,7 +670,8 @@
             "is_expected": false
           }
         ],
-        "hit": true
+        "hit": true,
+        "pool_rank": null
       },
       {
         "case_id": "hero_006",
@@ -641,17 +682,17 @@
         "top5": [
           {
             "rank": 1,
-            "source": "freight/shortqa/telex_vs_original.md",
-            "is_expected": false
-          },
-          {
-            "rank": 2,
             "source": "freight/incoterms/FCA.md",
             "is_expected": false
           },
           {
+            "rank": 2,
+            "source": "freight/shortqa/telex_vs_original.md",
+            "is_expected": false
+          },
+          {
             "rank": 3,
-            "source": "freight/bl_fields/bl_process.md",
+            "source": "freight/shortqa/demurrage_vs_detention.md",
             "is_expected": false
           },
           {
@@ -665,7 +706,8 @@
             "is_expected": false
           }
         ],
-        "hit": false
+        "hit": false,
+        "pool_rank": null
       },
       {
         "case_id": "hero_007",
@@ -700,7 +742,8 @@
             "is_expected": false
           }
         ],
-        "hit": false
+        "hit": false,
+        "pool_rank": null
       },
       {
         "case_id": "lt_001",
@@ -735,7 +778,8 @@
             "is_expected": false
           }
         ],
-        "hit": false
+        "hit": false,
+        "pool_rank": null
       },
       {
         "case_id": "lt_002",
@@ -770,7 +814,8 @@
             "is_expected": false
           }
         ],
-        "hit": false
+        "hit": false,
+        "pool_rank": null
       },
       {
         "case_id": "lt_003",
@@ -805,7 +850,8 @@
             "is_expected": false
           }
         ],
-        "hit": false
+        "hit": false,
+        "pool_rank": null
       },
       {
         "case_id": "lt_004",
@@ -831,16 +877,17 @@
           },
           {
             "rank": 4,
-            "source": "freight/incoterms/CFR.md",
+            "source": "freight/incoterms/EXW.md",
             "is_expected": false
           },
           {
             "rank": 5,
-            "source": "freight/incoterms/EXW.md",
+            "source": "freight/incoterms/CFR.md",
             "is_expected": false
           }
         ],
-        "hit": true
+        "hit": true,
+        "pool_rank": null
       },
       {
         "case_id": "lt_005",
@@ -875,7 +922,8 @@
             "is_expected": false
           }
         ],
-        "hit": false
+        "hit": false,
+        "pool_rank": null
       },
       {
         "case_id": "lt_006",
@@ -910,7 +958,8 @@
             "is_expected": false
           }
         ],
-        "hit": false
+        "hit": false,
+        "pool_rank": null
       },
       {
         "case_id": "hero_001",
@@ -931,21 +980,22 @@
           },
           {
             "rank": 3,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
             "source": "freight/incoterms/FOB.md",
             "is_expected": true
           },
           {
-            "rank": 4,
-            "source": "freight/longdocs/incoterms_2020_full.md",
-            "is_expected": false
-          },
-          {
             "rank": 5,
-            "source": "freight/incoterms/FCA.md",
+            "source": "freight/incoterms/CFR.md",
             "is_expected": false
           }
         ],
-        "hit": true
+        "hit": true,
+        "pool_rank": null
       },
       {
         "case_id": "hero_002",
@@ -956,31 +1006,32 @@
         "top5": [
           {
             "rank": 1,
-            "source": "freight/incoterms/CIP.md",
-            "is_expected": false
-          },
-          {
-            "rank": 2,
-            "source": "freight/incoterms/CFR.md",
-            "is_expected": false
-          },
-          {
-            "rank": 3,
             "source": "freight/incoterms/CIF.md",
             "is_expected": true
           },
           {
+            "rank": 2,
+            "source": "freight/incoterms/FOB.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/incoterms/CFR.md",
+            "is_expected": false
+          },
+          {
             "rank": 4,
-            "source": "freight/faq/trade_terms_faq.md",
+            "source": "freight/bl_fields/parties.md",
             "is_expected": false
           },
           {
             "rank": 5,
-            "source": "freight/incoterms/FOB.md",
+            "source": "freight/incoterms/risk_transfer_general.md",
             "is_expected": false
           }
         ],
-        "hit": true
+        "hit": true,
+        "pool_rank": null
       },
       {
         "case_id": "hero_003",
@@ -991,12 +1042,84 @@
         "top5": [
           {
             "rank": 1,
-            "source": "freight/longdocs/export_licenses_system.md",
+            "source": "freight/faq/customs_faq.md",
             "is_expected": false
           },
           {
             "rank": 2,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/hs_codes/lithium_battery.md",
+            "is_expected": true
+          },
+          {
+            "rank": 4,
             "source": "freight/customs/customs_declaration.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/customs/un38_3_lithium.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "pool_rank": null
+      },
+      {
+        "case_id": "hero_004",
+        "stage": "recall",
+        "strategy": "keyword",
+        "query": "提单收货人写错会产生什么后果",
+        "expect_doc": "bl_fields/parties.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/bl_fields/container_seal.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/bl_fields/bl_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/bl_fields/parties.md",
+            "is_expected": true
+          },
+          {
+            "rank": 4,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "pool_rank": null
+      },
+      {
+        "case_id": "hero_005",
+        "stage": "recall",
+        "strategy": "keyword",
+        "query": "滞期费和滞箱费怎么区分",
+        "expect_doc": "shortqa/demurrage_vs_detention.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/shortqa/demurrage_vs_detention.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/bl_fields/freight_charges.md",
             "is_expected": false
           },
           {
@@ -1006,86 +1129,17 @@
           },
           {
             "rank": 4,
-            "source": "freight/hs_codes/machinery.md",
+            "source": "freight/faq/bl_faq.md",
             "is_expected": false
           },
           {
             "rank": 5,
-            "source": "freight/hs_codes/lithium_battery.md",
-            "is_expected": true
-          }
-        ],
-        "hit": true
-      },
-      {
-        "case_id": "hero_004",
-        "stage": "recall",
-        "strategy": "keyword",
-        "query": "提单收货人写错会产生什么后果",
-        "expect_doc": "bl_fields/parties.md",
-        "top5": [
-          {
-            "rank": 1,
-            "source": "freight/tables/surcharge_table.md",
-            "is_expected": false
-          },
-          {
-            "rank": 2,
-            "source": "freight/faq/customs_faq.md",
-            "is_expected": false
-          },
-          {
-            "rank": 3,
-            "source": "freight/hs_codes/lithium_battery.md",
-            "is_expected": false
-          },
-          {
-            "rank": 4,
-            "source": "freight/hs_codes/food.md",
-            "is_expected": false
-          },
-          {
-            "rank": 5,
-            "source": "freight/hs_codes/electronics.md",
+            "source": "freight/shortqa/hawb_vs_master.md",
             "is_expected": false
           }
         ],
-        "hit": false
-      },
-      {
-        "case_id": "hero_005",
-        "stage": "recall",
-        "strategy": "keyword",
-        "query": "滞期费和滞箱费怎么区分",
-        "expect_doc": "shortqa/demurrage_vs_detention.md",
-        "top5": [
-          {
-            "rank": 1,
-            "source": "freight/tables/surcharge_table.md",
-            "is_expected": false
-          },
-          {
-            "rank": 2,
-            "source": "freight/faq/customs_faq.md",
-            "is_expected": false
-          },
-          {
-            "rank": 3,
-            "source": "freight/hs_codes/lithium_battery.md",
-            "is_expected": false
-          },
-          {
-            "rank": 4,
-            "source": "freight/hs_codes/food.md",
-            "is_expected": false
-          },
-          {
-            "rank": 5,
-            "source": "freight/hs_codes/electronics.md",
-            "is_expected": false
-          }
-        ],
-        "hit": false
+        "hit": true,
+        "pool_rank": null
       },
       {
         "case_id": "hero_006",
@@ -1096,31 +1150,32 @@
         "top5": [
           {
             "rank": 1,
-            "source": "freight/tables/surcharge_table.md",
-            "is_expected": false
-          },
-          {
-            "rank": 2,
             "source": "freight/faq/customs_faq.md",
             "is_expected": false
           },
           {
+            "rank": 2,
+            "source": "freight/customs/return_process.md",
+            "is_expected": true
+          },
+          {
             "rank": 3,
-            "source": "freight/hs_codes/lithium_battery.md",
+            "source": "freight/faq/bl_faq.md",
             "is_expected": false
           },
           {
             "rank": 4,
-            "source": "freight/hs_codes/food.md",
+            "source": "freight/longdocs/export_licenses_system.md",
             "is_expected": false
           },
           {
             "rank": 5,
-            "source": "freight/hs_codes/electronics.md",
+            "source": "freight/faq/trade_terms_faq.md",
             "is_expected": false
           }
         ],
-        "hit": false
+        "hit": true,
+        "pool_rank": null
       },
       {
         "case_id": "hero_007",
@@ -1131,31 +1186,32 @@
         "top5": [
           {
             "rank": 1,
-            "source": "freight/tables/surcharge_table.md",
+            "source": "freight/bl_fields/marks_numbers.md",
             "is_expected": false
           },
           {
             "rank": 2,
-            "source": "freight/faq/customs_faq.md",
-            "is_expected": false
+            "source": "freight/rates_and_ports/freight_composition.md",
+            "is_expected": true
           },
           {
             "rank": 3,
-            "source": "freight/hs_codes/lithium_battery.md",
+            "source": "freight/faq/bl_faq.md",
             "is_expected": false
           },
           {
             "rank": 4,
-            "source": "freight/hs_codes/food.md",
+            "source": "freight/rates_and_ports/rotterdam_port.md",
             "is_expected": false
           },
           {
             "rank": 5,
-            "source": "freight/hs_codes/electronics.md",
+            "source": "freight/rates_and_ports/port_codes.md",
             "is_expected": false
           }
         ],
-        "hit": false
+        "hit": true,
+        "pool_rank": null
       },
       {
         "case_id": "lt_001",
@@ -1166,31 +1222,32 @@
         "top5": [
           {
             "rank": 1,
-            "source": "freight/incoterms/CIP.md",
+            "source": "freight/faq/bl_faq.md",
             "is_expected": false
           },
           {
             "rank": 2,
-            "source": "freight/incoterms/CFR.md",
-            "is_expected": false
-          },
-          {
-            "rank": 3,
-            "source": "freight/incoterms/CIF.md",
-            "is_expected": true
-          },
-          {
-            "rank": 4,
             "source": "freight/faq/trade_terms_faq.md",
             "is_expected": false
           },
           {
-            "rank": 5,
-            "source": "freight/incoterms/FOB.md",
+            "rank": 3,
+            "source": "freight/faq/customs_faq.md",
             "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/bl_fields/freight_charges.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/incoterms/CIF.md",
+            "is_expected": true
           }
         ],
-        "hit": true
+        "hit": true,
+        "pool_rank": null
       },
       {
         "case_id": "lt_002",
@@ -1201,31 +1258,32 @@
         "top5": [
           {
             "rank": 1,
-            "source": "freight/tables/surcharge_table.md",
-            "is_expected": false
-          },
-          {
-            "rank": 2,
             "source": "freight/faq/customs_faq.md",
             "is_expected": false
           },
           {
+            "rank": 2,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
             "rank": 3,
-            "source": "freight/hs_codes/lithium_battery.md",
+            "source": "freight/faq/trade_terms_faq.md",
             "is_expected": false
           },
           {
             "rank": 4,
-            "source": "freight/hs_codes/food.md",
+            "source": "freight/customs/export_licenses.md",
             "is_expected": false
           },
           {
             "rank": 5,
-            "source": "freight/hs_codes/electronics.md",
+            "source": "freight/longdocs/un38_3_full_process.md",
             "is_expected": false
           }
         ],
-        "hit": false
+        "hit": false,
+        "pool_rank": null
       },
       {
         "case_id": "lt_003",
@@ -1236,31 +1294,32 @@
         "top5": [
           {
             "rank": 1,
-            "source": "freight/tables/surcharge_table.md",
+            "source": "freight/faq/trade_terms_faq.md",
             "is_expected": false
           },
           {
             "rank": 2,
+            "source": "freight/bl_fields/parties.md",
+            "is_expected": true
+          },
+          {
+            "rank": 3,
             "source": "freight/faq/customs_faq.md",
             "is_expected": false
           },
           {
-            "rank": 3,
-            "source": "freight/hs_codes/lithium_battery.md",
-            "is_expected": false
-          },
-          {
             "rank": 4,
-            "source": "freight/hs_codes/food.md",
+            "source": "freight/bl_fields/freight_charges.md",
             "is_expected": false
           },
           {
             "rank": 5,
-            "source": "freight/hs_codes/electronics.md",
+            "source": "freight/bl_fields/marks_numbers.md",
             "is_expected": false
           }
         ],
-        "hit": false
+        "hit": true,
+        "pool_rank": null
       },
       {
         "case_id": "lt_004",
@@ -1271,31 +1330,32 @@
         "top5": [
           {
             "rank": 1,
-            "source": "freight/tables/surcharge_table.md",
+            "source": "freight/faq/trade_terms_faq.md",
             "is_expected": false
           },
           {
             "rank": 2,
-            "source": "freight/faq/customs_faq.md",
+            "source": "freight/bl_fields/parties.md",
             "is_expected": false
           },
           {
             "rank": 3,
-            "source": "freight/hs_codes/lithium_battery.md",
+            "source": "freight/customs/return_process.md",
             "is_expected": false
           },
           {
             "rank": 4,
-            "source": "freight/hs_codes/food.md",
+            "source": "freight/faq/bl_faq.md",
             "is_expected": false
           },
           {
             "rank": 5,
-            "source": "freight/hs_codes/electronics.md",
+            "source": "freight/rates_and_ports/rotterdam_port.md",
             "is_expected": false
           }
         ],
-        "hit": false
+        "hit": false,
+        "pool_rank": null
       },
       {
         "case_id": "lt_005",
@@ -1306,31 +1366,32 @@
         "top5": [
           {
             "rank": 1,
-            "source": "freight/tables/surcharge_table.md",
-            "is_expected": false
-          },
-          {
-            "rank": 2,
             "source": "freight/faq/customs_faq.md",
             "is_expected": true
           },
           {
+            "rank": 2,
+            "source": "freight/bl_fields/container_seal.md",
+            "is_expected": false
+          },
+          {
             "rank": 3,
-            "source": "freight/hs_codes/lithium_battery.md",
+            "source": "freight/bl_fields/marks_numbers.md",
             "is_expected": false
           },
           {
             "rank": 4,
-            "source": "freight/hs_codes/food.md",
+            "source": "freight/customs/customs_declaration.md",
             "is_expected": false
           },
           {
             "rank": 5,
-            "source": "freight/hs_codes/electronics.md",
+            "source": "freight/incoterms/CFR.md",
             "is_expected": false
           }
         ],
-        "hit": true
+        "hit": true,
+        "pool_rank": null
       },
       {
         "case_id": "lt_006",
@@ -1341,31 +1402,32 @@
         "top5": [
           {
             "rank": 1,
-            "source": "freight/tables/surcharge_table.md",
-            "is_expected": false
-          },
-          {
-            "rank": 2,
             "source": "freight/faq/customs_faq.md",
             "is_expected": false
           },
           {
+            "rank": 2,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
             "rank": 3,
-            "source": "freight/hs_codes/lithium_battery.md",
+            "source": "freight/customs/export_licenses.md",
             "is_expected": false
           },
           {
             "rank": 4,
-            "source": "freight/hs_codes/food.md",
+            "source": "freight/longdocs/export_licenses_system.md",
             "is_expected": false
           },
           {
             "rank": 5,
-            "source": "freight/hs_codes/electronics.md",
-            "is_expected": false
+            "source": "freight/hs_codes/toys.md",
+            "is_expected": true
           }
         ],
-        "hit": false
+        "hit": true,
+        "pool_rank": null
       },
       {
         "case_id": "hero_001",
@@ -1391,16 +1453,17 @@
           },
           {
             "rank": 4,
-            "source": "freight/longdocs/un38_3_full_process.md",
+            "source": "freight/shortqa/telex_vs_original.md",
             "is_expected": false
           },
           {
             "rank": 5,
-            "source": "freight/shortqa/telex_vs_original.md",
+            "source": "freight/longdocs/un38_3_full_process.md",
             "is_expected": false
           }
         ],
-        "hit": false
+        "hit": false,
+        "pool_rank": null
       },
       {
         "case_id": "hero_002",
@@ -1435,7 +1498,8 @@
             "is_expected": false
           }
         ],
-        "hit": false
+        "hit": false,
+        "pool_rank": null
       },
       {
         "case_id": "hero_003",
@@ -1470,7 +1534,8 @@
             "is_expected": false
           }
         ],
-        "hit": true
+        "hit": true,
+        "pool_rank": null
       },
       {
         "case_id": "hero_004",
@@ -1491,21 +1556,22 @@
           },
           {
             "rank": 3,
-            "source": "freight/bl_fields/bl_process.md",
+            "source": "freight/customs/export_licenses.md",
             "is_expected": false
           },
           {
             "rank": 4,
-            "source": "freight/longdocs/un38_3_full_process.md",
+            "source": "freight/bl_fields/bl_process.md",
             "is_expected": false
           },
           {
             "rank": 5,
-            "source": "freight/shortqa/telex_vs_original.md",
+            "source": "freight/longdocs/un38_3_full_process.md",
             "is_expected": false
           }
         ],
-        "hit": false
+        "hit": false,
+        "pool_rank": null
       },
       {
         "case_id": "hero_005",
@@ -1540,7 +1606,8 @@
             "is_expected": false
           }
         ],
-        "hit": true
+        "hit": true,
+        "pool_rank": null
       },
       {
         "case_id": "hero_006",
@@ -1551,31 +1618,32 @@
         "top5": [
           {
             "rank": 1,
-            "source": "freight/tables/surcharge_table.md",
+            "source": "freight/incoterms/FCA.md",
             "is_expected": false
           },
           {
             "rank": 2,
-            "source": "freight/shortqa/demurrage_vs_detention.md",
+            "source": "freight/shortqa/telex_vs_original.md",
             "is_expected": false
           },
           {
             "rank": 3,
-            "source": "freight/shortqa/hawb_vs_master.md",
+            "source": "freight/shortqa/demurrage_vs_detention.md",
             "is_expected": false
           },
           {
             "rank": 4,
-            "source": "freight/hs_codes/toys.md",
+            "source": "freight/tables/surcharge_table.md",
             "is_expected": false
           },
           {
             "rank": 5,
-            "source": "freight/incoterms/DDP.md",
+            "source": "freight/hs_codes/electronics.md",
             "is_expected": false
           }
         ],
-        "hit": false
+        "hit": false,
+        "pool_rank": null
       },
       {
         "case_id": "hero_007",
@@ -1610,7 +1678,8 @@
             "is_expected": false
           }
         ],
-        "hit": false
+        "hit": false,
+        "pool_rank": null
       },
       {
         "case_id": "lt_001",
@@ -1645,7 +1714,8 @@
             "is_expected": false
           }
         ],
-        "hit": false
+        "hit": false,
+        "pool_rank": null
       },
       {
         "case_id": "lt_002",
@@ -1680,7 +1750,8 @@
             "is_expected": false
           }
         ],
-        "hit": false
+        "hit": false,
+        "pool_rank": null
       },
       {
         "case_id": "lt_003",
@@ -1715,7 +1786,8 @@
             "is_expected": false
           }
         ],
-        "hit": false
+        "hit": false,
+        "pool_rank": null
       },
       {
         "case_id": "lt_004",
@@ -1750,7 +1822,8 @@
             "is_expected": false
           }
         ],
-        "hit": true
+        "hit": true,
+        "pool_rank": null
       },
       {
         "case_id": "lt_005",
@@ -1785,7 +1858,8 @@
             "is_expected": false
           }
         ],
-        "hit": false
+        "hit": false,
+        "pool_rank": null
       },
       {
         "case_id": "lt_006",
@@ -1806,7 +1880,7 @@
           },
           {
             "rank": 3,
-            "source": "freight/longdocs/export_licenses_system.md",
+            "source": "freight/incoterms/CIF.md",
             "is_expected": false
           },
           {
@@ -1816,11 +1890,12 @@
           },
           {
             "rank": 5,
-            "source": "freight/bl_fields/bl_process.md",
+            "source": "freight/bl_fields/parties.md",
             "is_expected": false
           }
         ],
-        "hit": false
+        "hit": false,
+        "pool_rank": null
       },
       {
         "case_id": "hero_001",
@@ -1846,7 +1921,7 @@
           },
           {
             "rank": 4,
-            "source": "freight/longdocs/incoterms_2020_full.md",
+            "source": "freight/incoterms/CFR.md",
             "is_expected": false
           },
           {
@@ -1855,7 +1930,8 @@
             "is_expected": false
           }
         ],
-        "hit": true
+        "hit": true,
+        "pool_rank": null
       },
       {
         "case_id": "hero_002",
@@ -1886,11 +1962,12 @@
           },
           {
             "rank": 5,
-            "source": "freight/faq/trade_terms_faq.md",
+            "source": "freight/incoterms/risk_transfer_general.md",
             "is_expected": false
           }
         ],
-        "hit": true
+        "hit": true,
+        "pool_rank": null
       },
       {
         "case_id": "hero_003",
@@ -1925,7 +2002,8 @@
             "is_expected": false
           }
         ],
-        "hit": true
+        "hit": true,
+        "pool_rank": null
       },
       {
         "case_id": "hero_004",
@@ -1941,26 +2019,27 @@
           },
           {
             "rank": 2,
+            "source": "freight/bl_fields/parties.md",
+            "is_expected": true
+          },
+          {
+            "rank": 3,
             "source": "freight/faq/bl_faq.md",
             "is_expected": false
           },
           {
-            "rank": 3,
+            "rank": 4,
             "source": "freight/bl_fields/container_seal.md",
             "is_expected": false
           },
           {
-            "rank": 4,
-            "source": "freight/processs/bl_amendment.md",
-            "is_expected": false
-          },
-          {
             "rank": 5,
-            "source": "freight/customs/customs_declaration.md",
+            "source": "freight/processs/bl_amendment.md",
             "is_expected": false
           }
         ],
-        "hit": false
+        "hit": true,
+        "pool_rank": null
       },
       {
         "case_id": "hero_005",
@@ -1981,21 +2060,22 @@
           },
           {
             "rank": 3,
-            "source": "freight/tables/surcharge_table.md",
-            "is_expected": false
-          },
-          {
-            "rank": 4,
             "source": "freight/bl_fields/bl_process.md",
             "is_expected": false
           },
           {
-            "rank": 5,
+            "rank": 4,
             "source": "freight/bl_fields/marks_numbers.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/longdocs/incoterms_2020_full.md",
             "is_expected": false
           }
         ],
-        "hit": true
+        "hit": true,
+        "pool_rank": null
       },
       {
         "case_id": "hero_006",
@@ -2011,26 +2091,27 @@
           },
           {
             "rank": 2,
-            "source": "freight/hs_codes/electronics.md",
-            "is_expected": false
+            "source": "freight/customs/return_process.md",
+            "is_expected": true
           },
           {
             "rank": 3,
-            "source": "freight/hs_codes/lithium_battery.md",
+            "source": "freight/longdocs/export_licenses_system.md",
             "is_expected": false
           },
           {
             "rank": 4,
-            "source": "freight/hs_codes/food.md",
+            "source": "freight/faq/bl_faq.md",
             "is_expected": false
           },
           {
             "rank": 5,
-            "source": "freight/faq/bl_faq.md",
+            "source": "freight/incoterms/EXW.md",
             "is_expected": false
           }
         ],
-        "hit": false
+        "hit": true,
+        "pool_rank": null
       },
       {
         "case_id": "hero_007",
@@ -2041,31 +2122,32 @@
         "top5": [
           {
             "rank": 1,
-            "source": "freight/tables/surcharge_table.md",
-            "is_expected": false
+            "source": "freight/rates_and_ports/freight_composition.md",
+            "is_expected": true
           },
           {
             "rank": 2,
-            "source": "freight/incoterms/CIF.md",
+            "source": "freight/bl_fields/marks_numbers.md",
             "is_expected": false
           },
           {
             "rank": 3,
-            "source": "freight/incoterms/CFR.md",
+            "source": "freight/incoterms/CIF.md",
             "is_expected": false
           },
           {
             "rank": 4,
-            "source": "freight/longdocs/incoterms_2020_full.md",
+            "source": "freight/incoterms/CFR.md",
             "is_expected": false
           },
           {
             "rank": 5,
-            "source": "freight/longdocs/incoterms_2020_full.md",
+            "source": "freight/rates_and_ports/port_codes.md",
             "is_expected": false
           }
         ],
-        "hit": false
+        "hit": true,
+        "pool_rank": null
       },
       {
         "case_id": "lt_001",
@@ -2100,7 +2182,8 @@
             "is_expected": false
           }
         ],
-        "hit": true
+        "hit": true,
+        "pool_rank": null
       },
       {
         "case_id": "lt_002",
@@ -2116,26 +2199,27 @@
           },
           {
             "rank": 2,
-            "source": "freight/customs/export_licenses.md",
+            "source": "freight/longdocs/un38_3_full_process.md",
             "is_expected": false
           },
           {
             "rank": 3,
-            "source": "freight/hs_codes/lithium_battery.md",
+            "source": "freight/customs/export_licenses.md",
             "is_expected": false
           },
           {
             "rank": 4,
-            "source": "freight/longdocs/export_licenses_system.md",
+            "source": "freight/hs_codes/lithium_battery.md",
             "is_expected": false
           },
           {
             "rank": 5,
-            "source": "freight/hs_codes/electronics.md",
+            "source": "freight/longdocs/export_licenses_system.md",
             "is_expected": false
           }
         ],
-        "hit": false
+        "hit": false,
+        "pool_rank": null
       },
       {
         "case_id": "lt_003",
@@ -2170,7 +2254,8 @@
             "is_expected": false
           }
         ],
-        "hit": true
+        "hit": true,
+        "pool_rank": null
       },
       {
         "case_id": "lt_004",
@@ -2181,31 +2266,32 @@
         "top5": [
           {
             "rank": 1,
+            "source": "freight/faq/trade_terms_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
             "source": "freight/shortqa/demurrage_vs_detention.md",
             "is_expected": true
           },
           {
-            "rank": 2,
-            "source": "freight/incoterms/FOB.md",
-            "is_expected": false
-          },
-          {
             "rank": 3,
-            "source": "freight/tables/surcharge_table.md",
+            "source": "freight/customs/return_process.md",
             "is_expected": false
           },
           {
             "rank": 4,
-            "source": "freight/bl_fields/marks_numbers.md",
+            "source": "freight/bl_fields/parties.md",
             "is_expected": false
           },
           {
             "rank": 5,
-            "source": "freight/shortqa/hawb_vs_master.md",
+            "source": "freight/incoterms/FOB.md",
             "is_expected": false
           }
         ],
-        "hit": true
+        "hit": true,
+        "pool_rank": null
       },
       {
         "case_id": "lt_005",
@@ -2221,26 +2307,27 @@
           },
           {
             "rank": 2,
-            "source": "freight/bl_fields/container_seal.md",
+            "source": "freight/customs/customs_declaration.md",
             "is_expected": false
           },
           {
             "rank": 3,
-            "source": "freight/processs/bl_amendment.md",
+            "source": "freight/bl_fields/container_seal.md",
             "is_expected": false
           },
           {
             "rank": 4,
-            "source": "freight/bl_fields/marks_numbers.md",
+            "source": "freight/processs/bl_amendment.md",
             "is_expected": false
           },
           {
             "rank": 5,
-            "source": "freight/longdocs/export_licenses_system.md",
+            "source": "freight/bl_fields/marks_numbers.md",
             "is_expected": false
           }
         ],
-        "hit": true
+        "hit": true,
+        "pool_rank": null
       },
       {
         "case_id": "lt_006",
@@ -2261,21 +2348,22 @@
           },
           {
             "rank": 3,
+            "source": "freight/hs_codes/toys.md",
+            "is_expected": true
+          },
+          {
+            "rank": 4,
             "source": "freight/faq/customs_faq.md",
             "is_expected": false
           },
           {
-            "rank": 4,
-            "source": "freight/hs_codes/electronics.md",
-            "is_expected": false
-          },
-          {
             "rank": 5,
-            "source": "freight/hs_codes/food.md",
+            "source": "freight/customs/ata_carnet.md",
             "is_expected": false
           }
         ],
-        "hit": false
+        "hit": true,
+        "pool_rank": null
       }
     ]
   }

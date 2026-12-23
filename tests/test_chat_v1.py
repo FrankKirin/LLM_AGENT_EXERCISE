@@ -58,10 +58,15 @@ def client(monkeypatch):
     ]
     chat_router.llm_stream_chat = lambda messages: iter(stream_chunks)
 
-    # mock 意图分类：生成词/业务词快路径 + 未知 query 判 chat（避免测试打真实 LLM）
+    # mock 意图分类：强生成词 / 弱生成词组合 / 业务词快路径 + 未知 query 判 chat
+    # （避免测试打真实 LLM）
     chat_router.classify_intent = (
         lambda q: "generation"
-        if any(k in q for k in chat_router.GENERATION_KEYWORDS)
+        if any(k in q for k in chat_router.STRONG_GENERATION_KEYWORDS)
+        or (
+            any(t in q for t in chat_router.WEAK_GENERATION_TERMS)
+            and any(w in q for w in chat_router.WRITE_INSTRUCTIONS)
+        )
         else "retrieval"
         if any(k in q for k in chat_router.RETRIEVAL_KEYWORDS)
         else "chat"

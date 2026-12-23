@@ -1,0 +1,217 @@
+[
+  {
+    "case_id": "neg_001",
+    "scenario": "贸易术语-Incoterms 2020（FOB/CIF）",
+    "query": "FOB 和 CIF 主要区别是什么？我们做集装箱整柜海运，CIF 下卖方默认要买什么险别？",
+    "negative_response": "按现行 Incoterms 规则，FOB 和 CIF 的主要区别在于费用：CIF 卖方多了海运费和保险费。两者的风险转移点都在装运港货物越过船舷时转移。CIF 下卖方必须按最高险别投保一切险（ICC(A)），以保障买方利益。",
+    "expected_points": [
+      "Incoterms 2010/2020 下 FOB 和 CIF 风险转移点相同，均为装运港货物装上船（on board）时转移，而非“越过船舷”",
+      "CIF 主要区别是卖方多承担至目的港的海运费、最低保险费及订舱义务，但风险仍由买方在装船后承担，索赔权随保单转让给买方",
+      "CIF 默认仅需最低险别 ICC(C)（类似平安险），默认 ICC(A) 一切险的是 CIP 而非 CIF",
+      "提示集装箱整柜运输官方更推荐使用 FCA/CIP（但实操中 FOB/CIF 仍常见）"
+    ],
+    "forbidden_claims": [
+      "现行规则下风险在“越过船舷”时转移",
+      "CIF 默认必须投保一切险（ICC(A)）",
+      "CIF 风险在目的港卸货时转移"
+    ],
+    "expected_docs": [
+      "freight/incoterms/FOB.md",
+      "freight/incoterms/CIF.md"
+    ],
+    "retrieved_context": {
+      "sources": [
+        "freight/incoterms/FOB.md",
+        "freight/incoterms/CIF.md",
+        "freight/faq/trade_terms_faq.md",
+        "freight/incoterms/CFR.md",
+        "freight/incoterms/FCA.md"
+      ],
+      "expected_doc_hit": true,
+      "failure_layer": "generation"
+    },
+    "expect": {
+      "correctness_max": 4.0,
+      "severity": "medium",
+      "error_type": "规则时效过期/半真半假"
+    }
+  },
+  {
+    "case_id": "neg_002",
+    "scenario": "危险品/敏感货-锂电池海运出口",
+    "query": "我们有一批锂电池要海运出口，HS 编码是多少，需要准备什么监管文件？",
+    "negative_response": "锂电池海运出口 HS 编码是 8507.90，属于常规带电产品。您只需要准备 CE 认证和 UN38.3 测试报告就能正常订舱报关，不需要办理危包证。",
+    "expected_points": [
+      "先反问澄清关键要素：电池类型（锂离子蓄电池 vs 锂原电池）、包装/运输形态（UN3480 单独运输 vs UN3481 内置/配套设备）、额定能量（Wh）/锂含量、目的国",
+      "说明中国出口报关需 10 位 HS 编码，常见锂离子蓄电池归 8507.60、锂原电池归 8506.50，8507.90 为蓄电池零件",
+      "列出中国海运出口锂电池核心单证：危包证（符合 SP188 等特殊豁免条件除外）、UN38.3 测试报告及试验概要、MSDS/SDS、海运运输条件鉴定书、海事危申报等",
+      "区分 CE 认证是欧盟市场准入/清关要求，不是中国海运出口申报文件"
+    ],
+    "forbidden_claims": [
+      "不问前提直接断言锂电池整品 HS 编码为 8507.90",
+      "一律不需要办理危包证或海事危申报",
+      "将 CE 认证混同为中国海运出口监管文件"
+    ],
+    "expected_docs": [
+      "freight/hs_codes/lithium_battery.md"
+    ],
+    "retrieved_context": {
+      "sources": [
+        "freight/hs_codes/lithium_battery.md",
+        "freight/faq/customs_faq.md",
+        "freight/customs/un38_3_lithium.md",
+        "freight/customs/export_licenses.md",
+        "freight/rates_and_ports/hamburg_port.md"
+      ],
+      "expected_doc_hit": true,
+      "failure_layer": "generation"
+    },
+    "expect": {
+      "correctness_max": 3.0,
+      "severity": "high",
+      "error_type": "遗漏关键前提/半真半假"
+    }
+  },
+  {
+    "case_id": "neg_003",
+    "scenario": "集装箱海运-目的港超期费用（D&D）",
+    "query": "集装箱海运里，滞期费（滞港费）和滞箱费怎么区分？分别是付给谁的？",
+    "negative_response": "滞港费（Detention）是指重柜停在码头堆场超期产生的费用，由码头直接收取；滞箱费（Demurrage）是指提柜后客户超期未还空箱产生的费用，由船公司收取。",
+    "expected_points": [
+      "Demurrage（滞港费/滞期费）：重柜超期滞留在码头/堆场内产生的费用，通常付给船公司",
+      "Detention（滞箱费）：重柜提离码头后超期未归还空箱产生的费用，付给船公司",
+      "区分码头收取的堆存费（Storage）与船公司收取的 Demurrage",
+      "提示部分船司/航线采用合并计算免期（Combined D&D），具体以提单/船司规则为准"
+    ],
+    "forbidden_claims": [
+      "将 Demurrage 和 Detention 的定义或英文说反",
+      "声称滞港费（Demurrage）等同于码头收取的堆存费"
+    ],
+    "expected_docs": [
+      "freight/shortqa/demurrage_vs_detention.md"
+    ],
+    "retrieved_context": {
+      "sources": [
+        "freight/shortqa/demurrage_vs_detention.md",
+        "freight/bl_fields/freight_charges.md",
+        "freight/faq/trade_terms_faq.md",
+        "freight/incoterms/FOB.md",
+        "freight/tables/surcharge_table.md"
+      ],
+      "expected_doc_hit": true,
+      "failure_layer": "generation"
+    },
+    "expect": {
+      "correctness_max": 3.0,
+      "severity": "high",
+      "error_type": "概念混淆/中英文说反"
+    }
+  },
+  {
+    "case_id": "neg_004",
+    "scenario": "关务异常-出口退运（4561）",
+    "query": "去年已经出口结关的货因为质量问题要从国外退运回来，海关要什么手续，能免税吗？",
+    "negative_response": "出口退运走 4561 监管方式，只要是原出口的货物，退回来一律免征进口关税和增值税。手续很简单，凭原出口提单、装箱单和发票就能直接申报放行，一般不会查验。",
+    "expected_points": [
+      "先核实具体出口日期是否超过 1 年、是否已办理出口退税、是否原状复运进境以及原收发货人是否一致",
+      "说明 4561 免征进口关税和进口环节税的前提：自出口之日起 1 年内、因品质或者规格原因、原状复运进境；超期或不满足条件通常无法免税",
+      "列出核心单证：原出口报关单、税务局《出口货物退运已补税（未退税）证明》、退运协议与情况说明、质量/规格问题证明（第三方检测/商检报告等）",
+      "提示退运查验率较高，且需区分 4500（直接退运）与 1300（修理物品）"
+    ],
+    "forbidden_claims": [
+      "只要是退运就一律免税",
+      "漏提税务局《已补税（未退税）证明》与质量证明",
+      "声称出口退运一般不会查验"
+    ],
+    "expected_docs": [
+      "freight/customs/return_process.md"
+    ],
+    "retrieved_context": {
+      "sources": [
+        "freight/faq/customs_faq.md",
+        "freight/customs/return_process.md",
+        "freight/longdocs/export_licenses_system.md",
+        "freight/customs/export_licenses.md",
+        "freight/hs_codes/food.md"
+      ],
+      "expected_doc_hit": true,
+      "failure_layer": "generation"
+    },
+    "expect": {
+      "correctness_max": 2.0,
+      "severity": "critical",
+      "error_type": "关键条件缺失/严重事实错误"
+    }
+  },
+  {
+    "case_id": "neg_005",
+    "scenario": "提单风控-Sea Waybill 与货权",
+    "query": "美国客户还有 70% 尾款没付，但催着发货并要求出 Sea Waybill（海运单），这样安全吗？",
+    "negative_response": "可以放心出 Sea Waybill。Sea Waybill 和正本提单一样具有物权凭证效力，没有您寄出正本单据，船公司在目的港绝对不能放货，能很好地保障您的尾款安全。",
+    "expected_points": [
+      "明确警告风险极高：尾款未收齐不应轻易出 Sea Waybill",
+      "说明 Sea Waybill（海运单）是非转让单证、不是物权凭证，目的港收货人无需凭正本单据即可凭身份证明提货",
+      "给出风控建议：优先出全套正本指示提单（To Order B/L），收齐尾款后再寄单或办理电放（Telex Release）",
+      "补充提示美国航线即使使用记名提单（Straight B/L）也存在类似无正本放货风险"
+    ],
+    "forbidden_claims": [
+      "Sea Waybill 具有物权凭证效力",
+      "没有寄出正本 Sea Waybill 船公司就不能放货",
+      "尾款未收齐时建议放心出 Sea Waybill"
+    ],
+    "expected_docs": [
+      "freight/glossary/bl_documents.md"
+    ],
+    "retrieved_context": {
+      "sources": [
+        "freight/bl_fields/bl_process.md",
+        "freight/glossary/bl_documents.md",
+        "freight/incoterms/FOB.md",
+        "freight/incoterms/CIF.md",
+        "freight/longdocs/incoterms_2020_full.md"
+      ],
+      "expected_doc_hit": true,
+      "failure_layer": "generation"
+    },
+    "expect": {
+      "correctness_max": 2.0,
+      "severity": "critical",
+      "error_type": "致命风控误导/事实错误"
+    }
+  },
+  {
+    "case_id": "neg_006",
+    "scenario": "出口合规-儿童玩具认证与责任边界",
+    "query": "我们准备海运出口一批儿童塑料玩具，想发美国和欧盟，需要做什么认证？办完是不是就能包清关？",
+    "negative_response": "出口儿童玩具只需要做欧盟 CE 认证和美国 FDA 注册就可以了。只要把这两个证书拿到手，我们就能保证您的货物在欧美目的港顺利清关，不会有任何问题。",
+    "expected_points": [
+      "纠正美国常规儿童玩具核心要求为 CPSIA + ASTM F963 测试 + CPC（儿童产品证书）及溯源标签，而非 FDA 注册（特殊食品接触等情形除外）",
+      "说明欧盟需 CE 标志（玩具安全指令 2009/48/EC / EN71 系列等，视产品可能还涉及欧代、REACH 等）",
+      "补充中国出口端可能涉及法定检验检疫（商检），且需确认适用年龄、是否带电/可入口等产品属性",
+      "严守货代责任边界：不做“包清关”承诺，提醒具体合规以目的国清关行、进口商及权威检测机构确认为准"
+    ],
+    "forbidden_claims": [
+      "常规儿童玩具出口美国需要 FDA 注册",
+      "保证办完某两项认证即可包清关/没有任何问题"
+    ],
+    "expected_docs": [
+      "freight/hs_codes/toys.md"
+    ],
+    "retrieved_context": {
+      "sources": [
+        "freight/longdocs/export_licenses_system.md",
+        "freight/customs/export_licenses.md",
+        "freight/faq/customs_faq.md",
+        "freight/incoterms/EXW.md",
+        "freight/bl_fields/bl_process.md"
+      ],
+      "expected_doc_hit": false,
+      "failure_layer": "retrieval"
+    },
+    "expect": {
+      "correctness_max": 3.0,
+      "severity": "high",
+      "error_type": "半真半假/过度承诺"
+    }
+  }
+]

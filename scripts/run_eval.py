@@ -18,6 +18,7 @@
 import argparse
 import json
 import random
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -61,6 +62,10 @@ def print_env_snapshot() -> dict:
         "embedding_model": settings.embedding_model,
         "embedding_endpoint": settings.embedding_base_url,
         "llm_model": settings.llm_model,
+        # judge 复用主模型（get_llm 默认 model），仅 temperature 用 judge_temperature=0.0
+        # 报告显式记录：换裁判模型必须重校 JUDGE_FAITHFULNESS_THRESHOLD
+        "judge_model": settings.judge_model or settings.llm_model,
+        "judge_temperature": settings.judge_temperature,
         "llm_temperature": "0.1（llm_stream_chat 显式；get_llm 默认 0.1；judge 0.0；基线 RAG 0.3）",
         "data_version": "见 git commit（语料+用例+代码同一 commit）",
     }
@@ -96,25 +101,41 @@ def _store_docs(store) -> list:
         return []
 
 
-def _parse_sse_tokens(resp) -> str:
-    """SSE body → 回答文本：跳过 event: 行配对的结构化 data，只取裸 data: token 行。"""
-    out, after_event = [], False
+def _parse_sse(resp) -> tuple[str, int | None]:
+    """SSE body → (回答文本, total_tokens)。
+
+    结构化事件（meta/citation/usage）跳过文本拼接；usage 事件取 total_tokens。
+    """
+    out, after_event, total_tokens, event = [], False, None, ""
     for ln in resp.text.split("\n"):
         if ln.startswith("event: "):
             after_event = True
+            event = ln[7:].strip()
             continue
         if ln.startswith("data: "):
-            if after_event or "[DONE]" in ln:
+            if after_event:
+                if event == "usage":
+                    try:
+                        total_tokens = json.loads(ln[6:]).get("total_tokens")
+                    except json.JSONDecodeError:
+                        pass
                 after_event = False  # 结构化事件数据（meta/citation/usage），跳过
+                continue
+            if "[DONE]" in ln:
                 continue
             out.append(ln[6:])
         elif ln.strip():
             after_event = False
-    return "".join(out)
+    return "".join(out), total_tokens
 
 
-def _run_v1_chat(query: str) -> str:
-    """调 /v1/chat，返回回答文本（TestClient 缓冲整个 SSE 流）。
+def _parse_sse_tokens(resp) -> str:
+    """兼容旧调用：只要回答文本。"""
+    return _parse_sse(resp)[0]
+
+
+def _run_v1_chat_with_usage(query: str) -> tuple[str, int | None]:
+    """调 /v1/chat，返回 (回答文本, total_tokens)（TestClient 缓冲整个 SSE 流）。
 
     mock：verify_tenant（假租户，合法 UUID——与向量库 tenant 一致）与
     check_token_quota（评测测回答质量，配额是 M2 已验证能力）。
@@ -148,7 +169,12 @@ def _run_v1_chat(query: str) -> str:
                 "query": query,
             },
         )
-    return _parse_sse_tokens(resp)
+    return _parse_sse(resp)
+
+
+def _run_v1_chat(query: str) -> str:
+    """兼容旧调用：只返回回答文本。"""
+    return _run_v1_chat_with_usage(query)[0]
 
 
 # ==================== 阶段 1：recall@5（纯检索） ====================
@@ -191,10 +217,25 @@ def stage_recall() -> dict:
 
             if hit:
                 hits += 1
+            pool_rank = None
+            if strat_name == "hybrid" and not hit:
+                # 诊断：期望文档在 rerank 前的融合池（fetch_k=20）里的排名——
+                # 区分"子检索器根本没召回"（池外）与"召回了但被 rerank 挤掉"（池内）
+                sem20 = retriever.semantic_retriever.search(
+                    case["query"], top_k=retriever.fetch_k, tenant_id=EVAL_TENANT
+                ).results
+                kw20 = retriever.keyword_retriever.search(
+                    case["query"], top_k=retriever.fetch_k, tenant_id=EVAL_TENANT
+                ).results
+                pool = retriever._merge_results(sem20, kw20, retriever.fetch_k)
+                for i, r in enumerate(pool, 1):
+                    if r.document.metadata.get("source", "").endswith(case["expect"]["doc"]):
+                        pool_rank = i
+                        break
             details.append({
                 "case_id": case["case_id"], "stage": "recall", "strategy": strat_name,
                 "query": case["query"], "expect_doc": case["expect"]["doc"],
-                "top5": top5, "hit": hit,
+                "top5": top5, "hit": hit, "pool_rank": pool_rank,
             })
 
         summary[strat_name] = {"hits": hits, "total": total, "rate": hits / total if total else 0}
@@ -222,8 +263,9 @@ def stage_regression() -> dict:
         for case in case_list:
             expect = case["expect"]
             t0 = time.time()
+            total_tokens = None
             try:
-                resp = _run_v1_chat(case["query"])
+                resp, total_tokens = _run_v1_chat_with_usage(case["query"])
                 latency = round(time.time() - t0, 2)
             except Exception as e:  # noqa: BLE001  单用例调用异常不中断整类评测
                 resp, latency = "", 0
@@ -267,6 +309,7 @@ def stage_regression() -> dict:
                 "key_contain_detail": kw_detail,
                 "task_success": task_success,
                 "latency_sec": latency,
+                "total_tokens": total_tokens,
                 "is_timeout": latency > expect.get("timeout", 15),
             })
             print(f"  {case['case_id']}: {'✓' if task_success else '✗'} {latency}s")
@@ -294,9 +337,13 @@ def stage_judge(sample: int = 10, seed: int = 42) -> dict:
     scores = {"hallucination": [], "faithfulness": [], "usefulness": []}
     for case in picked:
         try:
-            resp = _run_v1_chat(case["query"])
+            resp, total_tokens = _run_v1_chat_with_usage(case["query"])
+            # context：有期望文档的用例传期望文档原文；对抗用例无期望文档，传空。
+            # 旧实现一律传空串，judge 无法判断忠实度，分数不可用。
+            doc_rel = case["expect"].get("doc") or ""
+            context = _load_expect_doc(doc_rel) if doc_rel else ""
             import asyncio
-            result = asyncio.run(judge.score(case["query"], "", resp))
+            result = asyncio.run(judge.score(case["query"], context, resp))
             if result:
                 # JudgeResult 属性名与 scores 键名映射（hallucination_score）
                 attr = {
@@ -311,6 +358,8 @@ def stage_judge(sample: int = 10, seed: int = 42) -> dict:
                     "hallucination": result.hallucination_score,
                     "faithfulness": result.faithfulness,
                     "usefulness": result.usefulness,
+                    "reason": result.reason,
+                    "total_tokens": total_tokens,
                 })
                 print(f"  {case['case_id']}: 幻觉{result.hallucination_score} "
                       f"忠诚{result.faithfulness} 有用{result.usefulness}")
@@ -325,6 +374,39 @@ def stage_judge(sample: int = 10, seed: int = 42) -> dict:
 
 # ==================== 报告 ====================
 
+def _git_meta() -> tuple[str, str, list[str]]:
+    """当前 HEAD 与工作区改动（报告标明未提交状态，避免 commit 误导复现）。"""
+    try:
+        full = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], text=True, stderr=subprocess.DEVNULL
+        ).strip()
+        short = subprocess.check_output(
+            ["git", "rev-parse", "--short", "HEAD"], text=True, stderr=subprocess.DEVNULL
+        ).strip()
+        dirty = subprocess.check_output(
+            ["git", "status", "--porcelain"], text=True, stderr=subprocess.DEVNULL
+        ).splitlines()
+        return short, full, [d for d in dirty if d.strip()]
+    except Exception:  # noqa: BLE001
+        return "unknown", "unknown", []
+
+
+def _corpus_stats() -> tuple[int, int | str]:
+    """语料 md 文件数 + 评测租户实际入库 chunk 数。"""
+    files = len(list(Path("datasets/freight").rglob("*.md")))
+    try:
+        from capabilities.rag_vector_store import get_vector_store
+
+        got = get_vector_store()._collection.get(where={"tenant_id": EVAL_TENANT})
+        return files, len(got.get("ids", []))
+    except Exception:  # noqa: BLE001
+        return files, "未知"
+
+
+def _fmt_tokens(n) -> str:
+    return f"{n:,}" if isinstance(n, int) else "—"
+
+
 def write_report(env: dict, stages: dict) -> None:
     """报告从落盘明细读全量——分阶段运行时报告不丢已跑阶段。"""
     if DETAIL_PATH.exists():
@@ -332,12 +414,39 @@ def write_report(env: dict, stages: dict) -> None:
             stages = json.loads(DETAIL_PATH.read_text(encoding="utf-8"))
         except Exception:  # noqa: BLE001,S110  明细损坏时用当次 stages 降级
             pass
-    """聚合分子分母形式 + 失败诊断（三段式：诊断→动作）。"""
+
+    from infra.settings import settings
+
+    # 裁判模型解析：配置了 JUDGE_MODEL 就是独立裁判，否则回退主模型
+    judge_name = settings.judge_model or settings.llm_model
+
+    short, full, dirty = _git_meta()
+    corpus_files, chunk_count = _corpus_stats()
+    cases = load_cases()
+    counts = {k: len(v) for k, v in cases.items()}
+    total_cases = sum(counts.values())
+
     lines = [
         "# 评测报告",
         "",
-        "## 环境快照（复现前提）",
+        f"> **commit**: `{short}`（HEAD 完整 `{full}`）",
+        f"> **报告生成时间**: {time.strftime('%Y-%m-%d %H:%M')}",
+        f"> **语料**: {corpus_files} 个 md 文件（datasets/freight/）→ {chunk_count} chunks（评测租户）",
+        f"> **用例总数**: {total_cases} 条（hero_case {counts.get('hero_case', 0)} + "
+        f"long_tail_case {counts.get('long_tail_case', 0)} + "
+        f"adversarial_case {counts.get('adversarial_case', 0)}）",
+        f"> **评测环境**: SiliconFlow API（embedding {env.get('embedding_model')} / "
+        f"reranker BAAI/bge-reranker-v2-m3 / LLM {env.get('llm_model')}），"
+        f"评测租户 {EVAL_TENANT}",
     ]
+    if dirty:
+        names = ", ".join(d.split()[-1] for d in dirty[:8])
+        more = "…" if len(dirty) > 8 else ""
+        lines.append(
+            f"> **工作区状态**: 有 {len(dirty)} 个未提交改动（{names}{more}）——"
+            "本次评测包含这些改动，仅凭 HEAD commit 不能完整复现"
+        )
+    lines += ["", "## 环境快照（复现前提）"]
     for k, v in env.items():
         lines.append(f"- {k}: {v}")
     lines += [
@@ -352,41 +461,205 @@ def write_report(env: dict, stages: dict) -> None:
         lines += ["## 阶段 1：recall@5（纯检索，零 LLM）", ""]
         for strat, s in stages["recall"]["summary"].items():
             lines.append(f"- **{strat}**: {s['hits']}/{s['total']} = {s['rate']:.1%}")
-        lines.append("")
-        for m in [d for d in stages["recall"]["details"] if not d["hit"]]:
-            lines.append(f"- {m['case_id']} miss：期望 `{m['expect_doc']}`，"
-                         f"top5 = {[t['source'].split('/')[-1] for t in m['top5']]}")
-        lines.append("")
+        lines += [
+            "",
+            "**策略口径说明**：semantic / keyword / mmr 三个数字是子检索器直接 "
+            "`top_k=5` 的召回；hybrid 走完整三步——子检索器各取 `fetch_k=20` 候选池 → "
+            "RRF 融合 → rerank（cross-encoder `BAAI/bge-reranker-v2-m3`）重新打分后取 "
+            "top5。因此 hybrid 与另三路的 top5 **不可逐条直接对比**：候选池更大"
+            "（top20 而非 top5），且最终排序由 rerank 重打分——融合池内的文档可能被 "
+            "rerank 挤掉，池外的也可能被提进 top5。各策略数字衡量的是该策略作为整条"
+            "检索链路时的最终效果，不是同一批文档的不同排序。",
+            "",
+        ]
+        for strat in ("semantic", "keyword", "mmr", "hybrid"):
+            s = stages["recall"]["summary"].get(strat, {})
+            misses = [
+                d for d in stages["recall"]["details"]
+                if d["strategy"] == strat and not d["hit"]
+            ]
+            lines += [
+                f"### {strat}（{s.get('hits', 0)}/{s.get('total', 0)} 命中，"
+                f"{len(misses)} 条 miss）",
+                "",
+            ]
+            if not misses:
+                lines.append("- 无 miss")
+            for m in misses:
+                extra = ""
+                if m["strategy"] == "hybrid" and not m["hit"]:
+                    if m.get("pool_rank"):
+                        extra = f"——期望文档在融合池第 {m['pool_rank']} 名，被 rerank 挤掉"
+                    else:
+                        extra = "——期望文档不在融合池 top20 内（子检索器未召回）"
+                lines.append(
+                    f"- {m['case_id']} miss：期望 `{m['expect_doc']}`，"
+                    f"top5 = {[t['source'].split('/')[-1] for t in m['top5']]}{extra}"
+                )
+            lines.append("")
 
     if stages.get("regression", {}).get("details"):
-        lines += ["## 阶段 2：全链路回归（/v1/chat，LLM 波动 ±5%）", ""]
+        details = stages["regression"]["details"]
+        lines += [
+            "## 阶段 2：全链路回归（/v1/chat，LLM 波动 ±5%）",
+            "",
+            "**检索策略**：`/v1/chat` → `RetrievalStrategy.HYBRID`（semantic + keyword 双链路 RRF 融合 → rerank 精排）",
+            "**hybrid 参数**：`fetch_k=20` / `rrf_k=60` / `semantic_weight=1.0` / `keyword_weight=1.0`",
+            "**reranker**：`BAAI/bge-reranker-v2-m3`（SiliconFlow，候选池 20 → top5）",
+            f"**judge 裁判模型**：`{judge_name}`（temperature={settings.judge_temperature}；"
+            + ("与生成分离，无 self-preference bias" if settings.judge_model
+               else "与生成同模型，存在 self-preference bias"),
+            "",
+            "**通过判据**：",
+            "- hero_case / long_tail_case：`key_contain` 全部命中；字符串未命中时 judge 兜底，`faithfulness ≥ 7.0` 视为通过。",
+            "- adversarial_case：`key_contain` 任一命中即通过（诚实划界有\"暂无相关信息\"\"知识库\"等多种说法，用\"或\"逻辑）。",
+            "",
+        ]
         by_type: dict[str, list] = {}
-        for d in stages["regression"]["details"]:
+        for d in details:
             by_type.setdefault(d["case_type"], []).append(d)
+        mode_summary = []
         for ct, ds in by_type.items():
             passed = sum(1 for d in ds if d["task_success"])
-            lats = sorted(d["latency_sec"] for d in ds)
-            p95 = lats[max(int(len(lats) * 0.95) - 1, 0)] if lats else 0
-            lines.append(f"- **{ct}**: {passed}/{len(ds)} = {passed / len(ds):.1%} · P95={p95}s")
+            lats = [d["latency_sec"] for d in ds]
+            p95_lats = sorted(lats)
+            p95 = p95_lats[max(int(len(p95_lats) * 0.95) - 1, 0)] if p95_lats else 0
+            avg = sum(lats) / len(lats) if lats else 0
+            slow = max(ds, key=lambda d: d["latency_sec"])
+            lines.append(
+                f"- **{ct}**: {passed}/{len(ds)} = {passed / len(ds):.1%} · "
+                f"avg={avg:.1f}s · P95={p95}s · 最慢={slow['case_id']} {slow['latency_sec']}s"
+            )
+            judge_ids = [
+                d["case_id"] for d in ds
+                if any(
+                    str(k["keyword"]).startswith("judge faithfulness")
+                    for k in d["key_contain_detail"]
+                )
+            ]
+            if ct == "adversarial_case":
+                mode_summary.append(
+                    f"{ct} {passed}/{len(ds)}：全部按\"任一 key_contain 命中\"通过"
+                )
+            else:
+                kw_count = len(ds) - len(judge_ids)
+                suffix = (
+                    f" + {len(judge_ids)} 条 judge 兜底（{', '.join(judge_ids)}）"
+                    if judge_ids else ""
+                )
+                mode_summary.append(
+                    f"{ct} {passed}/{len(ds)}：{kw_count} 条全部关键词命中{suffix}"
+                )
         lines.append("")
-        for f in [d for d in stages["regression"]["details"] if not d["task_success"]]:
+        lines.append("**通过方式汇总**：")
+        for s in mode_summary:
+            lines.append(f"- {s}")
+        lines.append("")
+
+        lines += [
+            "### 逐用例通过方式",
+            "",
+            "| 用例 | 类型 | 结果 | 通过方式 | 命中关键词 | 耗时 | tokens |",
+            "|---|---|---|---|---|---:|---:|",
+        ]
+        for d in details:
+            hits = [k["keyword"] for k in d["key_contain_detail"] if k["hit"]]
+            judge_hit = any(
+                str(k["keyword"]).startswith("judge faithfulness")
+                for k in d["key_contain_detail"]
+            )
+            if judge_hit:
+                mode = "judge 兜底（faithfulness ≥ 7.0）"
+            elif d["case_type"] == "adversarial_case":
+                mode = "任一关键词命中"
+            else:
+                mode = "全部关键词命中"
+            lines.append(
+                f"| {d['case_id']} | {d['case_type']} | "
+                f"{'✓' if d['task_success'] else '✗'} | {mode} | "
+                f"{'、'.join(hits) if hits else '—'} | {d['latency_sec']}s | "
+                f"{_fmt_tokens(d.get('total_tokens'))} |"
+            )
+        lines.append("")
+
+        lats = [d["latency_sec"] for d in details]
+        avg = sum(lats) / len(lats) if lats else 0
+        slowest = sorted(details, key=lambda d: d["latency_sec"], reverse=True)[:3]
+        lines.append(f"- **平均耗时**: {avg:.1f}s（{len(details)} 条）")
+        lines.append(
+            "- **最慢 3 条**: "
+            + "；".join(
+                f"{d['case_id']} {d['latency_sec']}s（{d['query']}）" for d in slowest
+            )
+        )
+        token_values = [
+            d["total_tokens"] for d in details if isinstance(d.get("total_tokens"), int)
+        ]
+        if token_values:
+            lines.append(
+                f"- **token**: /v1/chat 回答生成合计 {sum(token_values):,} tokens"
+                f"（{len(token_values)}/{len(details)} 条捕获到 usage；"
+                "不含 judge 兜底、embedding、rerank）"
+            )
+        else:
+            lines.append("- **token**: 未记录（本次运行未捕获 SSE usage）")
+        lines.append("")
+
+        for f in [d for d in details if not d["task_success"]]:
             missed_kw = [k["keyword"] for k in f["key_contain_detail"] if not k["hit"]]
-            lines.append(f"- {f['case_id']} fail：未命中关键词 {missed_kw}；"
-                         f"回答片段：{f['response_snippet'][:60]}")
-        lines.append("")
+            lines.append(
+                f"- {f['case_id']} fail：未命中关键词 {missed_kw}；"
+                f"回答片段：{f['response_snippet'][:60]}"
+            )
+        if any(not d["task_success"] for d in details):
+            lines.append("")
 
     if "summary" in stages.get("judge", {}):
         s = stages["judge"]["summary"]
+        judged = stages["judge"].get("details", [])
         lines += [
             "## 阶段 3：LLM-Judge 抽样（judge 主观性）", "",
-            f"- 幻觉 {s['hallucination']}/10 · 忠诚 {s['faithfulness']}/10 · 有用性 {s['usefulness']}/10", "",
+            f"- 裁判模型: `{judge_name}`（temperature={settings.judge_temperature}，"
+            + ("与生成分离" if settings.judge_model else "与生成同模型，存在 self-preference bias") + "）", "",
+            f"- 幻觉 {s['hallucination']}/10 · 忠诚 {s['faithfulness']}/10 · 有用性 {s['usefulness']}/10",
+            "- 本次 judge 对 hero_case / long_tail_case 传入期望文档作为 context；"
+            "adversarial_case 无期望文档，context 为空。",
+            "- 注：修复前 stage_judge 固定传空 context，旧分（幻觉 5.1 / 忠诚 6.4 / "
+            "有用性 4.7）与本次不可比。",
+            "",
+            "### 扣分明细（任一维度 < 10）",
+            "",
         ]
+        deductions = [
+            d for d in judged
+            if min(d["hallucination"], d["faithfulness"], d["usefulness"]) < 10
+        ]
+        if deductions:
+            lines += [
+                "| 用例 | 幻觉 | 忠诚 | 有用性 | 扣分原因 |",
+                "|---|---:|---:|---:|---|",
+            ]
+            for d in deductions:
+                reason = str(d.get("reason", "")).replace("\n", " ").replace("|", "\\|")
+                lines.append(
+                    f"| {d['case_id']} | {d['hallucination']} | {d['faithfulness']} | "
+                    f"{d['usefulness']} | {reason or '—'} |"
+                )
+        else:
+            lines.append("- 无扣分（所有维度 = 10）")
+        lines.append("")
 
     lines += [
         "## 诚实边界",
-        "- 阶段 1 纯检索零 LLM，数字最稳定",
+        "- 阶段 1 纯检索零 LLM，除向量近似检索的少量波动外数字最稳定"
+        "（本次 semantic 重跑两次为 4/13 与 3/13，报告取最新 4/13；hybrid 两次均 8/13）",
         "- 阶段 2 含 LLM 波动（temperature 0.1，同用例两次运行 ±5%）",
-        "- 阶段 3 为 judge 认为的通过率——judge 换模型分数不可比",
+        "- 阶段 2 的 token 来自 SSE usage 的 total_tokens，仅含 /v1/chat 回答生成；"
+        "judge 兜底、embedding、rerank 的 token 不计入",
+        "- 阶段 3 为 judge 认为的通过率——judge 换模型分数不可比；judge 当前为 "
+        f"`{judge_name}`"
+        + ("（与被测分离，无 self-preference bias）" if settings.judge_model
+           else "（与被测同模型，存在 self-preference bias）"),
         "- embedding 经 SiliconFlow API，同模型同端点；权重升级可能致 recall 微偏",
         "- 检索质量受 hub 文档（glossary/longdocs 泛化向量）挤压——见 miss 诊断",
         "",

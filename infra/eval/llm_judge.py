@@ -33,7 +33,11 @@ class JudgeResult(BaseModel):
 
 class LLMJudge:
     def __init__(self):
-        self.llm = get_llm(temperature=settings.judge_temperature)
+        # 方案 B：judge_model 配置了走独立裁判模型，否则回退主模型（旧行为）
+        self.llm = get_llm(
+            model=settings.judge_model or settings.llm_model,
+            temperature=settings.judge_temperature,
+        )
 
     async def score(self, query: str, context: str, response: str)->JudgeResult | None:
         prompt = JUDGE_PROMPT.format(

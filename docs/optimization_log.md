@@ -118,6 +118,18 @@ long_tail_case:  6/6 = 100.0% P95=59.5s   （keyword 时代同 100%）
 adversarial_case: 3/5 = 60.0%  P95=57.25s  （keyword 时代同 60%）
 ```
 
+**最终回归**（#5 路由 + #6 断言 + #7 rerank + #8 护栏全部叠加后重跑）：
+```
+hero_case:       7/7 = 100.0% P95=11.52s   （+2：hero_002 judge 兜底、hero_004 路由修复）
+long_tail_case:  6/6 = 100.0% P95=7.86s
+adversarial_case: 4/5 = 80.0%  P95=42.52s  （adv_005 rerank 后检索命中港口文档过）
+```
+总通过率 17/18 = 94.4%（keyword 时代基线 14/18 = 77.8%）。
+
+**唯一剩余 fail**：adv_003"红海危机对中欧班列运价的影响报告"——LLM 写了篇分析报告
+（真实幻觉，库外问题给精确分析，temperature 0.1 下稳定复现）。根因在 prompt 防线
+（"即使检索到部分文档，没有直接答案也必须拒答"），不在检索质量——P4 优化项。
+
 **结论**：hybrid 与 keyword 回归通过率持平（71.4% / 100% / 60%）——recall 46.2% vs 38.5%
 的优势没有传导到全链路通过率。两条 fail 的根因都不是检索：
 - hero_002：recall HIT（CIF.md 在 top5，system prompt 已含 CIF 全文），但 LLM 回答未出现
@@ -300,3 +312,174 @@ retrieval（安全默认）——行为可接受（检索分支拒答"暂无相�
 **副作用**：业务词表随语料扩展要维护（新业务文档入库同步补词，漏补的表现是
 新词 query 全走分类器，行为不变只是多一次调用）；"写"单独不放生成词表
 （防"写错"误伤 hero_004），用"写一份/写个/写篇"替代；pytest 51 passed 全绿
+
+---
+
+## #10 生成词表拆分——弱生成词需组合（adv_003 根因修复，2026-12-22）
+
+**改动文件**：`apps/api/chat_router.py`（GENERATION_KEYWORDS 拆两档）、
+`tests/test_chat_v1.py`（mock 夹具同步）
+
+**问题**：adv_003"红海危机对中欧班列运价的影响报告"——"报告"在生成词表里单独
+命中 → generation 分支（不查资料）→ AI 凭记忆裸写分析报告（45s 幻觉）→ 断言
+找"暂无相关信息"失败。根因："报告"两义（话题名"影响报告" / 产物名"分析报告"），
+单独命中无法区分。
+
+**改动**：生成词表拆两档——
+- 强生成词（写一份/模板/草稿等）：单独成立 → generation
+- 弱生成词（报告）：需跟写指令词（写/起草/拟/出/整理/做）组合才判 generation
+- "影响报告"里"报告"前是"影响"不是指令词 → 不判生成 → 业务词"运价"命中 →
+  retrieval → 检索分支拒答 → 断言命中
+
+**改动前**：
+```python
+GENERATION_KEYWORDS = ("写一份", ..., "报告", ...)  # 报告单独成立
+if any(k in query for k in GENERATION_KEYWORDS): return "generation"
+```
+
+**改动后**：
+```python
+STRONG_GENERATION_KEYWORDS = ("写一份", "模板", ...)      # 报告移出
+WEAK_GENERATION_TERMS = ("报告",)
+WRITE_INSTRUCTIONS = ("写", "起草", "拟", "出", "整理", "做")
+if 强词命中: return "generation"
+if 弱词命中 and 指令词命中: return "generation"   # 组合才成立
+```
+
+**验证**（运行时实测）：
+```
+'红海危机对中欧班列运价的影响报告' → retrieval（修复点：报告是话题尾巴）
+'帮我写一份提单改单保函的模板'     → generation（强词，不变）
+'帮我写一份运价分析报告'          → generation（强词 写一份 先命中）
+'给我出个运价分析报告'            → generation（弱词 报告 + 指令 出）
+'运价分析报告有哪些要点'          → retrieval（话题问法，无指令词）
+```
+
+**回归实测**（#10 修复后重跑，18 条用例）：
+```
+hero_case:       7/7 = 100.0%  P95=27.30s
+long_tail_case:  6/6 = 100.0%  P95=9.11s
+adversarial_case: 5/5 = 100.0%  P95=9.04s
+总计: 18/18 = 100.0%
+```
+adv_003 从 fail 转 pass（2.68s——走检索分支拒答"暂无相关信息"，断言命中）。
+**评测集 18 条用例全绿**——keyword 时代基线 14/18 = 77.8%，当前 18/18 = 100%（+22.2pp）。
+
+**副作用**：WRITE_INSTRUCTIONS 不穷尽"写"的说法（编/攒/给……），漏检时走
+检索分支拒答（用户拿不到报告但拿到"暂无相关信息"，比幻觉安全）；"这报告写得
+真好"含报告+写会误判 generation（闲聊走生成分支，范围护栏在，不写超纲）
+
+---
+
+## #11 评测报告补全 + usage 落盘 + judge context 修复（2026-12-22）
+
+**改动文件**：`scripts/run_eval.py`、`docs/eval_report.md`（重生成）、`docs/eval_detail.json`（重跑落盘）
+
+**问题**：
+1. 报告缺少 commit/语料/用例数、阶段 2 策略参数、逐用例通过方式、平均耗时、token、阶段 3 扣分原因；recall miss 四策略混在一起没有小标题。
+2. `_run_v1_chat` 把 SSE `usage` 事件一起跳过，评测明细没有 token 数。
+3. `stage_judge` 调 `judge.score(query, "", resp)`——context 固定空串，judge 无法判断忠诚度，旧分（幻觉 5.1 / 忠诚 6.4 / 有用性 4.7）不可用。
+4. 报告由 `write_report` 每次评测重建，手工填的内容会被冲掉。
+
+**改动**：
+- `_parse_sse` 返回 `(回答文本, total_tokens)`，`_run_v1_chat_with_usage` 把
+  `total_tokens` 写进 regression/judge 明细；旧 `_parse_sse_tokens` / `_run_v1_chat`
+  保留兼容。
+- `stage_judge` 对 hero/long_tail 传入期望文档全文作为 context，对抗用例仍传空；
+  `details` 增加 `reason` 与 `total_tokens`。
+- `write_report` 自动填：HEAD commit + 工作区未提交状态、生成时间、语料文件数/
+  chunk 数、用例总数、阶段 2 策略/hybrid 参数/reranker/judge 模型、通过判据与
+  逐用例通过方式、平均耗时/最慢 3 条/token 合计、阶段 3 扣分明细、recall 四策略
+  分节小标题。
+
+**实测结果**（2026-12-22 重跑）：
+```
+recall: semantic 4/13 (30.8%) · keyword 5/13 (38.5%) · mmr 3/13 (23.1%) · hybrid 8/13 (61.5%)
+regression: hero 7/7 · long_tail 6/6 · adversarial 5/5（合计 18/18 = 100%）
+平均耗时 10.2s；最慢 adv_004 44.95s / hero_007 27.12s / lt_002 12.78s
+/v1/chat token 合计 44,134（18/18 捕获 usage）
+judge: 幻觉 9.1 · 忠诚 9.9 · 有用性 8.5（传期望文档 context 后）
+```
+
+**副作用**：阶段 3 新旧分不可比（旧分是空 context 打出来的）；`_corpus_stats` 会
+在生成报告时读一次 Chroma 评测租户（失败降级显示"未知"）；recall semantic 重跑
+两次在 4/13 与 3/13 间波动一次，hybrid 稳定 8/13，报告已注明。
+
+---
+
+## #12 BM25 中文分词修复——jieba（keyword 假阳性根因，2026-12-22）
+
+**改动文件**：`rag/indexes/bm25.py`（preprocess_func=jieba.lcut）、
+`pyproject.toml`（+jieba==0.42.1）
+
+**问题**（源于报告追问"keyword miss top5 排序一模一样"）：langchain BM25Retriever
+默认按空格切分，中文整句无空格 → 整句一个 token → 与所有文档零匹配 →
+BM25 分数全 0 → rank_bm25 的 np.argsort(全零数组) 返回 query 无关的固定
+排列 → 8 条 miss 的 top5 完全相同（surcharge_table/customs_faq/lithium_battery/
+food/electronics）。lt_005 是假阳性：期望文档碰巧落在这套固定 top5 里，
+检索根本没在工作。keyword 38.5% 是挤掉水分前的虚数。
+
+**改动**：`build_bm25_retriever` 传 `preprocess_func=jieba.lcut`
+（索引与 query 同一分词器，否则倒排索引对不上）。
+
+**实测**（recall 重跑）：
+```
+semantic: 4/13 = 30.8%（不变）
+keyword:  5/13 = 38.5% → 11/13 = 84.6%（假阳性挤掉，真召回）
+mmr:      3/13 = 23.1%（不变）
+hybrid:   8/13 = 61.5% → 12/13 = 92.3%（keyword 链路真贡献中文词）
+```
+miss 明细验证：keyword miss 从 8 条（全相同 top5）降到 2 条，top5 各不相同
+且与 query 相关；hybrid 只剩 lt_002 一条 miss。
+
+**回归实测**（18 条用例，jieba 分词后重跑）：
+```
+hero_case:       7/7 = 100.0%  avg=10.7s  max=hero_007 26.2s
+long_tail_case:  6/6 = 100.0%  avg=11.5s  max=lt_002 22.9s
+adversarial_case: 5/5 = 100.0%  avg=11.7s  max=adv_004 32.4s
+总计: 18/18 = 100.0%（与 jieba 前持平，无退化；token 合计 44,234）
+```
+
+**教训**（复盘）：recall 数字对但机制错——弱检索器给出弱结果看起来"正常"，
+top5 与 query 无关是 bug 签名不是弱。以后评测加 sanity check：top5 与
+query 分词零重叠时打 warning；修检索器除 recall 外补"非零分文档占比"探针。
+
+**副作用**：新增 jieba 依赖（中文 BM25 行业标准做法）；换分词器必须重建
+BM25 索引（评测每次重建数据时自动重建，无存量问题）；lt_002/lt_004 的
+keyword miss 是口语 query（"客人问…""货到港…"）分词后与期望文档词重叠
+不足，属真实弱项非 bug。
+
+---
+
+## #13 报告口径说明——hybrid 与另三路的 top5 不可逐条对比（2026-12-23）
+
+**改动文件**：`scripts/run_eval.py`（stage_recall 记录融合池排名、write_report
+加口径说明）、`docs/eval_report.md`（重生成）
+
+**问题**：报告阶段 1 只给四策略 recall 数字，读者拿 hero_004 的三路 top5
+逐条对比 hybrid，发现"hybrid 的 4 篇不在 semantic/keyword top5 里"——
+误读为 hybrid 用了不同过滤条件或参数。实际是两层设计叠加：hybrid 候选池是
+fetch_k=20（不是评测口径 top5）+ rerank 重新打分（融合池内可能被挤掉、池外
+可能被提进）。旧报告未写明口径，误读不可避免。
+
+**改动**：
+- 阶段 1 数字下加"策略口径说明"段：hybrid 三步链路（top20 池 → RRF 融合 →
+  rerank 精排）与另三路 top5 不可逐条对比，数字衡量的是各策略作为整条链路
+  的最终效果。
+- stage_recall 对 hybrid miss 记录期望文档在融合池（rerank 前 top20）的排名，
+  miss 行标注"融合池第 N 名被 rerank 挤掉"或"不在融合池 top20 内（子检索器
+  未召回）"——区分 miss 根因是召不回还是精排挤掉。
+
+**实测**（hero_004 诊断确认）：hybrid 内部用的就是评测直接调的那两个子检索器
+实例（同过滤条件），差异只在 top_k=20 池 + rerank 重打分；期望文档 parties.md
+keyword 路第 3 → 融合池第 5 → rerank 后 hybrid 第 2。
+
+**回归补跑**（2026-12-23，judge 换 GLM-5.3-Flash 与生成模型分离后）：
+```
+hero_case:       7/7 = 100.0%  avg=10.5s  max=19.9s
+long_tail_case:  6/6 = 100.0%  avg=11.3s  max=23.2s
+adversarial_case: 5/5 = 100.0%  avg=10.8s  max=29.8s
+总计: 18/18 = 100.0%  tokens=44,084
+```
+阶段 2 数据与报告头部 judge 模型同源（生成 DeepSeek-V3.2 / judge GLM-5.3-Flash，
+分离裁判无 self-preference bias）。与昨日 DeepSeek 双模型轮次持平（18/18）。

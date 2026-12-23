@@ -79,7 +79,14 @@ async def chat_stream(req: ChatRequest):
 #   命中基本是检索；虚词（怎么/如何/是什么/区别/费用/解释/多少）全部移出快路径——
 #   虚词在闲聊里到处都是（"怎么样"含"怎么"实测误命中天气 query），虚词命中的走分类器
 # - 都不命中 → LLM 分类（retrieval/generation/chat），判不准默认 retrieval
-GENERATION_KEYWORDS = ("写一份", "写个", "写篇", "模板", "报告", "草稿", "邮件", "起草")
+# 强生成词：单独出现就是写作意图——"写一份""模板"在闲聊里几乎不出现
+STRONG_GENERATION_KEYWORDS = ("写一份", "写个", "写篇", "模板", "草稿", "邮件", "起草")
+# 弱生成词：单独出现两义（"影响报告"是话题名，"分析报告"是产物名），
+# 需跟写指令词组合才判 generation——adv_003"红海危机对运价的影响报告"
+# 里"报告"是话题尾巴，单独命中会误判生成（AI 裸写幻觉），组合规则修复
+WEAK_GENERATION_TERMS = ("报告",)
+# 写指令词：跟弱生成词组合才构成写作意图
+WRITE_INSTRUCTIONS = ("写", "起草", "拟", "出", "整理", "做")
 RETRIEVAL_KEYWORDS = (
     # 贸易术语
     "FOB", "CIF", "CFR", "CIP", "DDP", "EXW", "FCA", "Incoterms", "条款",
@@ -100,14 +107,20 @@ RETRIEVAL_KEYWORDS = (
 def classify_intent(query: str) -> str:
     """意图分类：generation / retrieval / chat。
 
-    三层决策：
-    1. 生成意图词命中 → generation（免费——防"写保函模板"被业务词误命中检索）
-    2. 业务词命中 → retrieval（免费——闲聊里业务词几乎不出现，误伤率极低）
-    3. 都不命中 → LLM 分类（虚词命中的 query 全走这层——虚词在闲聊里到处都是）
+    四层决策：
+    1. 强生成词（写一份/模板等）单独成立 → generation
+    2. 弱生成词（报告）需跟写指令词（写/出/拟等）组合才判 generation——
+       "影响报告"里"报告"是话题尾巴不是写作指令，不判生成走业务词检索
+       （adv_003 根因修复：误判生成 → AI 裸写幻觉）
+    3. 业务词命中 → retrieval（免费——闲聊里业务词几乎不出现，误伤率极低）
+    4. 都不命中 → LLM 分类（虚词命中的 query 全走这层）
        LLM 异常或判不准 → retrieval（安全默认：宁可多检索不可漏检索——
        检索型 query 漏检索 = 幻觉风险，生成型误判检索 = 拒答，谈不上风险）
     """
-    if any(k in query for k in GENERATION_KEYWORDS):
+    if any(k in query for k in STRONG_GENERATION_KEYWORDS):
+        return "generation"
+    if any(t in query for t in WEAK_GENERATION_TERMS) and \
+            any(w in query for w in WRITE_INSTRUCTIONS):
         return "generation"
     if any(k in query for k in RETRIEVAL_KEYWORDS):
         return "retrieval"

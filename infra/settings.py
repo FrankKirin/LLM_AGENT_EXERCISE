@@ -38,6 +38,10 @@ class Settings(BaseSettings):
     llm_timeout: int = Field(default=60, alias="LLM_TIMEOUT")
     llm_temperature: float = Field(default=0.1, alias="LLM_TEMPERATURE")      # 主链路默认
     judge_temperature: float = Field(default=0.0, alias="JUDGE_TEMPERATURE")  # judge 专用
+    # judge 专用模型（方案 B：裁判与被测分离，消除 self-preference bias）。
+    # None = 回退 llm_model（旧行为）；配置 JUDGE_MODEL 后 judge 走独立模型。
+    # 注意：换裁判模型必须重校 JUDGE_FAITHFULNESS_THRESHOLD（分数分布不可迁移）。
+    judge_model: str | None = Field(default=None, alias="JUDGE_MODEL")
     max_retry_times: int = Field(default=3, alias="MAX_RETRY_TIMES")
 
     # LangSmith配置
