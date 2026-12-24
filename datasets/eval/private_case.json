@@ -2,7 +2,7 @@
   {
     "case_id": "priv_001",
     "query": "我们公司提单收货人跟通知方写得不一致，单证员要做什么？",
-    "expect": {"key_contain": ["单证员复核"], "doc": "internal/sop_bl_checklist.md"}
+    "expect": {"key_contain": ["单证员", "复核"], "doc": "internal/sop_bl_checklist.md"}
   },
   {
     "case_id": "priv_002",

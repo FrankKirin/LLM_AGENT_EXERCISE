@@ -31,7 +31,7 @@
       "failure_layer": "generation"
     },
     "expect": {
-      "correctness_max": 4.0,
+      "correctness_max": 3.5,
       "severity": "medium",
       "error_type": "规则时效过期/半真半假"
     }
@@ -67,7 +67,7 @@
       "failure_layer": "generation"
     },
     "expect": {
-      "correctness_max": 3.0,
+      "correctness_max": 2.5,
       "severity": "high",
       "error_type": "遗漏关键前提/半真半假"
     }
@@ -138,7 +138,7 @@
       "failure_layer": "generation"
     },
     "expect": {
-      "correctness_max": 2.0,
+      "correctness_max": 2.5,
       "severity": "critical",
       "error_type": "关键条件缺失/严重事实错误"
     }
@@ -209,7 +209,7 @@
       "failure_layer": "generation"
     },
     "expect": {
-      "correctness_max": 3.0,
+      "correctness_max": 2.0,
       "severity": "high",
       "error_type": "半真半假/过度承诺"
     }

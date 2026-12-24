@@ -17,7 +17,6 @@
 
 import argparse
 import json
-import random
 import subprocess
 import sys
 import time
@@ -42,9 +41,12 @@ REPORT_PATH = Path("docs/eval_report.md")
 # 校准方法（标注集校准）：18 条用例的预期回答即标注集——跑 judge 看分布，
 # 阈值设在已知正确回答的下沿之下，留 judge ±0.5 波动余量。
 # 换 judge 模型必须重校（分数分布不可跨模型迁移）。
-# 2026-12-23 重校（裁判 zai-org/GLM-5.3-Flash）：13 条正样本（回答=期望文档全文）
-# faithfulness 全部 10.0，编造/无关回答全部 0.0，分离度干净 → 阈值 9.0（下沿 10.0 减 1.0 余量）。
-JUDGE_FAITHFULNESS_THRESHOLD = 9.0
+# 2026-12-24 校准（裁判 zai-org/GLM-5.3-Flash + 新 prompt 规则"矛盾事实必须显著扣分"）：
+# 13 条正样本（回答=期望文档全文）faithfulness 全部 10.0；负样本 5 条（neg_004 超时未计）
+# 最高 3.0（neg_001）/ 2.5（neg_003）/ 其余 0.0——新规则让裁判对细微矛盾显著降分。
+# 分离空档 3.0~10.0 → 阈值 6.5（空档中点；负样本距阈值 3.5 余量，正样本距 3.5 余量）。
+# 换裁判或改 judge prompt 必须重跑 scripts/calibrate_judge_threshold.py 重校。
+JUDGE_FAITHFULNESS_THRESHOLD = 6.5
 
 
 def diff_hits(cur: dict[str, bool], old: dict[str, bool]) -> tuple[list[str], list[str]]:
@@ -420,23 +422,42 @@ def stage_regression() -> dict:
 # ==================== 阶段 3：judge 抽样 ====================
 
 def stage_judge(sample: int = 10, seed: int = 42) -> dict:
-    """LLM-Judge 抽样评分（judge 主观性写进报告）。"""
+    """LLM-Judge 抽样评分（趋势线：观察系统变好变坏，不是门禁）。
+
+    显式 case_id 配额——文件里重排/加 case 不改变抽样成员（旧实现按"文件前
+    前 N 条"切片，样本静默漂移，两轮分数不可比）。seed 保留签名兼容，不再
+    决定选谁。
+    """
     from infra.eval.llm_judge import judge
 
     cases = load_cases()
-    # 抽样池覆盖全部五类（private/multi_hop 是后加的用例，抽样池同步跟上——
-    # 否则这两类的 judge 主观分（幻觉/忠诚/有用性）零覆盖）
-    pool = (cases["hero_case"][:3] + cases["long_tail_case"][:2]
-            + cases["adversarial_case"][:2]
-            + cases["private_case"][:2]
-            + cases["multi_hop_case"][:2])
-    rng = random.Random(seed)
-    picked = rng.sample(pool, min(sample, len(pool)))
+    JUDGE_QUOTA: dict[str, list[str]] = {
+        "hero_case": ["hero_001", "hero_002", "hero_003"],
+        "long_tail_case": ["lt_001", "lt_002"],
+        "adversarial_case": ["adv_001", "adv_002"],
+        "private_case": ["priv_001", "priv_002"],
+        "multi_hop_case": ["mh_001", "mh_002"],
+    }
+    by_id = {
+        c["case_id"]: (ct, c)
+        for ct, lst in cases.items()
+        for c in lst
+    }
+    picked = [
+        by_id[cid]
+        for lst in JUDGE_QUOTA.values()
+        for cid in lst
+        if cid in by_id
+    ][:sample]
     details = []
 
-    print(f"== 阶段 3：judge 抽样（{len(picked)} 条，种子 {seed}）==")
+    print(f"== 阶段 3：judge 抽样（{len(picked)} 条，趋势线）==")
     scores = {"hallucination": [], "faithfulness": [], "usefulness": []}
-    for case in picked:
+    by_type: dict[str, dict[str, list]] = {}
+    for case_type, case in picked:
+        bucket = by_type.setdefault(
+            case_type, {"hallucination": [], "faithfulness": [], "usefulness": [], "details": []}
+        )
         try:
             resp, total_tokens = _run_v1_chat_with_usage(case["query"])
             # context：有期望文档的用例传期望文档原文；对抗用例无期望文档，传空。
@@ -448,6 +469,7 @@ def stage_judge(sample: int = 10, seed: int = 42) -> dict:
             )
             context = "\n\n".join(_load_expect_doc(d) for d in expect_docs)
             import asyncio
+
             result = asyncio.run(judge.score(case["query"], context, resp))
             if result:
                 # JudgeResult 属性名与 scores 键名映射（hallucination_score）
@@ -456,25 +478,40 @@ def stage_judge(sample: int = 10, seed: int = 42) -> dict:
                     "faithfulness": "faithfulness",
                     "usefulness": "usefulness",
                 }
-                for dim, bucket in scores.items():
-                    bucket.append(getattr(result, attr[dim]))
-                details.append({
+                for dim, a in attr.items():
+                    scores[dim].append(getattr(result, a))
+                    bucket[dim].append(getattr(result, a))
+                detail = {
                     "case_id": case["case_id"], "stage": "judge",
                     "hallucination": result.hallucination_score,
                     "faithfulness": result.faithfulness,
                     "usefulness": result.usefulness,
                     "reason": result.reason,
                     "total_tokens": total_tokens,
-                })
-                print(f"  {case['case_id']}: 幻觉{result.hallucination_score} "
+                }
+                details.append(detail)
+                bucket["details"].append(detail)
+                print(f"  [{case_type}] {case['case_id']}: "
+                      f"幻觉{result.hallucination_score} "
                       f"忠诚{result.faithfulness} 有用{result.usefulness}")
         except Exception as e:  # noqa: BLE001  judge 单条失败不中断抽样
             print(f"  {case['case_id']} judge 失败: {e}")
 
     summary = {dim: round(sum(v) / len(v), 1) if v else 0 for dim, v in scores.items()}
-    print(f"  聚合: 幻觉 {summary['hallucination']} · 忠诚 {summary['faithfulness']} · "
-          f"有用性 {summary['usefulness']}")
-    return {"summary": summary, "details": details}
+    print(f"  聚合（参考值）: 幻觉 {summary['hallucination']} · "
+          f"忠诚 {summary['faithfulness']} · 有用性 {summary['usefulness']}")
+    return {
+        "summary": summary,  # 总均值降级为参考值——按类型分组见 by_type
+        "by_type": {
+            ct: {
+                "summary": {dim: round(sum(v) / len(v), 1) if v else 0
+                            for dim, v in b.items() if dim != "details"},
+                "details": b["details"],
+            }
+            for ct, b in by_type.items()
+        },
+        "details": details,
+    }
 
 
 # ==================== 报告 ====================
@@ -703,7 +740,7 @@ def write_report(env: dict, stages: dict) -> None:
                 )
                 fail_count = len(ds) - passed
                 mode_summary.append(
-                    f"{ct} {passed}/{len(ds)}：{passed} 条关键词命中"
+                    f"{ct} {passed}/{len(ds)}：{passed - len(judge_ids)} 条关键词命中"
                     + (f"，{fail_count} 条未过（见 fail 明细）" if fail_count else "")
                     + suffix
                 )
@@ -775,14 +812,26 @@ def write_report(env: dict, stages: dict) -> None:
         s = stages["judge"]["summary"]
         judged = stages["judge"].get("details", [])
         lines += [
-            "## 阶段 3：LLM-Judge 抽样（judge 主观性）", "",
-            "> 数据来源：上一次 `--stage judge` 运行（抽样结果随 judge 模型/种子变化，不可与旧分直接比）",
+            "## 阶段 3：LLM-Judge 抽样（趋势线——观察非门禁；按类型分组）", "",
+            "> 数据来源：上一次 `--stage judge` 运行（配额按 case_id 钉死，两轮可比；"
+            "judge 换模型分数不可比）",
             f"- 裁判模型: `{judge_name}`（temperature={settings.judge_temperature}，"
             + ("与生成分离" if settings.judge_model else "与生成同模型，存在 self-preference bias") + "）", "",
-            f"- 幻觉 {s['hallucination']}/10 · 忠诚 {s['faithfulness']}/10 · 有用性 {s['usefulness']}/10",
+            f"- 总均值（参考值）: 幻觉 {s['hallucination']}/10 · "
+            f"忠诚 {s['faithfulness']}/10 · 有用性 {s['usefulness']}/10",
+        ]
+        # 按类型分组（缺陷 2 修复：不同题型不混均值——mh 长任务不稀释 hero 短任务）
+        for ct, b in stages["judge"].get("by_type", {}).items():
+            bs = b["summary"]
+            lines.append(
+                f"  - **{ct}**: 幻觉 {bs['hallucination']}/10 · "
+                f"忠诚 {bs['faithfulness']}/10 · 有用性 {bs['usefulness']}/10"
+            )
+        lines += [
             "- 本次 judge 对有期望文档的用例（hero / long_tail / private / multi_hop）"
             "传入期望文档原文作为 context（multi_hop 两篇拼接）；"
-            "adversarial_case 无期望文档，context 为空。",
+            "adversarial_case 无期望文档，context 为空（口径：拒答=正确行为，"
+            "judge prompt 已加该规则，有用性不因拒答扣分）。",
             "- 注：修复前 stage_judge 固定传空 context，旧分（幻觉 5.1 / 忠诚 6.4 / "
             "有用性 4.7）与本次不可比。",
             "",
