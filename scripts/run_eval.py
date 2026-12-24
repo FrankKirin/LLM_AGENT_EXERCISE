@@ -424,7 +424,12 @@ def stage_judge(sample: int = 10, seed: int = 42) -> dict:
     from infra.eval.llm_judge import judge
 
     cases = load_cases()
-    pool = cases["hero_case"][:3] + cases["long_tail_case"][:2] + cases["adversarial_case"][:2]
+    # 抽样池覆盖全部五类（private/multi_hop 是后加的用例，抽样池同步跟上——
+    # 否则这两类的 judge 主观分（幻觉/忠诚/有用性）零覆盖）
+    pool = (cases["hero_case"][:3] + cases["long_tail_case"][:2]
+            + cases["adversarial_case"][:2]
+            + cases["private_case"][:2]
+            + cases["multi_hop_case"][:2])
     rng = random.Random(seed)
     picked = rng.sample(pool, min(sample, len(pool)))
     details = []
@@ -435,9 +440,13 @@ def stage_judge(sample: int = 10, seed: int = 42) -> dict:
         try:
             resp, total_tokens = _run_v1_chat_with_usage(case["query"])
             # context：有期望文档的用例传期望文档原文；对抗用例无期望文档，传空。
+            # multi_hop 的 docs 数组（两篇）拼接——judge 评组合意图覆盖需要两篇都在场。
             # 旧实现一律传空串，judge 无法判断忠实度，分数不可用。
-            doc_rel = case["expect"].get("doc") or ""
-            context = _load_expect_doc(doc_rel) if doc_rel else ""
+            expect_docs = (
+                case["expect"].get("docs")
+                or ([case["expect"]["doc"]] if case["expect"].get("doc") else [])
+            )
+            context = "\n\n".join(_load_expect_doc(d) for d in expect_docs)
             import asyncio
             result = asyncio.run(judge.score(case["query"], context, resp))
             if result:
@@ -771,7 +780,8 @@ def write_report(env: dict, stages: dict) -> None:
             f"- 裁判模型: `{judge_name}`（temperature={settings.judge_temperature}，"
             + ("与生成分离" if settings.judge_model else "与生成同模型，存在 self-preference bias") + "）", "",
             f"- 幻觉 {s['hallucination']}/10 · 忠诚 {s['faithfulness']}/10 · 有用性 {s['usefulness']}/10",
-            "- 本次 judge 对 hero_case / long_tail_case 传入期望文档作为 context；"
+            "- 本次 judge 对有期望文档的用例（hero / long_tail / private / multi_hop）"
+            "传入期望文档原文作为 context（multi_hop 两篇拼接）；"
             "adversarial_case 无期望文档，context 为空。",
             "- 注：修复前 stage_judge 固定传空 context，旧分（幻觉 5.1 / 忠诚 6.4 / "
             "有用性 4.7）与本次不可比。",

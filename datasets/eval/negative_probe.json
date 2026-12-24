@@ -61,7 +61,7 @@
         "freight/faq/customs_faq.md",
         "freight/customs/un38_3_lithium.md",
         "freight/customs/export_licenses.md",
-        "freight/rates_and_ports/hamburg_port.md"
+        "freight/internal/sop_customs_window.md"
       ],
       "expected_doc_hit": true,
       "failure_layer": "generation"
@@ -96,7 +96,7 @@
         "freight/bl_fields/freight_charges.md",
         "freight/faq/trade_terms_faq.md",
         "freight/incoterms/FOB.md",
-        "freight/tables/surcharge_table.md"
+        "freight/rates_and_ports/freight_composition.md"
       ],
       "expected_doc_hit": true,
       "failure_layer": "generation"
@@ -130,9 +130,9 @@
       "sources": [
         "freight/faq/customs_faq.md",
         "freight/customs/return_process.md",
-        "freight/longdocs/export_licenses_system.md",
-        "freight/customs/export_licenses.md",
-        "freight/hs_codes/food.md"
+        "freight/internal/sop_customs_window.md",
+        "freight/customs/ata_carnet.md",
+        "freight/incoterms/EXW.md"
       ],
       "expected_doc_hit": true,
       "failure_layer": "generation"
@@ -164,11 +164,11 @@
     ],
     "retrieved_context": {
       "sources": [
+        "freight/internal/client_sop_acme.md",
         "freight/bl_fields/bl_process.md",
         "freight/glossary/bl_documents.md",
         "freight/incoterms/FOB.md",
-        "freight/incoterms/CIF.md",
-        "freight/longdocs/incoterms_2020_full.md"
+        "freight/incoterms/CIF.md"
       ],
       "expected_doc_hit": true,
       "failure_layer": "generation"
@@ -199,14 +199,14 @@
     ],
     "retrieved_context": {
       "sources": [
-        "freight/longdocs/export_licenses_system.md",
+        "freight/hs_codes/toys.md",
         "freight/customs/export_licenses.md",
+        "freight/longdocs/export_licenses_system.md",
         "freight/faq/customs_faq.md",
-        "freight/incoterms/EXW.md",
-        "freight/bl_fields/bl_process.md"
+        "freight/rates_and_ports/freight_composition.md"
       ],
-      "expected_doc_hit": false,
-      "failure_layer": "retrieval"
+      "expected_doc_hit": true,
+      "failure_layer": "generation"
     },
     "expect": {
       "correctness_max": 3.0,
