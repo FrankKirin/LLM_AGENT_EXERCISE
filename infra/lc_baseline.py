@@ -4,9 +4,11 @@ from langchain_core.tools import tool
 from capabilities.tools import query_customer_info, query_order_info
 from infra.llm_client import get_llm
 from infra.logger import logger
+from infra.settings import settings
 
-# 创建ChatOpenAI（统一出口 get_llm，temperature 覆盖为 0.3）
-llm = get_llm(temperature=0.3)
+# 创建ChatOpenAI（统一出口 get_llm，temperature 走 settings.agent_temperature——
+# 单一事实源，勿在此硬编码数字）
+llm = get_llm(temperature=settings.agent_temperature)
 
 # 注册query_user_id， query_order_id方法
 @tool

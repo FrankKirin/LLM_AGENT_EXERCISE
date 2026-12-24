@@ -26,12 +26,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from rag.indexes.bm25 import build_bm25_retriever
+from rag.retrieval.reranker import rerank_documents
 from rag.retrieval.vector_retriever import (
     HybridRetriever,
     KeywordRetriever,
-    MMRRetriever,
     SemanticRetriever,
 )
+from infra.settings import settings  # 构建点单一配置源（retrieval_pool_k）
 
 EVAL_TENANT = "11111111-1111-1111-1111-111111111111"
 DETAIL_PATH = Path("docs/eval_detail.json")
@@ -46,6 +47,22 @@ REPORT_PATH = Path("docs/eval_report.md")
 JUDGE_FAITHFULNESS_THRESHOLD = 9.0
 
 
+def diff_hits(cur: dict[str, bool], old: dict[str, bool]) -> tuple[list[str], list[str]]:
+    """两轮明细 diff（方向显式：cur=最新一轮，old=上一轮）。
+
+    返回 (改好, 改坏)：
+    - 改好 fixed = 旧 miss ∩ 新 hit（上一轮没检索到，现在检索到了）
+    - 改坏 broke = 旧 hit ∩ 新 miss（上一轮命中，现在 miss 了）
+    集合运算自证方向——旧实现两个布尔条件互换，标签贴反了一整轮无人发现
+    （数据对、标签反），方向由 tests/test_eval_diff.py 钉死。
+    """
+    old_miss = {c for c, hit in old.items() if not hit}
+    old_hit = {c for c, hit in old.items() if hit}
+    new_hit = {c for c, hit in cur.items() if hit}
+    new_miss = {c for c, hit in cur.items() if not hit}
+    return sorted(old_miss & new_hit), sorted(old_hit & new_miss)
+
+
 def _load_expect_doc(doc_rel: str) -> str:
     """期望文档全文——judge 的 context（faithfulness 评"忠于期望文档"）。"""
     p = Path("datasets/freight") / doc_rel
@@ -55,20 +72,22 @@ def _load_expect_doc(doc_rel: str) -> str:
 def print_env_snapshot() -> dict:
     """环境快照：从常量读，不手抄——参数改了快照自动跟着变。"""
     from capabilities.rag_vector_store import CHUNK_OVERLAP, CHUNK_SIZE, text_splitter
-    from infra.settings import settings
 
     snap = {
         "chunk_size": CHUNK_SIZE,
         "chunk_overlap": CHUNK_OVERLAP,
         "separators": text_splitter._separators,
+        "retrieval_pool_k": settings.retrieval_pool_k,  # BM25 k = HybridRetriever.fetch_k（单一配置源）
         "embedding_model": settings.embedding_model,
         "embedding_endpoint": settings.embedding_base_url,
+        "rerank_model": settings.rerank_model,
         "llm_model": settings.llm_model,
         # judge 复用主模型（get_llm 默认 model），仅 temperature 用 judge_temperature=0.0
         # 报告显式记录：换裁判模型必须重校 JUDGE_FAITHFULNESS_THRESHOLD
         "judge_model": settings.judge_model or settings.llm_model,
-        "judge_temperature": settings.judge_temperature,
-        "llm_temperature": "0.1（llm_stream_chat 显式；get_llm 默认 0.1；judge 0.0；基线 RAG 0.3）",
+        "judge_temperature": f"settings.judge_temperature={settings.judge_temperature}（judge 专用）",
+        "llm_temperature": "settings.llm_temperature=0.1（主链路：llm_stream_chat 显式传、get_llm 默认、rag_chain）",
+        "agent_temperature": f"settings.agent_temperature={settings.agent_temperature}（Agentic/ReAct 基线）",
         "data_version": "见 git commit（语料+用例+代码同一 commit）",
     }
     print("== 环境快照（复现前提）==")
@@ -189,82 +208,135 @@ def stage_recall() -> dict:
     cases = load_cases()
     store = get_vector_store()
     semantic_r = SemanticRetriever(vector_store=store)
-    keyword_r = KeywordRetriever(bm25_retriever=build_bm25_retriever(_store_docs(store), top_k=5))
-    strategies = {
-        "semantic": semantic_r,
-        "keyword": keyword_r,
-        "mmr": MMRRetriever(vector_store=store),
-        "hybrid": HybridRetriever(semantic_r, keyword_r),
+    keyword_r = KeywordRetriever(bm25_retriever=build_bm25_retriever(_store_docs(store), top_k=settings.retrieval_pool_k))
+    # 消融网格（组件贡献量化）：
+    #   1 semantic 裸          ：semantic 20 池 → 直接 top5
+    #   2 keyword 裸          ：keyword 20 池 → 直接 top5（rerank 对它零加成，只跑裸版）
+    #   3 hybrid+RRF 裸      ：双路 20 池 → RRF 融合 → 直接 top5（无 rerank）
+    #   4 semantic+rerank     ：semantic 20 池 → rerank → top5
+    #   5 hybrid+RRF+rerank   ：双路融合池 → rerank → top5（完整链路）
+    strategies: dict[str, tuple[str, object]] = {
+        "semantic": ("bare", semantic_r),
+        "keyword": ("bare", keyword_r),
+        "hybrid_rgf": ("bare_hybrid", HybridRetriever(semantic_r, keyword_r)),
+        "semantic_rerank": ("rerank", semantic_r),
+        "hybrid_rerank": ("rerank", HybridRetriever(semantic_r, keyword_r)),
     }
     details = []
     summary = {}
+    run_id = f"run_{int(time.time())}"
 
-    for strat_name, retriever in strategies.items():
-        hits, total = 0, 0
+    def _pool_of(mode: str, retriever, query: str) -> list:
+        """20 候选池：裸单路 = 子检索器 top20；裸 hybrid = 双路 RRF 融合池。"""
+        if mode == "bare_hybrid":
+            sem20 = retriever.semantic_retriever.search(
+                query, top_k=retriever.fetch_k, tenant_id=EVAL_TENANT
+            ).results
+            kw20 = retriever.keyword_retriever.search(
+                query, top_k=retriever.fetch_k, tenant_id=EVAL_TENANT
+            ).results
+            return list(retriever._merge_results(sem20, kw20, retriever.fetch_k))
+        return list(retriever.search(query, top_k=20, tenant_id=EVAL_TENANT).results)
+
+    for strat_name, (mode, retriever) in strategies.items():
+        hits5, hits20, total = 0, 0, 0
+        latencies = []
         for case in cases["hero_case"] + cases["long_tail_case"] + cases["private_case"] + cases["multi_hop_case"]:
             total += 1
+            expected_docs = case["expect"].get("docs") or [case["expect"]["doc"]]
+            t0 = time.perf_counter()
             try:
-                resp = retriever.search(case["query"], top_k=5, tenant_id=EVAL_TENANT)
-                # multi_hop 题：docs 数组（两篇都召回才算 hit）；其余题：doc 字符串
-                expected_docs = case["expect"].get("docs") or [case["expect"]["doc"]]
-                top5 = [
-                    {
-                        "rank": i + 1,
-                        "source": r.document.metadata.get("source", "?"),
-                        "is_expected": any(
-                            r.document.metadata.get("source", "?").endswith(d)
-                            for d in expected_docs
-                        ),
-                    }
-                    for i, r in enumerate(resp.results)
-                ]
-                # multi_hop：期望文档须全部出现在 top5（组合召回）
-                found_docs = {
-                    r.document.metadata.get("source", "?")
-                    for r in resp.results
-                }
-                hit = all(
-                    any(d.endswith(e) for d in found_docs)
-                    for e in expected_docs
-                )
+                pool = _pool_of(mode, retriever, case["query"])
+                if mode == "rerank":
+                    ranked = rerank_documents(
+                        case["query"], [r.document for r in pool], 5
+                    )
+                    from rag.schemas.retrieval import RetrievalResult
+
+                    resp_results = [
+                        RetrievalResult(
+                            document=d, rank=i + 1, strategy=strat_name,
+                            metadata=d.metadata,
+                        )
+                        for i, d in enumerate(ranked)
+                    ]
+                else:
+                    resp_results = pool[:5]
+                latency = round(time.perf_counter() - t0, 3)
             except Exception as e:  # noqa: BLE001  单用例检索异常不中断整策略评测
-                top5, hit = [], False
+                pool, resp_results, latency = [], [], 0
                 print(f"  {case['case_id']} 检索异常: {e}")
 
-            if hit:
-                hits += 1
-            pool_rank = None
-            if strat_name == "hybrid" and not hit:
-                # 诊断：期望文档在 rerank 前的融合池（fetch_k=20）里的排名——
-                # 区分"子检索器根本没召回"（池外）与"召回了但被 rerank 挤掉"（池内）
-                sem20 = retriever.semantic_retriever.search(
-                    case["query"], top_k=retriever.fetch_k, tenant_id=EVAL_TENANT
-                ).results
-                kw20 = retriever.keyword_retriever.search(
-                    case["query"], top_k=retriever.fetch_k, tenant_id=EVAL_TENANT
-                ).results
-                pool = retriever._merge_results(sem20, kw20, retriever.fetch_k)
-                expected_docs = case["expect"].get("docs") or [case["expect"]["doc"]]
-                for i, r in enumerate(pool, 1):
-                    if any(
-                        r.document.metadata.get("source", "").endswith(d)
+            # 双指标：hit20（池内召回）/ hit5（top5 交付）
+            pool_sources = [
+                r.document.metadata.get("source", "?") for r in pool
+            ]
+            top5_sources = [
+                r.document.metadata.get("source", "?") for r in resp_results
+            ]
+            hit20 = all(
+                any(s.endswith(d) for s in pool_sources) for d in expected_docs
+            )
+            top5 = [
+                {
+                    "rank": i + 1,
+                    "source": r.document.metadata.get("source", "?"),
+                    "is_expected": any(
+                        r.document.metadata.get("source", "?").endswith(d)
                         for d in expected_docs
-                    ):
-                        pool_rank = i
-                        break
+                    ),
+                }
+                for i, r in enumerate(resp_results)
+            ]
+            hit5 = all(
+                any(s.endswith(d) for s in top5_sources) for d in expected_docs
+            )
+            # 逐篇排名：多跳题每篇期望文档各自的池内排名 + rerank 后最终位置
+            # （单文档题退化为单值）
+            pool_ranks = [
+                next((i for i, s in enumerate(pool_sources, 1)
+                       if s.endswith(d)), None)
+                for d in expected_docs
+            ]
+            final_ranks = [
+                next((i for i, s in enumerate(top5_sources, 1)
+                       if s.endswith(d)), None)
+                for d in expected_docs
+            ]
+            pool_rank = pool_ranks[0] if pool_ranks else None
+
+            if hit5:
+                hits5 += 1
+            if hit20:
+                hits20 += 1
+            latencies.append(latency)
             details.append({
+                "run_id": run_id,
                 "case_id": case["case_id"], "stage": "recall", "strategy": strat_name,
                 "query": case["query"],
                 "expect_doc": case["expect"].get("doc")
                 or ",".join(case["expect"].get("docs", [])),
-                "top5": top5, "hit": hit, "pool_rank": pool_rank,
+                "top5": top5, "hit": hit5, "hit20": hit20,
+                "pool_rank": pool_rank,
+                "pool_ranks": pool_ranks, "final_ranks": final_ranks,
+                "latency_sec": latency,
             })
 
-        summary[strat_name] = {"hits": hits, "total": total, "rate": hits / total if total else 0}
+        lats = sorted(latencies)
+        p95 = lats[max(int(len(lats) * 0.95) - 1, 0)] if lats else 0
+        summary[strat_name] = {
+            "hits5": hits5, "hits20": hits20, "total": total,
+            "rate5": hits5 / total if total else 0,
+            "rate20": hits20 / total if total else 0,
+            "lat_avg": round(sum(lats) / len(lats), 2) if lats else 0,
+            "lat_p95": p95,
+        }
 
-    print("== 阶段 1：recall@5（纯检索，零 LLM）==")
+    print("== 阶段 1：recall@5 / recall@20（纯检索，零 LLM）==")
     for strat, s in summary.items():
-        print(f"  {strat}: {s['hits']}/{s['total']} = {s['rate']:.1%}")
+        print(f"  {strat}: @5 {s['hits5']}/{s['total']} = {s['rate5']:.1%}"
+              f" | @20 {s['hits20']}/{s['total']} = {s['rate20']:.1%}"
+              f" | 耗时 avg {s['lat_avg']}s P95 {s['lat_p95']}s")
     return {"summary": summary, "details": details}
 
 
@@ -461,8 +533,9 @@ def write_report(env: dict, stages: dict) -> None:
         f"adversarial_case {counts.get('adversarial_case', 0)} + "
         f"private_case {counts.get('private_case', 0)} + "
         f"multi_hop_case {counts.get('multi_hop_case', 0)}）",
-        f"> **评测环境**: SiliconFlow API（embedding {env.get('embedding_model')} / "
-        f"reranker BAAI/bge-reranker-v2-m3 / LLM {env.get('llm_model')}），"
+        f"> **评测环境**: 生成 LLM `{env.get('llm_model')}` @ `{settings.llm_base_url}`；"
+        f"embedding {env.get('embedding_model')} / reranker {env.get('rerank_model')}"
+        f"（SiliconFlow）；judge `{judge_name}` @ `{settings.judge_base_url or settings.llm_base_url}`；"
         f"评测租户 {EVAL_TENANT}",
     ]
     if dirty:
@@ -484,48 +557,86 @@ def write_report(env: dict, stages: dict) -> None:
     ]
 
     if "summary" in stages.get("recall", {}):
-        lines += ["## 阶段 1：recall@5（纯检索，零 LLM）", ""]
+        lines += ["## 阶段 1：recall@5 / recall@20（纯检索，零 LLM）", ""]
         for strat, s in stages["recall"]["summary"].items():
-            lines.append(f"- **{strat}**: {s['hits']}/{s['total']} = {s['rate']:.1%}")
+            lines.append(
+                f"- **{strat}**: @5 {s['hits5']}/{s['total']} = {s['rate5']:.1%}"
+                f" | @20 {s['hits20']}/{s['total']} = {s['rate20']:.1%}"
+                f" | 耗时 avg {s['lat_avg']}s P95 {s['lat_p95']}s"
+            )
         lines += [
-            "",
-            "**策略口径说明**：semantic / keyword / mmr 三个数字是子检索器直接 "
-            "`top_k=5` 的召回；hybrid 走完整三步——子检索器各取 `fetch_k=20` 候选池 → "
-            "RRF 融合 → rerank（cross-encoder `BAAI/bge-reranker-v2-m3`）重新打分后取 "
-            "top5。因此 hybrid 与另三路的 top5 **不可逐条直接对比**：候选池更大"
-            "（top20 而非 top5），且最终排序由 rerank 重打分——融合池内的文档可能被 "
-            "rerank 挤掉，池外的也可能被提进 top5。各策略数字衡量的是该策略作为整条"
-            "检索链路时的最终效果，不是同一批文档的不同排序。",
+            "**策略口径说明（消融网格）**：五策略同一结构——子检索器取 "
+            "`fetch_k=20` 候选池；裸版（semantic/keyword/hybrid_rgf）直接取池前 5，"
+            "rerank 版（semantic_rerank/hybrid_rerank）经 cross-encoder "
+            f"（`{env.get('rerank_model')}`）重新打分后取 top5。组件差值："
+            "semantic_rerank − semantic = rerank 对单路的贡献；"
+            "hybrid_rerank − hybrid_rgf = rerank 对双路的贡献；"
+            "hybrid_rgf − semantic = 融合（keyword 一路）的贡献。",
             "",
         ]
-        for strat in ("semantic", "keyword", "mmr", "hybrid"):
+
+        recall_details = stages["recall"]["details"]
+        # .get 防御：旧格式明细（无 run_id）不参与 diff——只认带 run_id 的记录
+        runs = sorted({d.get("run_id") for d in recall_details if d.get("run_id")})
+
+        # 与上一轮 diff（改好/改坏定位——明细带 run_id，集合运算）
+        if len(runs) >= 2:
+            latest, prev = runs[-1], runs[-2]
+            lines += [f"### 与上一轮 diff（{latest} vs {prev}）", ""]
+            for strat in ("semantic", "keyword", "hybrid_rgf",
+                        "semantic_rerank", "hybrid_rerank"):
+                cur = {d["case_id"]: d["hit"] for d in recall_details
+                       if d.get("strategy") == strat and d.get("run_id") == latest}
+                old = {d["case_id"]: d["hit"] for d in recall_details
+                       if d.get("strategy") == strat and d.get("run_id") == prev}
+                fixed, broke = diff_hits(cur, old)  # (改好, 改坏)——方向见 diff_hits docstring
+                if broke or fixed:
+                    lines.append(f"- **{strat}**：改坏 {len(broke)} 条（{broke or '无'}）"
+                             f" / 改好 {len(fixed)} 条（{fixed or '无'}）")
+            lines.append("")
+
+        latest_run = runs[-1] if runs else None
+        for strat in ("semantic", "keyword", "hybrid_rgf",
+                      "semantic_rerank", "hybrid_rerank"):
             s = stages["recall"]["summary"].get(strat, {})
+            # miss 只取最新一轮（run_id 标记——跨轮不再混叠）
             misses = [
-                d for d in stages["recall"]["details"]
-                if d["strategy"] == strat and not d["hit"]
+                d for d in recall_details
+                if d.get("strategy") == strat and d.get("run_id") == latest_run
+                and not d.get("hit", False)
             ]
             lines += [
-                f"### {strat}（{s.get('hits', 0)}/{s.get('total', 0)} 命中，"
+                f"### {strat}（@5 {s.get('hits5', 0)}/{s.get('total', 0)}，"
                 f"{len(misses)} 条 miss）",
                 "",
             ]
             if not misses:
                 lines.append("- 无 miss")
             for m in misses:
-                extra = ""
-                if m["strategy"] == "hybrid" and not m["hit"]:
-                    if m.get("pool_rank"):
-                        extra = f"——期望文档在融合池第 {m['pool_rank']} 名，被 rerank 挤掉"
+                # 逐篇诊断（不分 hit20 与否）：每篇期望文档的池内排名 + rerank 后
+                # 最终位置；全部不在池时追加"子检索器未召回"分诊
+                exp_docs = m["expect_doc"].split(",")
+                pool_ranks = m.get("pool_ranks") or [m.get("pool_rank")] * len(exp_docs)
+                final_ranks = m.get("final_ranks") or [None] * len(exp_docs)
+                parts = []
+                for doc, pr, fr in zip(exp_docs, pool_ranks, final_ranks):
+                    in_pool = f"池内第 {pr} 名" if pr else "不在池内"
+                    if fr:
+                        parts.append(
+                            f"{doc.split('/')[-1]}：{in_pool}"
+                            f" → 最终 top5 第 {fr} 名"
+                        )
                     else:
-                        extra = "——期望文档不在融合池 top20 内（子检索器未召回）"
-                # multi_hop 用例期望文档是逗号分隔的多文档，逐个拼实际位置
-                expect_paths = [
-                    f"`datasets/freight/{d.strip()}`" for d in m["expect_doc"].split(",")
-                ]
+                        parts.append(
+                            f"{doc.split('/')[-1]}：{in_pool}，未进最终 top5"
+                        )
+                if all(pr is None for pr in pool_ranks):
+                    extra = "—— " + "；".join(parts) + "（子检索器未召回）"
+                else:
+                    extra = "—— " + "；".join(parts)
                 lines.append(
                     f"- {m['case_id']} miss：期望 `{m['expect_doc']}`"
-                    f"（实际位置 {'、'.join(expect_paths)}），"
-                    f"top5 = {[t['source'].split('/')[-1] for t in m['top5']]}{extra}"
+                    f"，top5 = {[t['source'].split('/')[-1] for t in m['top5']]}{extra}"
                 )
             lines.append("")
 
@@ -534,9 +645,12 @@ def write_report(env: dict, stages: dict) -> None:
         lines += [
             "## 阶段 2：全链路回归（/v1/chat，LLM 波动 ±5%）",
             "",
+            "> 数据来源：上一次 `--stage regression` 运行（阶段 1 为最新一轮 recall，"
+            "各阶段独立更新——跨阶段数字不来自同一次运行）",
+            "",
             "**检索策略**：`/v1/chat` → `RetrievalStrategy.HYBRID`（semantic + keyword 双链路 RRF 融合 → rerank 精排）",
             "**hybrid 参数**：`fetch_k=20` / `rrf_k=60` / `semantic_weight=1.0` / `keyword_weight=1.0`",
-            "**reranker**：`BAAI/bge-reranker-v2-m3`（SiliconFlow，候选池 20 → top5）",
+            f"**reranker**：`{env.get('rerank_model')}`（SiliconFlow，候选池 20 → top5）",
             f"**judge 裁判模型**：`{judge_name}`（temperature={settings.judge_temperature}；"
             + ("与生成分离，无 self-preference bias" if settings.judge_model
                else "与生成同模型，存在 self-preference bias"),
@@ -574,13 +688,15 @@ def write_report(env: dict, stages: dict) -> None:
                     f"{ct} {passed}/{len(ds)}：全部按\"任一 key_contain 命中\"通过"
                 )
             else:
-                kw_count = len(ds) - len(judge_ids)
                 suffix = (
                     f" + {len(judge_ids)} 条 judge 兜底（{', '.join(judge_ids)}）"
                     if judge_ids else ""
                 )
+                fail_count = len(ds) - passed
                 mode_summary.append(
-                    f"{ct} {passed}/{len(ds)}：{kw_count} 条全部关键词命中{suffix}"
+                    f"{ct} {passed}/{len(ds)}：{passed} 条关键词命中"
+                    + (f"，{fail_count} 条未过（见 fail 明细）" if fail_count else "")
+                    + suffix
                 )
         lines.append("")
         lines.append("**通过方式汇总**：")
@@ -651,6 +767,7 @@ def write_report(env: dict, stages: dict) -> None:
         judged = stages["judge"].get("details", [])
         lines += [
             "## 阶段 3：LLM-Judge 抽样（judge 主观性）", "",
+            "> 数据来源：上一次 `--stage judge` 运行（抽样结果随 judge 模型/种子变化，不可与旧分直接比）",
             f"- 裁判模型: `{judge_name}`（temperature={settings.judge_temperature}，"
             + ("与生成分离" if settings.judge_model else "与生成同模型，存在 self-preference bias") + "）", "",
             f"- 幻觉 {s['hallucination']}/10 · 忠诚 {s['faithfulness']}/10 · 有用性 {s['usefulness']}/10",
@@ -683,8 +800,8 @@ def write_report(env: dict, stages: dict) -> None:
 
     lines += [
         "## 诚实边界",
-        "- 阶段 1 纯检索零 LLM，除向量近似检索的少量波动外数字最稳定"
-        "（本次 semantic 重跑两次为 4/13 与 3/13，报告取最新 4/13；hybrid 两次均 8/13）",
+        "- 阶段 1 纯检索零 LLM，同配置下数字可精确复现；rerank 依赖 SiliconFlow API，"
+        "服务/权重抖动时 fail-safe 退回原序——两轮变化见 diff 段",
         "- 阶段 2 含 LLM 波动（temperature 0.1，同用例两次运行 ±5%）",
         "- 阶段 2 的 token 来自 SSE usage 的 total_tokens，仅含 /v1/chat 回答生成；"
         "judge 兜底、embedding、rerank 的 token 不计入",
@@ -722,6 +839,14 @@ if __name__ == "__main__":
             existing = json.loads(DETAIL_PATH.read_text(encoding="utf-8"))
         except Exception:  # noqa: BLE001  旧明细损坏时重建，不中断
             existing = {}
+    # recall 明细跨轮累积（run_id 区分轮次——diff 机制的前提）；
+    # 其余阶段整体替换；summary 始终取最新一轮
+    if "details" in stages.get("recall", {}):
+        existing.setdefault("recall", {})["details"] = existing.get("recall", {}).get(
+            "details", []
+        ) + stages["recall"]["details"]
+        existing["recall"]["summary"] = stages["recall"]["summary"]
+        stages["recall"] = existing["recall"]
     existing.update(stages)
     DETAIL_PATH.write_text(json.dumps(existing, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"明细已落盘: {DETAIL_PATH}")

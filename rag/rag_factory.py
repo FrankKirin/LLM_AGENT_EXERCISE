@@ -3,6 +3,7 @@ from collections.abc import Sequence
 from langchain_core.documents import Document
 
 from capabilities.rag_vector_store import get_vector_store
+from infra.settings import settings
 from rag.indexes.bm25 import build_bm25_retriever
 from rag.retrieval.service import RetrievalService
 from rag.retrieval.vector_retriever import (
@@ -37,7 +38,7 @@ def build_retrieval_service(
     docs = list(documents) if documents else _load_all_documents()
     keyword = hybrid = None
     if docs:
-        keyword = KeywordRetriever(bm25_retriever=build_bm25_retriever(docs))
+        keyword = KeywordRetriever(bm25_retriever=build_bm25_retriever(docs, top_k=settings.retrieval_pool_k))
         hybrid = HybridRetriever(semantic, keyword)
 
     return RetrievalService(

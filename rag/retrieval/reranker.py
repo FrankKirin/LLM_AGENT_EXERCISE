@@ -6,14 +6,13 @@ surcharge_table 大表压短文档的 crowding case（hero_005）由 rerank 修�
 "滞期费和滞箱费怎么区分" 与 demurrage_vs_detention.md 的匹配意图高于
 与 surcharge_table 的匹配意图（后者只是顺带提到这两个词）。
 
-模型：BAAI/bge-reranker-v2-m3（SiliconFlow API，与 embedding 同 key 同端点）。
+模型：Pro/BAAI/bge-reranker-v2-m3（SiliconFlow API，与 embedding 同 key 同端点；
+模型名走 settings.rerank_model，.env RERANK_MODEL 可覆盖）。
 """
 import requests
 
 from infra.logger import logger
 from infra.settings import settings
-
-RERANK_MODEL = "BAAI/bge-reranker-v2-m3"
 
 
 def rerank_documents(query: str, documents: list, top_k: int) -> list:
@@ -33,7 +32,7 @@ def rerank_documents(query: str, documents: list, top_k: int) -> list:
                 "Authorization": f"Bearer {settings.embedding_api_key.get_secret_value()}",
             },
             json={
-                "model": RERANK_MODEL,
+                "model": settings.rerank_model,
                 "query": query,
                 "documents": [d.page_content for d in documents],
                 "top_n": top_k,

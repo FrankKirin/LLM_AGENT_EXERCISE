@@ -33,10 +33,14 @@ class JudgeResult(BaseModel):
 
 class LLMJudge:
     def __init__(self):
-        # 方案 B：judge_model 配置了走独立裁判模型，否则回退主模型（旧行为）
+        # 方案 B：judge_model 配置了走独立裁判模型，否则回退主模型（旧行为）。
+        # 端点独立：主链路换端点（如 teleai）时裁判模型可能不在同一平台，
+        # JUDGE_BASE_URL/JUDGE_API_KEY 配置了走自己的端点，否则回退主链路。
         self.llm = get_llm(
             model=settings.judge_model or settings.llm_model,
             temperature=settings.judge_temperature,
+            base_url=settings.judge_base_url or settings.llm_base_url,
+            api_key=settings.judge_api_key or settings.llm_api_key,
         )
 
     async def score(self, query: str, context: str, response: str)->JudgeResult | None:

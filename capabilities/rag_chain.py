@@ -8,12 +8,12 @@ from capabilities.rag_vector_store import get_vector_retriever
 from infra.logger import logger
 from infra.settings import settings
 
-# 创建ChatOpenAI客户端
+# 创建ChatOpenAI客户端（temperature 走 settings.llm_temperature——单一事实源）
 llm = ChatOpenAI(
     base_url=settings.llm_base_url,
     model=settings.llm_model,
     api_key=settings.llm_api_key,
-    temperature=0.1,
+    temperature=settings.llm_temperature,
 )
 
 # 塞入企业级RAG prompt

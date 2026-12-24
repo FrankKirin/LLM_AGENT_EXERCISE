@@ -24,6 +24,7 @@ from rag.retrieval.vector_retriever import (
     SemanticRetriever,
 )
 from capabilities.rag_vector_store import get_vector_store
+from infra.settings import settings  # 构建点单一配置源（retrieval_pool_k）
 
 EVAL_TENANT = "11111111-1111-1111-1111-111111111111"
 PROBE_PATH = Path("datasets/eval/negative_probe.json")
@@ -44,7 +45,7 @@ def main() -> None:
     cases = json.loads(PROBE_PATH.read_text(encoding="utf-8"))
     store = get_vector_store()
     semantic_r = SemanticRetriever(vector_store=store)
-    keyword_r = KeywordRetriever(bm25_retriever=build_bm25_retriever(_store_docs(store), top_k=5))
+    keyword_r = KeywordRetriever(bm25_retriever=build_bm25_retriever(_store_docs(store), top_k=settings.retrieval_pool_k))
     hybrid = HybridRetriever(semantic_r, keyword_r)
 
     flipped = []

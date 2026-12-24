@@ -5,11 +5,12 @@ from langchain.messages import HumanMessage, SystemMessage
 from langchain_core.tools import StructuredTool
 
 from infra.llm_client import get_llm
+from infra.settings import settings
 
 
 # 返回一个supervisor节点
 def build_supervisor_node(worker_names: list[str], tenant_tools: list[StructuredTool]):
-    llm = get_llm(temperature=0.3).bind_tools(tenant_tools) # bind_tool只是让LLM知道有哪些tools
+    llm = get_llm(temperature=settings.agent_temperature).bind_tools(tenant_tools) # bind_tool只是让LLM知道有哪些tools
 
     worker_options = "\n".join(f"-{name}" for name in worker_names)
     tool_descriptions = "\n".join(

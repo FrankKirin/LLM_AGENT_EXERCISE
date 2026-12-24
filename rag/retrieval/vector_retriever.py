@@ -136,20 +136,27 @@ class HybridRetriever(BaseRetriever):
     - Bug 2：合并后重编号——rank 反映融合后的真实顺序，不出现两个 rank=1。
     - Bug 3：子检索器各取 fetch_k（候选池放大），合并去重后再截 top_k——
       keyword 链路 rank 6-fetch_k 的文档有机会进入融合结果。
+      注意：fetch_k 必须 ≥ BM25 构建 k（settings.retrieval_pool_k 单一配置源保证），
+      否则 KeywordRetriever.search(top_k=fetch_k) 被构建时定死的 k 掐死池子。
     """
 
     def __init__(
         self,
         semantic_retriever: SemanticRetriever,
         keyword_retriever: KeywordRetriever,
-        fetch_k: int = 20,
+        fetch_k: int | None = None,
         rrf_k: int = 60,
         semantic_weight: float = 1.0,
         keyword_weight: float = 1.0,
     ):
+        # fetch_k 默认读 settings.retrieval_pool_k（单一配置源）——
+        # BM25 构建 k 与 fetch_k 失配时 keyword 通道池子被掐死（实证：k=5 vs fetch_k=20）。
+        # 局部 import：避免模块导入期触发 settings 校验（测试无 .env 也能 import 本模块）。
+        from infra.settings import settings
+
         self.semantic_retriever = semantic_retriever
         self.keyword_retriever = keyword_retriever
-        self.fetch_k = fetch_k
+        self.fetch_k = fetch_k if fetch_k is not None else settings.retrieval_pool_k
         self.rrf_k = rrf_k
         self.semantic_weight = semantic_weight
         self.keyword_weight = keyword_weight

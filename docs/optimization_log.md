@@ -483,3 +483,64 @@ adversarial_case: 5/5 = 100.0%  avg=10.8s  max=29.8s
 ```
 阶段 2 数据与报告头部 judge 模型同源（生成 DeepSeek-V3.2 / judge GLM-5.3-Flash，
 分离裁判无 self-preference bias）。与昨日 DeepSeek 双模型轮次持平（18/18）。
+
+---
+
+## #14 温度单一事实源——settings 具名字段收敛（2026-12-23）
+
+**改动文件**：`infra/settings.py`、`infra/lc_baseline.py`、
+`infra/saas_platform/agent_graph/supervisor_node.py`、
+`capabilities/rag_chain.py`、`scripts/run_eval.py`（快照）
+
+**问题**：温度散落三处——llm_stream_chat 显式 0.1（修过的 bug：API 默认偏高
+致评测漂移）、get_llm 默认 0.1、基线 RAG/Agentic 硬编码 0.3（历史遗留）。
+"基线 RAG 的数字对应什么温度"无法从配置回答；硬编码数字漂移风险同
+llm_stream_chat bug 同款。
+
+**改动**：settings 加 `agent_temperature=0.3`，四处调用点全部改读 settings：
+- lc_baseline.py / supervisor_node.py：temperature=0.3 → settings.agent_temperature
+- rag_chain.py：temperature=0.1 → settings.llm_temperature（行为不变）
+- 评测快照补 judge/agent 温度行（复现契约完整）
+
+**实测**：pytest 51 passed 全绿；快照重生成（llm 0.1 / judge 0.0 / agent 0.3
+三行具名）。主链路温度不变（0.1），评测数字不受影响。
+
+**后续调整**（用户手动改）：`agent_temperature` 默认值 0.3 → 0.1——全项目
+温度统一 0.1（主链路/Agentic 一致），快照已重生成反映 0.1。
+
+**副作用**：get_llm 的 overrides 参数保留（按租户动态配温是真实需求，
+settings 管默认值、调用点管例外）；examples/scripts 演示脚本的硬编码 0.3
+不动（教学代码不背生产纪律）；llm_model 环境变量已换 Xing4.1-Preview——
+阶段 2 数字如需引用需在当前模型下重跑。
+
+---
+
+## #15 rerank 模型进 settings + 升级 Pro/BAAI/bge-reranker-v2-m3（2026-12-23）
+
+**改动文件**：`infra/settings.py`（新增 rerank_model 字段）、
+`rag/retrieval/reranker.py`（删 RERANK_MODEL 常量，改读 settings.rerank_model）、
+`scripts/run_eval.py`（快照加 rerank_model 行；报告三处硬编码模型名改读 env——
+头部评测环境、口径说明、阶段 2 reranker 行）
+
+**问题**：rerank 模型是模块常量（写死），与 embedding/LLM 的 settings 配置
+纪律不一致——.env 不可覆盖、评测快照不记录、改模型要动代码。且需升级模型：
+BAAI/bge-reranker-v2-m3 → Pro/BAAI/bge-reranker-v2-m3（Pro 版 cross-encoder）。
+
+**改动**：
+```python
+# settings.py
+rerank_model: str = Field(default="Pro/BAAI/bge-reranker-v2-m3", alias="RERANK_MODEL")
+# reranker.py：json={"model": settings.rerank_model, ...}
+```
+
+**验证**：
+- rerank 冒烟测试通过（"FOB 和 CIF 的区别" query → FOB 文档排第一，Pro 模型调通）
+- pytest 51 passed 全绿
+- 报告重生成：快照 + 三处 reranker 字符串全部显示 Pro/BAAI/bge-reranker-v2-m3
+
+**副作用**：
+- 换 rerank 模型 = 检索链路行为变更——历史评测数字（含 hybrid 92.3% 那轮）
+  是旧模型跑的，引用需在 Pro 模型下重跑 recall/regression
+- 期间发现 run_eval.py 已被重写为消融网格五策略（semantic/keyword/
+  hybrid_rgf/semantic_rerank/hybrid_rerank，23 用例含 private/multi_hop），
+  报告重生成曾撞上重写中间态 KeyError，重试后正常

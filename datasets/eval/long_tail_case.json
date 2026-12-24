@@ -27,6 +27,6 @@
   {
     "case_id": "lt_006",
     "query": "我们出口的玩具小孩玩的那种，要什么认证",
-    "expect": {"key_contain": ["玩具", "认证"], "doc": "hs_codes/toys.md"}
+    "expect": {"key_contain": ["玩具", "认证", "9503"], "doc": "hs_codes/toys.md"}
   }
 ]

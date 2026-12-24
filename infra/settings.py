@@ -36,12 +36,17 @@ class Settings(BaseSettings):
     llm_api_key: SecretStr = Field(alias="LLM_API_KEY")
     llm_model: str = Field(default="deepseek-v4-flash", alias="LLM_MODEL")
     llm_timeout: int = Field(default=60, alias="LLM_TIMEOUT")
-    llm_temperature: float = Field(default=0.1, alias="LLM_TEMPERATURE")      # 主链路默认
+    llm_temperature: float = Field(default=0.1, alias="LLM_TEMPERATURE")      # 主链路默认（/v1/chat、RAG 链）
     judge_temperature: float = Field(default=0.0, alias="JUDGE_TEMPERATURE")  # judge 专用
+    agent_temperature: float = Field(default=0.1, alias="AGENT_TEMPERATURE")  # Agentic/ReAct 基线（允许组织语言）
     # judge 专用模型（方案 B：裁判与被测分离，消除 self-preference bias）。
     # None = 回退 llm_model（旧行为）；配置 JUDGE_MODEL 后 judge 走独立模型。
     # 注意：换裁判模型必须重校 JUDGE_FAITHFULNESS_THRESHOLD（分数分布不可迁移）。
     judge_model: str | None = Field(default=None, alias="JUDGE_MODEL")
+    # judge 独立端点：主链路换端点（如 teleai）时裁判模型可能不在同一平台，
+    # 配置 JUDGE_BASE_URL/JUDGE_API_KEY 让 judge 走自己的端点（默认回退主链路）。
+    judge_base_url: str | None = Field(default=None, alias="JUDGE_BASE_URL")
+    judge_api_key: SecretStr | None = Field(default=None, alias="JUDGE_API_KEY")
     max_retry_times: int = Field(default=3, alias="MAX_RETRY_TIMES")
 
     # LangSmith配置
@@ -53,6 +58,14 @@ class Settings(BaseSettings):
     embedding_api_key: SecretStr = Field(alias="EMBEDDING_API_KEY")
     embedding_base_url: str = Field(default="https://api.siliconflow.cn/v1", alias="EMBEDDING_BASE_URL")
     embedding_model: str = Field(default="BAAI/bge-m3", alias="EMBEDDING_MODEL")
+
+    # Rerank配置（cross-encoder 精排——与 embedding 同端点同 key）
+    rerank_model: str = Field(default="Pro/BAAI/bge-reranker-v2-m3", alias="RERANK_MODEL")
+
+    # 检索候选池大小（单一配置源）：BM25 构建 k 与 HybridRetriever.fetch_k 必须同值。
+    # 构建时定死的 k 若小于 fetch_k，keyword 通道池子被掐死——实证：默认 k=5 vs
+    # fetch_k=20，keyword @20 == @5，融合里 keyword 贡献被系统性低估。
+    retrieval_pool_k: int = Field(default=20, alias="RETRIEVAL_POOL_K")
 
     # 生产级配置
     @property
