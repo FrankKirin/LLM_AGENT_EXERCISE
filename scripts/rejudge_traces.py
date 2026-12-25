@@ -2,8 +2,9 @@
 
 不重跑 agent——judge trace 里存了当时的 query/context/response_full，
 直接喂给 judge.score 重打分即可（换裁判模型或换 context 口径都行）。
-典型场景：adversarial 类 judge 传空 context 判 0 分，用 --context 补传
-检索文档复评一次，验证是不是口径问题而非回答问题。
+context = 实际检索 context（SSE citation 事件 text 拼接，#17 起口径）。
+典型场景：旧 trace（#17 前为期望文档/空口径）用 --context 补传实际检索
+文档复评一次，验证分数差异是不是口径问题而非回答问题。
 
 用法：
     uv run python scripts/rejudge_traces.py docs/eval_traces/judge_run_xxx.jsonl

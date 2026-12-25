@@ -126,12 +126,14 @@ def _store_docs(store) -> list:
         return []
 
 
-def _parse_sse(resp) -> tuple[str, int | None]:
-    """SSE body → (回答文本, total_tokens)。
+def _parse_sse(resp) -> tuple[str, int | None, list[str]]:
+    """SSE body → (回答文本, total_tokens, citation_texts)。
 
-    结构化事件（meta/citation/usage）跳过文本拼接；usage 事件取 total_tokens。
+    结构化事件（meta/citation/usage）跳过文本拼接；usage 事件取 total_tokens；
+    citation 事件取 text 字段——实际检索 context（judge 评"忠于实际检索"的数据源）。
     """
     out, after_event, total_tokens, event = [], False, None, ""
+    citation_texts: list[str] = []
     for ln in resp.text.split("\n"):
         if ln.startswith("event: "):
             after_event = True
@@ -144,6 +146,11 @@ def _parse_sse(resp) -> tuple[str, int | None]:
                         total_tokens = json.loads(ln[6:]).get("total_tokens")
                     except json.JSONDecodeError:
                         pass
+                elif event == "citation":
+                    try:
+                        citation_texts.append(json.loads(ln[6:]).get("text", ""))
+                    except json.JSONDecodeError:
+                        pass
                 after_event = False  # 结构化事件数据（meta/citation/usage），跳过
                 continue
             if "[DONE]" in ln:
@@ -151,7 +158,7 @@ def _parse_sse(resp) -> tuple[str, int | None]:
             out.append(ln[6:])
         elif ln.strip():
             after_event = False
-    return "".join(out), total_tokens
+    return "".join(out), total_tokens, citation_texts
 
 
 def _parse_sse_tokens(resp) -> str:
@@ -159,7 +166,7 @@ def _parse_sse_tokens(resp) -> str:
     return _parse_sse(resp)[0]
 
 
-def _run_v1_chat_with_usage(query: str) -> tuple[str, int | None]:
+def _run_v1_chat_with_usage(query: str) -> tuple[str, int | None, list[str]]:
     """调 /v1/chat，返回 (回答文本, total_tokens)（TestClient 缓冲整个 SSE 流）。
 
     mock：verify_tenant（假租户，合法 UUID——与向量库 tenant 一致）与
@@ -369,7 +376,7 @@ def stage_regression() -> dict:
             t0 = time.time()
             total_tokens = None
             try:
-                resp, total_tokens = _run_v1_chat_with_usage(case["query"])
+                resp, total_tokens, citations = _run_v1_chat_with_usage(case["query"])
                 latency = round(time.time() - t0, 2)
             except Exception as e:  # noqa: BLE001  单用例调用异常不中断整类评测
                 resp, latency = "", 0
@@ -377,13 +384,15 @@ def stage_regression() -> dict:
                 traces.append({
                     "run_id": run_id, "case_id": case["case_id"],
                     "query": case["query"], "response_full": "",
-                    "error": str(e), "latency_sec": latency,
-                    "total_tokens": None,
+                    "context": "", "error": str(e),
+                    "latency_sec": latency, "total_tokens": None,
                 })
             else:
                 traces.append({
                     "run_id": run_id, "case_id": case["case_id"],
                     "query": case["query"], "response_full": resp,
+                    # 实际检索 context（citation 事件 text 拼接）——judge 兜底/复评的数据源
+                    "context": "\n\n".join(citations),
                     "latency_sec": latency, "total_tokens": total_tokens,
                 })
 
@@ -489,15 +498,13 @@ def stage_judge(sample: int = 10, seed: int = 42) -> dict:
             case_type, {"hallucination": [], "faithfulness": [], "usefulness": [], "details": []}
         )
         try:
-            resp, total_tokens = _run_v1_chat_with_usage(case["query"])
-            # context：有期望文档的用例传期望文档原文；对抗用例无期望文档，传空。
-            # multi_hop 的 docs 数组（两篇）拼接——judge 评组合意图覆盖需要两篇都在场。
-            # 旧实现一律传空串，judge 无法判断忠实度，分数不可用。
-            expect_docs = (
-                case["expect"].get("docs")
-                or ([case["expect"]["doc"]] if case["expect"].get("doc") else [])
-            )
-            context = "\n\n".join(_load_expect_doc(d) for d in expect_docs)
+            resp, total_tokens, citations = _run_v1_chat_with_usage(case["query"])
+            # context = 实际检索 context（SSE citation 事件 text 拼接）——judge 评
+            # "忠于实际检索到的文档"（RAGAS 主流口径：生成层忠实度，检索质量归 recall 阶段）。
+            # 生成分支用例（adv_004 类）无检索 → citations 空 → context 空——真实情况。
+            # 口径史：修复前传空串（旧分 5.1/6.4/4.7 不可用）→ #11 期望文档 →
+            # 本次切实际检索口径，新旧分不可比。
+            context = "\n\n".join(citations)
             trace = {
                 "run_id": run_id, "case_id": case["case_id"],
                 "query": case["query"], "context": context,
@@ -896,12 +903,13 @@ def write_report(env: dict, stages: dict) -> None:
                 f"忠诚 {bs['faithfulness']}/10 · 有用性 {bs['usefulness']}/10"
             )
         lines += [
-            "- 本次 judge 对有期望文档的用例（hero / long_tail / private / multi_hop）"
-            "传入期望文档原文作为 context（multi_hop 两篇拼接）；"
-            "adversarial_case 无期望文档，context 为空（口径：拒答=正确行为，"
+            "- 本次 judge 传入**实际检索 context**（SSE citation 事件 text 拼接 top5——"
+            "agent 实际看到的参考文档；RAGAS 主流口径：评生成层忠实度，检索质量归 recall 阶段）；"
+            "生成分支用例（adv_004 类）无检索，context 为空（口径：拒答=正确行为，"
             "judge prompt 已加该规则，有用性不因拒答扣分）。",
-            "- 注：修复前 stage_judge 固定传空 context，旧分（幻觉 5.1 / 忠诚 6.4 / "
-            "有用性 4.7）与本次不可比。",
+            "- 注：judge context 口径变更史——修复前固定传空（旧分 幻觉 5.1 / 忠诚 6.4 / "
+            "有用性 4.7 不可比）→ #11 传期望文档原文 → 本次切实际检索 context，"
+            "新旧分不可比。",
             "",
             "### 扣分明细（任一维度 < 10）",
             "",

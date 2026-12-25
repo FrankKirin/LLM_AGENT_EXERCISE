@@ -18,9 +18,10 @@ def tmp_paths(tmp_path, monkeypatch):
     return tmp_path
 
 
-def _patch_chat(monkeypatch, response="完整回答全文" * 10, tokens=100):
+def _patch_chat(monkeypatch, response="完整回答全文" * 10, tokens=100,
+                citations=("检索文档甲", "检索文档乙")):
     def fake(query):
-        return response, tokens
+        return response, tokens, list(citations)
 
     monkeypatch.setattr(run_eval, "_run_v1_chat_with_usage", fake)
 
@@ -54,6 +55,7 @@ def test_regression_trace_full_response(tmp_paths, monkeypatch, no_real_judge):
     assert first["response_full"] == "完整回答全文" * 10  # 全文，不截断
     assert first["run_id"].startswith("run_")
     assert first["latency_sec"] >= 0
+    assert first["context"] == "检索文档甲\n\n检索文档乙"  # 实际检索 context（citation text 拼接）
     # detail 记录仍轻量（snippet ≤120 字）+ 指向 trace 的引用
     detail = result["details"][0]
     assert detail["response_snippet"] == "完整回答全文" * 10  # 50 字 < 120，无截断
@@ -108,6 +110,6 @@ def test_judge_trace_stores_context_and_response(tmp_paths, monkeypatch):
     assert len(traces) == len(result["details"])  # judge 成功的每条都有 trace
     first = traces[0]
     assert first["response_full"] == "完整回答全文" * 10
-    assert first["context"]  # hero 类有期望文档——当时 judge 看到的 context 存档
+    assert first["context"] == "检索文档甲\n\n检索文档乙"  # judge 看的是实际检索 context
     assert first["hallucination"] == 10.0
     assert result["details"][0]["trace_ref"] == f"judge_{first['run_id']}.jsonl"

@@ -174,10 +174,12 @@ def _get_retrieval_service():
 
 
 def _build_citation_events(response) -> list[str]:
-    """检索结果 → citation 事件（doc_id/source/score）。
+    """检索结果 → citation 事件（doc_id/source/score/text）。
 
     引用可回链原文从口号变协议字段：RetrievalResult.metadata 直接复用
     （M2-P1 已带 tenant 过滤，citation 天然只含本租户文档）。
+    text 字段 = chunk 原文——SSE 协议即数据源，评测/judge 复用同一份检索结果
+    （judge 评"忠于实际检索 context"靠它，路 A）。
     """
     events = []
     for r in response.results:
@@ -190,6 +192,7 @@ def _build_citation_events(response) -> list[str]:
                     # 当前 rag RetrievalResult 未携带相似度数值（score 列预留），如实置 None
                     "score": None,
                     "strategy": r.strategy,
+                    "text": r.document.page_content,
                 },
                 ensure_ascii=False,
             ) + "\n\n"

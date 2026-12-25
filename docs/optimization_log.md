@@ -576,3 +576,41 @@ trace/jsonl 落盘/judge context 存档）+ tests/test_eval_diff.py 全绿。
   在 datasets/freight/ 里，无新增泄露面）
 - 二期配套 scripts/rejudge_traces.py：拿旧 trace 免费换口径复评（不重跑
   agent），adversarial 空 context 误判场景用 `--context` 补传文档即可验证
+
+---
+
+## #17 judge 参考来源切实际检索 context——citation 事件带 text（2026-12-25）
+
+**改动文件**：`apps/api/chat_router.py`（citation 事件 +text 字段）、
+`scripts/run_eval.py`（`_parse_sse` 收集 citation text 返回三元组、
+`_run_v1_chat_with_usage` 三元组、stage_regression trace 加 context、
+stage_judge context 改 citations 拼接、报告口径文案）、
+`tests/test_eval_traces.py`（fake 三元组 + context 断言）、
+`scripts/rejudge_traces.py`（docstring）
+
+**问题**：judge 的 faithfulness 评的是「忠于标准课本」（期望文档原文），
+不是「忠于考生实际翻到的课本」（实际检索 context）。adv_002 实证：回答来自
+lithium_battery.md（检索命中），judge 传空 context 判 0 分——口径与事实相反。
+RAGAS/LangSmith/DeepEval 的 faithfulness 全用实际检索 context（生成层忠实度，
+检索质量归 recall 阶段，职责不重叠）。
+
+**改动**：
+- citation 事件加 `text` 字段（chunk 原文）——SSE 协议即数据源，app 在
+  chat_router.py:259 已算好喂 LLM 的 context，此前协议只发 doc_id/source/score
+  把文本扔了。UI/测试/demo 只读 source/doc_id，加字段零破坏。
+- `_parse_sse` 收集 citation text；judge context = citations 拼接（实际检索
+  口径）；生成分支用例（adv_004）无检索 → context 空——真实情况，不再特判。
+- regression trace 同步升级：加 context 字段（judge 兜底/复评缺的另一半证据）。
+- 报告注明口径变更史：空 context（旧分不可用）→ 期望文档（#11）→ 实际检索。
+
+**验证**：pytest 全绿（协议 9 + 全量 55 + tenant 4）；真实 --stage judge
+重跑，重点看 adv_002 faithfulness 是否从 0.0 回升（judge 现在能看到
+lithium_battery.md 原文「按税则注释确定 10 位码」那句）。
+
+**副作用**：
+- judge 旧分（期望文档口径）与新分不可比——报告已注明，不回填
+- citation 事件体积 +5~8KB/回答（SSE 流变大，UI/评测无感，此规模不优化）
+- calibrate_judge_threshold.py 的 6.5 阈值是期望文档口径校准的——judge prompt
+  规则未变、合成回答与期望文档同文，大概率不动；列为遗留项，复评时顺带验证
+- 观察项（未动）：infra/eval/offline_evaluator.py:50 对对抗用例用 all() 且
+  逻辑，run_eval 用 any()——两套引擎口径不一致，仅记录
