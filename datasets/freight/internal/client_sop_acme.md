@@ -17,9 +17,9 @@ Acme 提单的 Consignee **须写 "Acme Logistics LLC"**——不得写 Acme 关
 
 ## 结算条款
 
-- Acme 货款**到港前付清 100%**——未付清不安排装船
-- 提单运费标记**一律 Freight Collect**（Acme 自付海运费）
-- FOB 条款下 Acme 要求电放——须业务经理特批（电放 + FOB = 货权风险）
+- Acme 货款**须在装船前付清 100%**——未付清不安排装船（原“到港前付清”按装船前执行）
+- 提单运费标记：FOB 条款下一律 **Freight Collect**（Acme 自付海运费）；若为 CIF/CFR 条款须按贸易术语 Freight Prepaid 规则并经运价部确认
+- FOB 条款下 Acme 要求电放——须业务经理特批（电放 + FOB = 货权风险）；本客户专属规则优先于通用"首次/大额用电放"建议，但审批不放宽
 
 ## 质检要求
 

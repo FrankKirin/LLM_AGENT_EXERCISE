@@ -39,7 +39,7 @@
 
 | 港口 | 代码 | 说明 |
 |---|---|---|
-| 杰贝阿里 | AEDXB / DXB | 中转枢纽（迪拜） |
+| 杰贝阿里 | AEJEA / DXB | 中转枢纽（迪拜；UN/LOCODE AEJEA，DXB 为迪拜机场/城市码） |
 | 新加坡 | SGSIN / SIN | 全球最大中转港 |
 | 巴生港 | MYPKG / PKG | 马来西亚，中转枢纽 |
 | 胡志明 | VNSGN / SGN | 越南主港 |
@@ -49,6 +49,7 @@
 
 - 提单港口代码与订舱、报关单一致——错代码 = 错港
 - 同一港口可能有 UN/LOCODE、IATA 三字码、SMDG 码头码等不同代码（如上海 CNSHA/SHA，盐田 CNYTN/YICT）——实务按船公司/单证要求选择并区分体系
+- UN/LOCODE 最新版中上海港条目为 CNSHG、深圳港为 CNSZP（CNSHA/CNSZX 对应机场条目）；行业与船公司单证仍常用 CNSHA/CNSZX 等城市/港区口径，填报前与订舱/船公司确认
 - 内陆点（Inland Point）：目的港代码后加内陆点编号（如 HAM/XXX 内陆城市）
 
 ## 资料来源

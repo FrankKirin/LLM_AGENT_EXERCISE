@@ -72,7 +72,7 @@ Incoterms 2020 共 11 个贸易术语，按运输方式与责任递增排列。�
 
 1. 海运？→ FOB/CIF/CFR/FAS；其他运输？→ FCA/CIP/CPT
 2. 到达目的地交付？→ DAP/DPU/DDP；否则装运交付
-3. 卖方承担运保费？→ CIF/CIP；卖方仅承担运费？→ CFR/CPT/D 组；买方承担全程运费与保险？→ EXW/FOB/FCA
+3. 卖方承担运保费？→ CIF/CIP；卖方仅承担运费？→ CFR/CPT；卖方承担目的地交付/进口费用？→ DAP/DPU/DDP；买方承担全程运费与保险？→ EXW/FOB/FCA
 4. 卖方承担进口关税？→ 仅 DDP
 
 ## 常见误用

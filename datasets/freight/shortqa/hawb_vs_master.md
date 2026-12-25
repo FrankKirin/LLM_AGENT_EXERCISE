@@ -1,4 +1,4 @@
-# HAWB 与 Master B/L 区分
+# HBL 与 Master B/L 区分（HAWB 为空运分运单）
 
 货代拼箱（LCL）运输的两层提单：
 
