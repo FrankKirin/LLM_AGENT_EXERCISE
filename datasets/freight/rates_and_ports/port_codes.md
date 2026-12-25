@@ -8,10 +8,10 @@
 |---|---|---|
 | 上海 | CNSHA / SHA | 全球最大集装箱港 |
 | 宁波 | CNNGB / NGB | 上海以南，外贸吞吐第二 |
-| 深圳（盐田/蛇口） | CNSZX / SZX | 华南主枢纽（盐田 YICT、蛇口 SCMG 分码头） |
-| 广州（南沙） | CNSGZ / SGQ | 珠江西岸 |
-| 青岛 | CNSDO / TAO | 华北主枢纽 |
-| 天津（新港） | CNTXG / XSG | 京津冀 |
+| 深圳（盐田/蛇口） | CNSZX / SZX | 华南主枢纽（UN/LOCODE：盐田 CNYTN、蛇口 CNSHK；YICT 为盐田码头代码，SZX 为机场码） |
+| 广州（南沙） | CNGGZ / CNNSA | 珠江西岸（CNSGZ 是浙江嵊州，非广州） |
+| 青岛 | CNTAO / TAO | 华北主枢纽（UN/LOCODE CNTAO；TAO 为机场/旧三字码） |
+| 天津（新港） | CNTXG / XSG | 京津冀（UN/LOCODE CNTXG；XSG 为新港旧三字码） |
 | 厦门 | CNXMN / XMN | 台湾海峡西岸 |
 
 ## 欧洲主要目的港
@@ -41,14 +41,14 @@
 |---|---|---|
 | 杰贝阿里 | AEDXB / DXB | 中转枢纽（迪拜） |
 | 新加坡 | SGSIN / SIN | 全球最大中转港 |
-| 巴生港 | MYPKG /PKG | 马来西亚，中转枢纽 |
+| 巴生港 | MYPKG / PKG | 马来西亚，中转枢纽 |
 | 胡志明 | VNSGN / SGN | 越南主港 |
 | 曼谷 | THBKK / BKK | 泰国主港 |
 
 ## 代码使用注意
 
 - 提单港口代码与订舱、报关单一致——错代码 = 错港
-- 同一港口有多个代码（如上海 SHA vs CNSHA）——实务按船公司/单证要求选择
+- 同一港口可能有 UN/LOCODE、IATA 三字码、SMDG 码头码等不同代码（如上海 CNSHA/SHA，盐田 CNYTN/YICT）——实务按船公司/单证要求选择并区分体系
 - 内陆点（Inland Point）：目的港代码后加内陆点编号（如 HAM/XXX 内陆城市）
 
 ## 资料来源

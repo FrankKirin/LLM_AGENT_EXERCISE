@@ -5,7 +5,7 @@
 
 ## 提单出单要求
 
-Acme Logistics 客户的提单**一律电放（Telex Release），不寄正本**：
+Acme Logistics 客户的提单**默认电放（Telex Release），不寄正本**（FOB 等例外须按下文特批）：
 - 电放编号须由客服部在出单后 2 小时内发送 Acme 单证邮箱
 - 电放后正本提单作废——不得补寄（客户违约风险由 Acme 承担）
 

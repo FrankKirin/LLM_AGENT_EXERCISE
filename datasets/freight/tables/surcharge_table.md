@@ -11,7 +11,7 @@
 | PSS | Peak Season Surcharge | 旺季附加费 | 货主 |
 | GRI | General Rate Increase | 综合上涨附加费 | 货主 |
 | AMS | Advance Manifest System | 美国舱单申报费 | 货主 |
-| ENS | Entry Summary Number | 欧盟舱单申报费 | 收货人 |
+| ENS | Entry Summary Declaration | 欧盟入境摘要申报（舱单申报）费 | 货主（实务按约定，多由发货人/货代承担） |
 | DOC | Documentation Fee | 文件费（提单等单证） | 货主 |
 | SEAL | Seal Fee | 封志费（铅封） | 货主 |
 | THC O / THC D | Origin / Destination THC | 起运港/目的港码头操作费 | O 卖方、D 收货人（实务约定） |
@@ -27,7 +27,7 @@ CIF 价 = 货物成本 + 运费（基本 + 附加）+ 保险费
 - W/M（Weight or Measurement）：重量吨（1 公吨）与体积吨（1 CBM）取大者
 - 轻泡货（棉花、玩具、家具）：按体积计费
 - 重货（钢材、机械）：按重量计费
-- 部分航线按 "W/M plus 45"（体积吨加成 45%——轻泡货惩罚条款）
+- 部分航线按 "W/M plus 45%"（在 W/M 计费基础上加收 45%——轻泡货惩罚条款）
 
 ## 目的港费用（收货人承担）
 

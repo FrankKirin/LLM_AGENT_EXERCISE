@@ -12,7 +12,7 @@
   {
     "case_id": "hero_003",
     "query": "锂电池出口 HS 编码是多少，要什么监管文件",
-    "expect": {"key_contain": ["8507", "UN38.3"], "doc": "hs_codes/lithium_battery.md", "timeout": 20}
+    "expect": {"key_contain": ["8507", "UN38.3"], "key_not_contain": ["铅酸以外"], "doc": "hs_codes/lithium_battery.md", "timeout": 20}
   },
   {
     "case_id": "hero_004",

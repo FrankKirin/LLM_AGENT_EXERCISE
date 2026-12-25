@@ -17,7 +17,7 @@
 
 ## 客户问：拼箱货（LCL）提单为什么收货人是货代？
 
-**客服答**：拼箱货发货人拿到的是 **HAWB（House B/L 分提单）**——货代签给发货人的提单（Shipper 是发货人、Consignee 是实际收货人）；**Master B/L（主提单）**是船公司签给货代的（Shipper 是货代）。两层提单是拼箱正常现象，信用证项下需确认接受 HAWB。
+**客服答**：拼箱货发货人拿到的是 **HBL（House Bill of Lading，海运分提单）**——货代签给发货人的提单（Shipper 是发货人、Consignee 是实际收货人）；**Master B/L（主提单）**是船公司签给货代的（Shipper 是货代、Consignee 是货代目的港代理）。两层提单是拼箱正常现象，信用证项下需确认接受 HBL（**HAWB 是空运 House Air Waybill，不是海运分提单**）。
 
 ## 资料来源
 

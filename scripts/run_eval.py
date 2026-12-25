@@ -396,6 +396,13 @@ def stage_regression() -> dict:
                 # "且"逻辑：全部关键词命中（精确值断言免费且确定——8507/UN38.3）
                 kw_detail = [{"keyword": k, "hit": k in resp} for k in expect["key_contain"]]
                 task_success = all(d["hit"] for d in kw_detail)
+            # 负面断言：key_not_contain 中任一关键词出现即判失败（防幻觉模板）
+            not_contain = expect.get("key_not_contain", [])
+            if not_contain:
+                neg_hits = [k for k in not_contain if k in resp]
+                if neg_hits:
+                    task_success = False
+                    kw_detail.append({"keyword": f"negative_hit: {neg_hits}", "hit": False})
                 # judge 兜底：字符串未命中时，judge 判回答是否忠于期望文档
                 # （hero_002 类：检索命中、LLM 同义改写、字符串 miss 但语义对）
                 if not task_success:

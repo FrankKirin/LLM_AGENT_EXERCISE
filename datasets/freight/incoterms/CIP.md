@@ -1,4 +1,4 @@
-# CIP（Cartage Insurance Paid，运费保险费已付）
+# CIP（Carriage and Insurance Paid，运费保险费已付）
 
 CIP 是 Incoterms 2020 中 CIF 的多式联运版本：卖方承担将货物运至指定目的地的运费与保险费，适用于任何运输方式。
 
@@ -21,4 +21,4 @@ CIF 仅适用海运且风险在装船时转移；CIP 适用任何运输方式且
 
 ## 注意
 
-CIP 保险险别高于 CIF（协会货物条款 A vs C），卖方投保成本更高。若买方仅需最低险别，应改 CPT/CFR 并自行投保。
+CIP 保险险别高于 CIF（协会货物条款 A vs C），卖方投保成本更高。若买方希望自行选择险别/保额，应改 CPT/CFR（卖方无投保义务）并自行投保。

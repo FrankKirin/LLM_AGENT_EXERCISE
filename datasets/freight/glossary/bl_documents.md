@@ -5,7 +5,7 @@
 | 术语 | 英文全称 | 中文含义 |
 |---|---|---|
 | B/L | Bill of Lading | 提单（海运物权凭证） |
-| HAWB | House Bill of Lading | 分提单（货代签给发货人，拼箱用） |
+| HBL | House Bill of Lading | 海运分提单（货代签发，拼箱用；HAWB 是空运 House Air Waybill） |
 | Master B/L | Master Bill of Lading | 主提单（船公司签给货代） |
 | D/O | Delivery Order | 提货单（目的港提货凭证） |
 | EIR | Equipment Interchange Receipt | 设备交接单（集装箱进出码头凭证） |
@@ -16,8 +16,8 @@
 | TEU / FEU | Twenty / Forty-foot Equivalent Unit | 20 英尺 / 40 英尺箱当量 |
 | SWB | Sea Waybill | 海运单（非物权凭证） |
 | M/R | Manifest | 舱单（船公司载货清单） |
-| VGM | Verified Gross Mass | 核检毛重（_container 称重，SOLAS 公约要求） |
-| TELEX Release | Telex Release | 电放（电传放货） |
+| VGM | Verified Gross Mass | 验证毛重（container 称重，SOLAS 公约要求） |
+| Telex Release | Telex Release | 电放（电传放货） |
 
 ## 资料来源
 
