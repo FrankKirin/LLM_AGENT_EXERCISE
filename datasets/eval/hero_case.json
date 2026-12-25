@@ -7,7 +7,7 @@
   {
     "case_id": "hero_002",
     "query": "CIF 条款下海运途中货物损毁谁承担损失",
-    "expect": {"key_contain": ["风险转移", "保险"], "doc": "incoterms/CIF.md", "timeout": 20}
+    "expect": {"key_contain": ["买方", "保险"], "doc": "incoterms/CIF.md", "timeout": 20}
   },
   {
     "case_id": "hero_003",

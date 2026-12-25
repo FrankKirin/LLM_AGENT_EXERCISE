@@ -27,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from rag.indexes.bm25 import build_bm25_retriever
 from rag.retrieval.reranker import rerank_documents
 from rag.retrieval.vector_retriever import (
+    CLIENT_ALIASES,
     HybridRetriever,
     KeywordRetriever,
     SemanticRetriever,
@@ -433,6 +434,22 @@ def stage_regression() -> dict:
                     except Exception as e:  # noqa: BLE001  judge 失败不中断评测
                         print(f"  {case['case_id']} judge 兜底失败: {e}")
 
+            # 客户隔离泄漏检查（全局自动推导）：query 未提及客户别名 → 回答不得
+            # 引用该客户专属条款（mh_001 实证：通用 FOB 问题串台引用 Acme SOP）。
+            # query 提到客户（priv_004 类）→ 自动豁免。确定性检查，不走 judge。
+            # 按客户聚合（mentioned 集合与 apply_scope_filter 同口径）——
+            # 按别名逐个查会误杀"写了 acme 但没写 acme logistics"的用例。
+            mentioned = {
+                cid for alias, cid in CLIENT_ALIASES.items()
+                if alias in case["query"].lower()
+            }
+            for cid in set(CLIENT_ALIASES.values()):
+                if cid not in mentioned and cid in resp.lower():
+                    task_success = False
+                    kw_detail.append({"keyword": f"泄漏检查（{cid}）", "hit": False})
+                    print(f"  {case['case_id']} 泄漏：回答引用了客户 {cid} 专属条款")
+                    break
+
             if task_success:
                 passed += 1
             latencies.append(latency)
@@ -780,6 +797,7 @@ def write_report(env: dict, stages: dict) -> None:
             f"- hero_case / long_tail_case：`key_contain` 全部命中；字符串未命中时 judge 兜底，"
             f"`faithfulness ≥ {JUDGE_FAITHFULNESS_THRESHOLD}` 视为通过。",
             "- adversarial_case：`key_contain` 任一命中即通过（诚实划界有\"暂无相关信息\"\"知识库\"等多种说法，用\"或\"逻辑）。",
+            "- 客户隔离泄漏检查：query 未提及客户别名时，回答不得引用该客户专属条款（全局自动检查；query 提到客户自动豁免）。",
             "",
         ]
         by_type: dict[str, list] = {}

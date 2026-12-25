@@ -2,6 +2,35 @@ from rag.retrieval.base import BaseRetriever
 from rag.retrieval.reranker import rerank_documents
 from rag.schemas.retrieval import RetrievalResponse, RetrievalResult
 
+# 客户别名 → client_id（query 提及别名 → 允许检索该客户专属文档）。
+# 新增客户：CLIENT_SOP_FILES（入库打标）+ 此处别名表，两处同步加。
+CLIENT_ALIASES = {
+    "acme": "acme",
+    "acme logistics": "acme",
+}
+
+
+def apply_scope_filter(query: str, docs: list) -> list:
+    """客户隔离过滤（通用 query 串台防线——mh_001 实证：通用 FOB 问题回答
+    串台引用了 Acme 客户专属条款）。
+
+    - query 提及客户别名（如 "acme"，忽略大小写）→ 允许 general + 该客户文档
+    - query 未提及任何客户 → 排除全部 scope="client" 文档
+
+    过滤在子检索器层（semantic/mmr/keyword），hybrid/rerank 委派覆盖。
+    无 scope 字段的文档按 general 放行（fail-open——重建前老 chunk 不回归）。
+    """
+    mentioned = {
+        cid for alias, cid in CLIENT_ALIASES.items()
+        if alias in query.lower()
+    }
+    if not mentioned:
+        return [d for d in docs if d.metadata.get("scope") != "client"]
+    return [
+        d for d in docs
+        if d.metadata.get("scope") != "client" or d.metadata.get("client") in mentioned
+    ]
+
 
 class SemanticRetriever(BaseRetriever):
 
@@ -29,6 +58,8 @@ class SemanticRetriever(BaseRetriever):
             filter={"$and": [{"tenant_id": tenant_id}, {"type": {"$ne": "lookup_table"}}]}
                     if tenant_id else {"type": {"$ne": "lookup_table"}},
         )
+        # 客户隔离：通用 query 排除客户专属文档（mh_001 串台防线）
+        docs = apply_scope_filter(query, docs)
 
         results = [
             RetrievalResult(
@@ -66,6 +97,8 @@ class KeywordRetriever(BaseRetriever):
         # 隔离效果与向量检索相同，代价是召回池浪费在他租户文档上
         if tenant_id:
             docs = [d for d in docs if d.metadata.get("tenant_id") == tenant_id]
+        # 客户隔离：通用 query 排除客户专属文档（mh_001 串台防线）
+        docs = apply_scope_filter(query, docs)
         docs = docs[:top_k]
 
         results = [
@@ -109,6 +142,8 @@ class MMRRetriever(BaseRetriever):
             filter={"$and": [{"tenant_id": tenant_id}, {"type": {"$ne": "lookup_table"}}]}
                     if tenant_id else {"type": {"$ne": "lookup_table"}},
         )
+        # 客户隔离：通用 query 排除客户专属文档（mh_001 串台防线）
+        docs = apply_scope_filter(query, docs)
 
         results = [
             RetrievalResult(

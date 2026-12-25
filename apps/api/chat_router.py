@@ -151,7 +151,11 @@ RAG_SYSTEM_PROMPT = """你是企业知识库问答助手。
 参考文档：
 {context}
 
-用户问题：{question}"""
+用户问题：{question}
+
+禁止项：
+参考资料里若出现与用户提问无关的特定客户专属条款，禁止在回答中引用。
+"""
 
 
 class UnifiedChatRequest(BaseModel):

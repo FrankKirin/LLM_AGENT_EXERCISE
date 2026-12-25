@@ -614,3 +614,72 @@ lithium_battery.md 原文「按税则注释确定 10 位码」那句）。
   规则未变、合成回答与期望文档同文，大概率不动；列为遗留项，复评时顺带验证
 - 观察项（未动）：infra/eval/offline_evaluator.py:50 对对抗用例用 all() 且
   逻辑，run_eval 用 any()——两套引擎口径不一致，仅记录
+
+---
+
+## #18 客户隔离——通用 query 串台引用客户专属条款（2026-12-25）
+
+**改动文件**：`scripts/ingest_freight_kb.py`（scope 打标）、
+`rag/retrieval/vector_retriever.py`（apply_scope_filter）、
+`scripts/run_eval.py`（泄漏检查 + 判据文案）、
+`apps/api/chat_router.py`（RAG_SYSTEM_PROMPT 补禁止项——用户自行添加）
+
+**问题**：mh_001（通用 FOB 运费标记问题）回答串台引用了 Acme 客户专属 SOP
+（"在'Acme 客户专属 SOP'中也规定…"）——judge 给 10/10/10 因为它的 context
+里确实有该文档（检索层放进 top5 了），判分口径无错——**检索层问题**：
+通用 query 的候选池混入客户专属文档。
+
+**改动**：
+- 入库打标：全部文档显式打 scope——client_sop_acme.md →
+  scope="client", client="acme"；其余（含公司通用内部 SOP）→ scope="general"；
+  glossary 保留 lookup_table。
+- 检索过滤：`apply_scope_filter`（query 提及客户别名 → 允许 general + 该客户
+  文档；未提及 → 排除全部 client 文档），挂在 semantic/mmr/keyword 三个子检索器，
+  hybrid/rerank 委派覆盖。全库扫描确认仅 Acme 一个客户文档。
+- 泄漏断言：run_eval 全局自动检查（query 未提及客户 → 回答不得引用），
+  priv_004 类（query 提到客户）自动豁免。
+- 提示词兜底（chat_router RAG_SYSTEM_PROMPT 补禁止项）：参考资料里与客户
+  提问无关的专属条款禁止引用。
+
+**验证**：pytest 全绿（55+4）；知识库重建（57 chunks，新 metadata）；
+recall hybrid_rerank 22/23 = 95.7%；mh_001 回答含 acme = False（泄漏根治）、
+judge context 不再含 client_sop_acme；priv_004 检索 rank 1 召回 client_sop_acme。
+
+**bug 修复（同轮）**：泄漏检查初版按别名逐个查（"acme logistics" not in
+query 且 "acme" in 回答 → 误杀 priv_004）——改为按客户聚合（mentioned 集合
+与 apply_scope_filter 同口径），重跑回归验证。
+
+**副作用**：
+- recall 数字口径变化（通用 query 候选池少 client 文档），报告 diff 段体现
+- --clean 删除全部 collection（演示租户数据需补灌）
+- judge trace 变干净——mh_001 的 context 不再含客户 SOP，复评对比注意口径
+
+---
+
+## #19 维护文档混入语料库——FACT_CHECK_CHECKLIST 入库清除（2026-12-25）
+
+**改动文件**：`scripts/ingest_freight_kb.py`（EXCLUDED_FILES 防御）、
+`datasets/freight/FACT_CHECK_CHECKLIST.md` → `docs/corpus_checklist.md`（git mv）
+
+**问题**：入库脚本 `rglob("*.md")` 全目录递归扫描，业务边界完全靠目录纪律
+保证——语料根目录混入的维护文档（语料事实核查清单）直接入库，6 条 chunk
+挤进多条用例 top5（挤占业务文档位置，query 磁铁效应同术语表）。
+
+**ADR-007:82 早预警过但结论被证伪**：「query 不会命中，暂不影响检索」——
+eval_detail.json 实证它命中多条用例 top5。
+
+**改动**：
+- 文件移至 docs/（语料目录只放业务知识，维护文档归 docs/）
+- 入库脚本加 EXCLUDED_FILES 显式排除（双保险：文件移走 + 脚本防御——
+  rglob 语义是"什么都收"，目录纪律再破也不会入库）
+
+**验证**：重建 51 chunks（57 − 6 条 FACT_CHECK）；向量库含 FACT_CHECK = 0；
+recall hybrid_rerank @5 22/23、**@20 23/23 = 100%**（FACT_CHECK 占池位置清除后
+@20 提升）；regression/judge 重跑（结果见报告）。
+
+**上下游排查（零代码改动）**：_load_expect_doc 读用例指定文档不碰它；
+_corpus_stats 动态数文件（报告自动显示 47）；测试无依赖；历史 eval_detail
+不回填，重跑自然覆盖；ADR-007 作历史记录不改（#19 记证伪）。
+
+**副作用**：--clean 全删 collection（演示租户需补灌，老事项）；历史报告快照
+（eval_report_use_xing4.1.md「48 个 md」）不动。
