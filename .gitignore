@@ -64,3 +64,6 @@ chroma_db/
 
 # env file
 .env.*
+
+# eval_traces
+docs/eval_traces

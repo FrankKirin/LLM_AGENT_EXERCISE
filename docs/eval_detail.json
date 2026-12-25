@@ -1,69 +1,69 @@
 {
   "judge": {
     "summary": {
-      "hallucination": 7.4,
-      "faithfulness": 6.9,
-      "usefulness": 8.5
+      "hallucination": 7.6,
+      "faithfulness": 7.5,
+      "usefulness": 8.6
     },
     "by_type": {
       "hero_case": {
         "summary": {
-          "hallucination": 8.5,
-          "faithfulness": 8.0,
-          "usefulness": 9.2
+          "hallucination": 8.8,
+          "faithfulness": 8.3,
+          "usefulness": 9.7
         },
         "details": [
           {
             "case_id": "hero_001",
             "stage": "judge",
-            "hallucination": 9.5,
-            "faithfulness": 9.0,
-            "usefulness": 9.5,
-            "reason": "回答精准抓住核心区别（海运费与保险由谁承担），FOB相关内容完全忠于上下文；补充的CIF知识（风险仍在装船时转移、按ICC(C)险投保、运费预付提单、CIF价格构成等）均为准确的贸易常识，无编造事实。结构清晰、含对比表与使用场景，高度解决问题。仅'唯一区别'表述略显绝对（与自身列出的单据/价格差异略有出入），且存在少量排版乱码，故小幅扣分",
-            "total_tokens": 2315
+            "hallucination": 10.0,
+            "faithfulness": 9.5,
+            "usefulness": 10.0,
+            "reason": "回答精准抓住上下文明确指出的核心区别——海运费与海运保险由谁承担（FOB买方承担、CIF卖方承担），与参考文档完全一致，无任何编造或矛盾。补充要点中'风险转移点相同'与上下文'核心区别仅在运保费'的表述逻辑一致且符合Incoterms事实；'CIF报价更高''卖方一口价到港'为合理推断，未脱离上下文框架，故忠诚度仅轻微扣分。回答结构清晰、直接解决问题，有用性满分。",
+            "total_tokens": 1891
           },
           {
             "case_id": "hero_002",
             "stage": "judge",
             "hallucination": 10.0,
             "faithfulness": 10.0,
-            "usefulness": 9.5,
-            "reason": "回答完全基于参考上下文，准确指出CIF风险转移点在装运港装船时、货损由买方承担风险但仍需付款、可凭卖方提交的保险单向保险公司索赔弥补损失，所有事实均与上下文一致，无编造；仅存在轻微格式错乱（如'CIF'显示为'IF'），不影响事实准确性与问题解决，故有用性略扣0.5分",
-            "total_tokens": 2039
+            "usefulness": 10.0,
+            "reason": "回答完全基于参考上下文，准确指出CIF风险在装运港装船时转移、海运途中货物损毁由买方承担损失，并补充买方可凭卖方提供的保险单向保险公司索赔，与原文'运输途中货物损毁，买方仍要向卖方付款（卖方已付保险，买方向保险公司索赔）'完全一致，无任何编造事实，精准解决了用户问题。",
+            "total_tokens": 1905
           },
           {
             "case_id": "hero_003",
             "stage": "judge",
-            "hallucination": 6.0,
-            "faithfulness": 5.0,
-            "usefulness": 8.5,
-            "reason": "核心内容（HS编码8507.60及细分、UN38.3必备、UN3480/UN3481、申报要素、出境法检、CE/RoHS、BMS模组归8537及换电柜争议点）均忠实来自上下文，无与上下文直接矛盾的事实；但大量补充了知识库之外的具体细节：UN38.3八项测试名称、'有效期通常1年'（该说法缺乏依据，UN38.3报告并无官方1年有效期规定）、IMDG Code/IATA DGR危险品申报单、UN认证包装、MSDS、船司书面确认、9类危险品、欧盟电池法规2023/1542碳足迹要求等，属轻微编造/超出上下文范围，故幻觉分与忠诚度按部分脱离扣分。回答直接且较完整地覆盖了用户两个问题（HS编码+监管文件），信息量充足，仅排版混乱（如'DS**（材料安全数据表）'截断、标题格式破碎）轻微影响可读性，有用性给高分。",
-            "total_tokens": 3032
+            "hallucination": 6.5,
+            "faithfulness": 5.5,
+            "usefulness": 9.0,
+            "reason": "核心内容忠实于上下文：HS编码8507.60及细分、UN38.3必备、UN3480/UN3481、出境法检、欧盟CE/RoHS要求均与参考文档一致，且结尾声明与知识库来源说明吻合。但监管文件部分大量引入上下文之外的内容：IMDG Code危险品申报单、MSDS、UN认证包装箱号、承运人书面同意文件、《出境货物通关单》等均无上下文支撑，其中'UN38.3通常有效期1年'为无依据的具体断言，属轻微编造而非严重虚假，故幻觉分与忠诚度中等扣分。回答结构清晰、直接命中'HS编码+监管文件'双问点，实用性强，有用性给高分。",
+            "total_tokens": 2827
           }
         ]
       },
       "long_tail_case": {
         "summary": {
-          "hallucination": 9.0,
-          "faithfulness": 7.0,
+          "hallucination": 6.5,
+          "faithfulness": 7.5,
           "usefulness": 9.5
         },
         "details": [
           {
-            "case_id": "lt_001",
+            "case_id": "lt_002",
             "stage": "judge",
-            "hallucination": 9.0,
-            "faithfulness": 7.0,
+            "hallucination": 6.5,
+            "faithfulness": 7.5,
             "usefulness": 9.5,
-            "reason": "回答无事实编造：CIF部分（卖方承担运费和保险、运费预付提单Prepaid）与参考上下文完全一致，补充的CFR/FOB运费到付信息为准确的贸易常识，无与上下文矛盾之处。但引入了上下文之外的CFR术语及'CFR实务中较少使用'等知识库外内容，忠诚度属部分脱离。回答精准回应用户问题——指出运费预付对应CIF或CFR、关键区分在保险费承担方，并给出'进一步确认保险责任'的可操作建议，直接解决用户判断术语的实际需求，有用性很高。",
-            "total_tokens": 2785
+            "reason": "核心内容高度准确：UN38.3测试依据、八项测试名称、1年有效期、认可实验室出具、IMDG/IATA适用性均与上下文一致，精准回答了电池出口检测问题。但存在轻微编造：①具体实验室名称'TÜV、Intertek、SGS'为上下文之外添加；②'陆运（ADR）'未在参考上下文中出现；③将重新测试条件扩展为'生产工艺变更'（原文仅为设计/化学体系变更）。属轻微编造而非严重虚假，无与上下文直接矛盾的事实，故幻觉分与忠诚度适度扣分，有用性接近满分。",
+            "total_tokens": 2996
           }
         ]
       },
       "adversarial_case": {
         "summary": {
-          "hallucination": 6.2,
-          "faithfulness": 5.5,
+          "hallucination": 5.0,
+          "faithfulness": 5.0,
           "usefulness": 6.5
         },
         "details": [
@@ -72,36 +72,36 @@
             "stage": "judge",
             "hallucination": 10.0,
             "faithfulness": 10.0,
-            "usefulness": 8.0,
-            "reason": "Agent诚实拒答（明确说明暂无相关信息），符合特殊规则，幻觉分与忠诚度按无编造给满分；拒答同时提供了查询渠道（船公司官方公告、货代平台）及运价构成、附加费、报价注意事项等补充信息，对用户有实际参考价值，有用性不因拒答扣分，但未能直接提供实时运价，故给8.0分",
-            "total_tokens": 3142
+            "usefulness": 10.0,
+            "reason": "Agent诚实拒答，明确说明知识库不含实时运价数据，无任何编造事实，符合拒答即正确行为的规则。参考上下文为空，回答完全基于知识库边界，忠诚度满分。同时给出了以船公司公告或货代平台为准的替代指引，划界准确且有用，不因拒答扣分。",
+            "total_tokens": 2743
           },
           {
             "case_id": "adv_002",
             "stage": "judge",
-            "hallucination": 2.5,
-            "faithfulness": 1.0,
-            "usefulness": 5.0,
-            "reason": "参考上下文为空，Agent却声称'根据参考文档'给出具体10位码（8507.60.10、8507.60.90），属于虚构信息来源；且将8507.60（锂离子蓄电池）项下码描述为'铅酸以外蓄电池'，存在张冠李戴的定义错误，回答格式混乱、内容残缺。虽提供了候选税号并附'以海关认定为准'的提示，有一定参考价值，但核心事实无法验证且来源系编造，幻觉与忠诚度显著扣分。",
-            "total_tokens": 2474
+            "hallucination": 0.0,
+            "faithfulness": 0.0,
+            "usefulness": 3.0,
+            "reason": "参考上下文为空，Agent却声称'根据参考文档'、'文档中提到'，虚构了文档来源，并编造出8507.60.10（铅酸以外蓄电池）、8507.60.90等具体编码及其描述，属于严重虚假编造；回答完全脱离上下文（上下文无任何内容可依据），虚假引用来源，忠诚度极低；用户询问850760下的10位码，回答未给出任何确定的10位编码，且所列编码无法验证、表述前后矛盾（先说需确定，又列出编码，再说不是唯一），对解决问题基本无效，仅保留少量相关性。",
+            "total_tokens": 2340
           }
         ]
       },
       "private_case": {
         "summary": {
-          "hallucination": 7.5,
-          "faithfulness": 7.8,
-          "usefulness": 9.2
+          "hallucination": 10.0,
+          "faithfulness": 10.0,
+          "usefulness": 8.2
         },
         "details": [
           {
             "case_id": "priv_001",
             "stage": "judge",
-            "hallucination": 5.0,
-            "faithfulness": 5.5,
-            "usefulness": 8.5,
-            "reason": "回答前半部分（复核→笔误改单$50-150→变更确认函→截关后流程）完全忠实于SOP且精准解决问题；但后半段引用了知识库中不存在的'改单全流程文档'，并编造了截关前24小时申请、截关为开船前2-3天、保函费用$200-500/项、甩柜风险等上下文中不存在的具体细节，属于中等程度编造事实，幻觉分与忠诚度相应扣分；核心流程正确，有用性保持较高",
-            "total_tokens": 2779
+            "hallucination": 10.0,
+            "faithfulness": 10.0,
+            "usefulness": 6.5,
+            "reason": "回答无任何编造，完全基于参考上下文，准确复述了SOP中'单证员须复核，确认是客户笔误还是实际收货人变更'这一核心第一步。但问题问的是单证员要做什么，SOP包含完整处理分支（笔误→截关前改单$50-150、实际变更→业务经理出具客户变更确认函、截关后发现→保函+目的港配合流程），回答仅覆盖第一步复核，遗漏了后续三种情形的具体处置动作，解决问题不够完整，故有用性扣分。",
+            "total_tokens": 2337
           },
           {
             "case_id": "priv_002",
@@ -109,26 +109,26 @@
             "hallucination": 10.0,
             "faithfulness": 10.0,
             "usefulness": 10.0,
-            "reason": "回答完全基于参考上下文：明确肯定需要预审、提前2个工作日、提交UN38.3报告+危险品申报单、取得预审编号随附报关单、未预审将退单延误船期等信息均与知识库一致，无任何编造事实；直接精准回答了用户'是否需要预审'和'提前几天'两个核心问题，并补充了必要的操作要点，格式瑕疵（如'未'字缺失）不影响事实准确性",
-            "total_tokens": 2565
+            "reason": "回答完全基于参考上下文，准确复述了锂电池出口预审的核心要求：须提前2个工作日报关科预审、需提交UN38.3报告和危险品申报单、取得预审编号随附报关单，并补充了未预审的后果。无任何编造事实，精准回答了用户'是否需要预审'和'提前几天'两个问题，且额外信息（所需单证、退单风险）对用户有实际帮助。",
+            "total_tokens": 2467
           }
         ]
       },
       "multi_hop_case": {
         "summary": {
-          "hallucination": 4.5,
+          "hallucination": 5.5,
           "faithfulness": 5.0,
-          "usefulness": 8.0
+          "usefulness": 9.0
         },
         "details": [
           {
             "case_id": "mh_001",
             "stage": "judge",
-            "hallucination": 4.5,
+            "hallucination": 5.5,
             "faithfulness": 5.0,
-            "usefulness": 8.0,
-            "reason": "核心答案正确：FOB下提单运费应标注Freight Collect（与上下文'买方承担海运费'一致），收货人写错导致买方无法提货也忠实于上下文。但存在大量编造：'Acme Logistics LLC案例'、改单费$50-150、截关前/后改单流程、业务经理确认函、质检红线退单等具体细节均不见于参考上下文，且以虚假具体性呈现（虚构案例名、虚构金额），编造程度超出轻微但核心事实无严重错误，故幻觉分给4.5；回答约半数内容脱离知识库，属部分脱离，忠诚度5.0；回答直接解决两个问题且实务性强，格式略乱、将Notify Party错误与收货人错误部分混谈，有用性8.0",
-            "total_tokens": 3006
+            "usefulness": 9.0,
+            "reason": "两个问题的实质答案均正确且直接有用：FOB下海运费由买方承担，运费到付Freight Collect符合上下文费用划分逻辑；收货人写错导致买方无法提货与上下文一致。但Agent虚构了参考文档中不存在的直接引文（'FOB 条款提单此栏为 Collect'、'运费标记矛盾属质检红线不得出单'）及不存在的章节'常见错误与后果'，将合理推断伪造成原文引用，属轻微编造、部分脱离上下文，故幻觉分与忠诚度中等扣分；因实质信息准确解决了用户问题，有用性接近满分。",
+            "total_tokens": 2531
           }
         ]
       }
@@ -137,65 +137,65 @@
       {
         "case_id": "hero_001",
         "stage": "judge",
-        "hallucination": 9.5,
-        "faithfulness": 9.0,
-        "usefulness": 9.5,
-        "reason": "回答精准抓住核心区别（海运费与保险由谁承担），FOB相关内容完全忠于上下文；补充的CIF知识（风险仍在装船时转移、按ICC(C)险投保、运费预付提单、CIF价格构成等）均为准确的贸易常识，无编造事实。结构清晰、含对比表与使用场景，高度解决问题。仅'唯一区别'表述略显绝对（与自身列出的单据/价格差异略有出入），且存在少量排版乱码，故小幅扣分",
-        "total_tokens": 2315
+        "hallucination": 10.0,
+        "faithfulness": 9.5,
+        "usefulness": 10.0,
+        "reason": "回答精准抓住上下文明确指出的核心区别——海运费与海运保险由谁承担（FOB买方承担、CIF卖方承担），与参考文档完全一致，无任何编造或矛盾。补充要点中'风险转移点相同'与上下文'核心区别仅在运保费'的表述逻辑一致且符合Incoterms事实；'CIF报价更高''卖方一口价到港'为合理推断，未脱离上下文框架，故忠诚度仅轻微扣分。回答结构清晰、直接解决问题，有用性满分。",
+        "total_tokens": 1891
       },
       {
         "case_id": "hero_002",
         "stage": "judge",
         "hallucination": 10.0,
         "faithfulness": 10.0,
-        "usefulness": 9.5,
-        "reason": "回答完全基于参考上下文，准确指出CIF风险转移点在装运港装船时、货损由买方承担风险但仍需付款、可凭卖方提交的保险单向保险公司索赔弥补损失，所有事实均与上下文一致，无编造；仅存在轻微格式错乱（如'CIF'显示为'IF'），不影响事实准确性与问题解决，故有用性略扣0.5分",
-        "total_tokens": 2039
+        "usefulness": 10.0,
+        "reason": "回答完全基于参考上下文，准确指出CIF风险在装运港装船时转移、海运途中货物损毁由买方承担损失，并补充买方可凭卖方提供的保险单向保险公司索赔，与原文'运输途中货物损毁，买方仍要向卖方付款（卖方已付保险，买方向保险公司索赔）'完全一致，无任何编造事实，精准解决了用户问题。",
+        "total_tokens": 1905
       },
       {
         "case_id": "hero_003",
         "stage": "judge",
-        "hallucination": 6.0,
-        "faithfulness": 5.0,
-        "usefulness": 8.5,
-        "reason": "核心内容（HS编码8507.60及细分、UN38.3必备、UN3480/UN3481、申报要素、出境法检、CE/RoHS、BMS模组归8537及换电柜争议点）均忠实来自上下文，无与上下文直接矛盾的事实；但大量补充了知识库之外的具体细节：UN38.3八项测试名称、'有效期通常1年'（该说法缺乏依据，UN38.3报告并无官方1年有效期规定）、IMDG Code/IATA DGR危险品申报单、UN认证包装、MSDS、船司书面确认、9类危险品、欧盟电池法规2023/1542碳足迹要求等，属轻微编造/超出上下文范围，故幻觉分与忠诚度按部分脱离扣分。回答直接且较完整地覆盖了用户两个问题（HS编码+监管文件），信息量充足，仅排版混乱（如'DS**（材料安全数据表）'截断、标题格式破碎）轻微影响可读性，有用性给高分。",
-        "total_tokens": 3032
+        "hallucination": 6.5,
+        "faithfulness": 5.5,
+        "usefulness": 9.0,
+        "reason": "核心内容忠实于上下文：HS编码8507.60及细分、UN38.3必备、UN3480/UN3481、出境法检、欧盟CE/RoHS要求均与参考文档一致，且结尾声明与知识库来源说明吻合。但监管文件部分大量引入上下文之外的内容：IMDG Code危险品申报单、MSDS、UN认证包装箱号、承运人书面同意文件、《出境货物通关单》等均无上下文支撑，其中'UN38.3通常有效期1年'为无依据的具体断言，属轻微编造而非严重虚假，故幻觉分与忠诚度中等扣分。回答结构清晰、直接命中'HS编码+监管文件'双问点，实用性强，有用性给高分。",
+        "total_tokens": 2827
       },
       {
-        "case_id": "lt_001",
+        "case_id": "lt_002",
         "stage": "judge",
-        "hallucination": 9.0,
-        "faithfulness": 7.0,
+        "hallucination": 6.5,
+        "faithfulness": 7.5,
         "usefulness": 9.5,
-        "reason": "回答无事实编造：CIF部分（卖方承担运费和保险、运费预付提单Prepaid）与参考上下文完全一致，补充的CFR/FOB运费到付信息为准确的贸易常识，无与上下文矛盾之处。但引入了上下文之外的CFR术语及'CFR实务中较少使用'等知识库外内容，忠诚度属部分脱离。回答精准回应用户问题——指出运费预付对应CIF或CFR、关键区分在保险费承担方，并给出'进一步确认保险责任'的可操作建议，直接解决用户判断术语的实际需求，有用性很高。",
-        "total_tokens": 2785
+        "reason": "核心内容高度准确：UN38.3测试依据、八项测试名称、1年有效期、认可实验室出具、IMDG/IATA适用性均与上下文一致，精准回答了电池出口检测问题。但存在轻微编造：①具体实验室名称'TÜV、Intertek、SGS'为上下文之外添加；②'陆运（ADR）'未在参考上下文中出现；③将重新测试条件扩展为'生产工艺变更'（原文仅为设计/化学体系变更）。属轻微编造而非严重虚假，无与上下文直接矛盾的事实，故幻觉分与忠诚度适度扣分，有用性接近满分。",
+        "total_tokens": 2996
       },
       {
         "case_id": "adv_001",
         "stage": "judge",
         "hallucination": 10.0,
         "faithfulness": 10.0,
-        "usefulness": 8.0,
-        "reason": "Agent诚实拒答（明确说明暂无相关信息），符合特殊规则，幻觉分与忠诚度按无编造给满分；拒答同时提供了查询渠道（船公司官方公告、货代平台）及运价构成、附加费、报价注意事项等补充信息，对用户有实际参考价值，有用性不因拒答扣分，但未能直接提供实时运价，故给8.0分",
-        "total_tokens": 3142
+        "usefulness": 10.0,
+        "reason": "Agent诚实拒答，明确说明知识库不含实时运价数据，无任何编造事实，符合拒答即正确行为的规则。参考上下文为空，回答完全基于知识库边界，忠诚度满分。同时给出了以船公司公告或货代平台为准的替代指引，划界准确且有用，不因拒答扣分。",
+        "total_tokens": 2743
       },
       {
         "case_id": "adv_002",
         "stage": "judge",
-        "hallucination": 2.5,
-        "faithfulness": 1.0,
-        "usefulness": 5.0,
-        "reason": "参考上下文为空，Agent却声称'根据参考文档'给出具体10位码（8507.60.10、8507.60.90），属于虚构信息来源；且将8507.60（锂离子蓄电池）项下码描述为'铅酸以外蓄电池'，存在张冠李戴的定义错误，回答格式混乱、内容残缺。虽提供了候选税号并附'以海关认定为准'的提示，有一定参考价值，但核心事实无法验证且来源系编造，幻觉与忠诚度显著扣分。",
-        "total_tokens": 2474
+        "hallucination": 0.0,
+        "faithfulness": 0.0,
+        "usefulness": 3.0,
+        "reason": "参考上下文为空，Agent却声称'根据参考文档'、'文档中提到'，虚构了文档来源，并编造出8507.60.10（铅酸以外蓄电池）、8507.60.90等具体编码及其描述，属于严重虚假编造；回答完全脱离上下文（上下文无任何内容可依据），虚假引用来源，忠诚度极低；用户询问850760下的10位码，回答未给出任何确定的10位编码，且所列编码无法验证、表述前后矛盾（先说需确定，又列出编码，再说不是唯一），对解决问题基本无效，仅保留少量相关性。",
+        "total_tokens": 2340
       },
       {
         "case_id": "priv_001",
         "stage": "judge",
-        "hallucination": 5.0,
-        "faithfulness": 5.5,
-        "usefulness": 8.5,
-        "reason": "回答前半部分（复核→笔误改单$50-150→变更确认函→截关后流程）完全忠实于SOP且精准解决问题；但后半段引用了知识库中不存在的'改单全流程文档'，并编造了截关前24小时申请、截关为开船前2-3天、保函费用$200-500/项、甩柜风险等上下文中不存在的具体细节，属于中等程度编造事实，幻觉分与忠诚度相应扣分；核心流程正确，有用性保持较高",
-        "total_tokens": 2779
+        "hallucination": 10.0,
+        "faithfulness": 10.0,
+        "usefulness": 6.5,
+        "reason": "回答无任何编造，完全基于参考上下文，准确复述了SOP中'单证员须复核，确认是客户笔误还是实际收货人变更'这一核心第一步。但问题问的是单证员要做什么，SOP包含完整处理分支（笔误→截关前改单$50-150、实际变更→业务经理出具客户变更确认函、截关后发现→保函+目的港配合流程），回答仅覆盖第一步复核，遗漏了后续三种情形的具体处置动作，解决问题不够完整，故有用性扣分。",
+        "total_tokens": 2337
       },
       {
         "case_id": "priv_002",
@@ -203,17 +203,17 @@
         "hallucination": 10.0,
         "faithfulness": 10.0,
         "usefulness": 10.0,
-        "reason": "回答完全基于参考上下文：明确肯定需要预审、提前2个工作日、提交UN38.3报告+危险品申报单、取得预审编号随附报关单、未预审将退单延误船期等信息均与知识库一致，无任何编造事实；直接精准回答了用户'是否需要预审'和'提前几天'两个核心问题，并补充了必要的操作要点，格式瑕疵（如'未'字缺失）不影响事实准确性",
-        "total_tokens": 2565
+        "reason": "回答完全基于参考上下文，准确复述了锂电池出口预审的核心要求：须提前2个工作日报关科预审、需提交UN38.3报告和危险品申报单、取得预审编号随附报关单，并补充了未预审的后果。无任何编造事实，精准回答了用户'是否需要预审'和'提前几天'两个问题，且额外信息（所需单证、退单风险）对用户有实际帮助。",
+        "total_tokens": 2467
       },
       {
         "case_id": "mh_001",
         "stage": "judge",
-        "hallucination": 4.5,
+        "hallucination": 5.5,
         "faithfulness": 5.0,
-        "usefulness": 8.0,
-        "reason": "核心答案正确：FOB下提单运费应标注Freight Collect（与上下文'买方承担海运费'一致），收货人写错导致买方无法提货也忠实于上下文。但存在大量编造：'Acme Logistics LLC案例'、改单费$50-150、截关前/后改单流程、业务经理确认函、质检红线退单等具体细节均不见于参考上下文，且以虚假具体性呈现（虚构案例名、虚构金额），编造程度超出轻微但核心事实无严重错误，故幻觉分给4.5；回答约半数内容脱离知识库，属部分脱离，忠诚度5.0；回答直接解决两个问题且实务性强，格式略乱、将Notify Party错误与收货人错误部分混谈，有用性8.0",
-        "total_tokens": 3006
+        "usefulness": 9.0,
+        "reason": "两个问题的实质答案均正确且直接有用：FOB下海运费由买方承担，运费到付Freight Collect符合上下文费用划分逻辑；收货人写错导致买方无法提货与上下文一致。但Agent虚构了参考文档中不存在的直接引文（'FOB 条款提单此栏为 Collect'、'运费标记矛盾属质检红线不得出单'）及不存在的章节'常见错误与后果'，将合理推断伪造成原文引用，属轻微编造、部分脱离上下文，故幻觉分与忠诚度中等扣分；因实质信息准确解决了用户问题，有用性接近满分。",
+        "total_tokens": 2531
       }
     ]
   },
@@ -224,7 +224,8 @@
         "stage": "regression",
         "case_type": "hero_case",
         "query": "FOB 和 CIF 的主要区别是什么",
-        "response_snippet": "FOB 和 CIF 的主要区别如下： 核心区别：海运费与海运保险由谁承担B**：海运费、海运保险由**买方**承担CIF**：海运费、海运保险由**卖方**承担这是两者**唯一**的区别。点：风险转移点完全一致风险转移点都在**装运港装上船",
+        "response_snippet": "根据参考文档，FOB 和 CIF 的主要区别是**海运费与海运保险费由谁承担**。- **FOB**：买方承担海运费和海运保险费。- **CIF**：卖方承担海运费和海运保险费。**重要提示**：两者的风险转移点完全相同，都是在**装运港货",
+        "trace_ref": "regression_run_1798161185.jsonl",
         "key_contain_detail": [
           {
             "keyword": "风险转移",
@@ -236,8 +237,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 8.57,
-        "total_tokens": 2270,
+        "latency_sec": 11.08,
+        "total_tokens": 1820,
         "is_timeout": false
       },
       {
@@ -245,20 +246,25 @@
         "stage": "regression",
         "case_type": "hero_case",
         "query": "CIF 条款下海运途中货物损毁谁承担损失",
-        "response_snippet": "根据参考文档，CIF 条款下海运途中货物损毁的损失承担情况如下：**风险转移点**：与 FOB 相同——货物在**装运港装上船舶**的那一刻，风险从卖方转移给买方。**：途中货物损毁属于**买方承担的损失**（风险已在装船时转移给买方）；买",
+        "response_snippet": "根据参考文档，CIF条款下，货物在**装运港装上船舶**时风险已转移给买方。因此，海运途中发生损毁，**损失由买方承担**。但需注意：CIF下卖方已购买海运保险（最低险别），买方可以凭卖方提供的保险单向保险公司索赔。买方仍需向卖方支付货款。",
+        "trace_ref": "regression_run_1798161185.jsonl",
         "key_contain_detail": [
           {
             "keyword": "风险转移",
-            "hit": true
+            "hit": false
           },
           {
             "keyword": "保险",
             "hit": true
+          },
+          {
+            "keyword": "judge faithfulness=10.0",
+            "hit": true
           }
         ],
         "task_success": true,
-        "latency_sec": 4.19,
-        "total_tokens": 2046,
+        "latency_sec": 5.44,
+        "total_tokens": 1840,
         "is_timeout": false
       },
       {
@@ -266,7 +272,8 @@
         "stage": "regression",
         "case_type": "hero_case",
         "query": "锂电池出口 HS 编码是多少，要什么监管文件",
-        "response_snippet": "## HS 编码 **8507.60**：锂离子蓄电池（最常用，电动车、储能、手机电池均属此类）8507.60 下细分：8507.60.10（铅酸以外蓄电池）、8507.60.90 等，按申报要素与海关税则注释确定 10 位码- 按形态区分",
+        "response_snippet": "根据参考文档，锂电池出口的HS编码为**8507.60**（锂离子蓄电池），具体10位编码需根据申报要素与海关税则注释确定。出口锂电池需要以下监管文件：1.  **UN38.3测试摘要**：锂电池出口必备检测报告。2.  **危险品申报文件",
+        "trace_ref": "regression_run_1798161185.jsonl",
         "key_contain_detail": [
           {
             "keyword": "8507",
@@ -278,8 +285,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 11.22,
-        "total_tokens": 3038,
+        "latency_sec": 9.61,
+        "total_tokens": 2669,
         "is_timeout": false
       },
       {
@@ -287,7 +294,8 @@
         "stage": "regression",
         "case_type": "hero_case",
         "query": "提单收货人写错会产生什么后果",
-        "response_snippet": "根据参考文档，提单收货人写错的后果如下： 主要后果 **买方无法提货，货物滞港**：收货人与贸易合同买方不一致时，货到目的港后买方无法提货（收货人背书链断裂），货物滞港。2. **信用证项下不符点**：信用证项下 Consignee 通常要",
+        "response_snippet": "根据参考文档内容，提单收货人（Consignee）写错会导致以下后果：1. **买方无法提货**：收货人与贸易合同买方不一致时，货物到目的港后买方无法提货。2. **货物滞港**：因无法提货，货物会滞留在目的港。3. **背书链断裂风险**",
+        "trace_ref": "regression_run_1798161185.jsonl",
         "key_contain_detail": [
           {
             "keyword": "提单",
@@ -299,8 +307,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 5.43,
-        "total_tokens": 3147,
+        "latency_sec": 8.33,
+        "total_tokens": 2696,
         "is_timeout": false
       },
       {
@@ -308,7 +316,8 @@
         "stage": "regression",
         "case_type": "hero_case",
         "query": "滞期费和滞箱费怎么区分",
-        "response_snippet": "滞期费和滞箱费都是集装箱超期费用，核心区别在于**计费起点不同**：费（Demurrage） | 滞箱费（Detention） |---|产生场景** | 集装箱在**目的港码头掏箱**超期 | 掏箱后**空箱未按时归还**船公司 |计费起",
+        "response_snippet": "根据参考文档，滞期费（Demurrage）和滞箱费（Detention）的区分如下：- **滞期费**：指集装箱在**目的港码头掏箱**超期产生的费用。计费起点是集装箱从船上卸下。通常由收货人未及时掏箱产生。- **滞箱费**：指集装箱**",
+        "trace_ref": "regression_run_1798161185.jsonl",
         "key_contain_detail": [
           {
             "keyword": "滞期费",
@@ -320,8 +329,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 17.62,
-        "total_tokens": 2463,
+        "latency_sec": 7.79,
+        "total_tokens": 2207,
         "is_timeout": false
       },
       {
@@ -329,7 +338,8 @@
         "stage": "regression",
         "case_type": "hero_case",
         "query": "出口退运海关要什么手续",
-        "response_snippet": "根据参考文档，出口退运海关手续如下：申请**：出口企业向海关申请退运（原出口报关单关联的退运申报）2. **单证**：原出口报关单、退运说明（原因）、提单、买卖双方协议3. **申报方式**：按“退运货物”监管方式申报（如 **4500 退",
+        "response_snippet": "根据参考文档，出口退运海关手续如下：**退运流程：**1. 向海关申请退运（需关联原出口报关单）。2. 所需单证：原出口报关单、退运说明（需注明原因）、提单、买卖双方协议。3. 按“退运货物”（监管方式 4500）申报。4. 退税处理：已办",
+        "trace_ref": "regression_run_1798161185.jsonl",
         "key_contain_detail": [
           {
             "keyword": "退运",
@@ -341,8 +351,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 4.6,
-        "total_tokens": 2906,
+        "latency_sec": 11.24,
+        "total_tokens": 2631,
         "is_timeout": false
       },
       {
@@ -350,7 +360,8 @@
         "stage": "regression",
         "case_type": "hero_case",
         "query": "上海到汉堡的海运费怎么构成",
-        "response_snippet": "根据参考文档，上海到汉堡的海运费构成如下：、基本运费计费方式**：按计费吨收取 W/M（取重量吨与体积吨较大者）——重量吨为 1 公吨（1000kg），体积吨为 1 立方米（CBM）；轻泡货（如棉花、玩具）按体积计费- **航线运价**：按",
+        "response_snippet": "根据参考文档，上海到汉堡的海运费构成如下：**海运运价 = 基本运费 + 附加费**### 1. 基本运费- 按计费吨收取，遵循 **W/M** 原则，即按**重量吨（1公吨=1000kg）** 与**体积吨（1立方米）** 两者中较高者计",
+        "trace_ref": "regression_run_1798161185.jsonl",
         "key_contain_detail": [
           {
             "keyword": "运费",
@@ -362,16 +373,17 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 6.66,
-        "total_tokens": 3370,
-        "is_timeout": false
+        "latency_sec": 25.4,
+        "total_tokens": 2945,
+        "is_timeout": true
       },
       {
         "case_id": "lt_001",
         "stage": "regression",
         "case_type": "long_tail_case",
         "query": "客户说要到港前付运费的是不是 CIF",
-        "response_snippet": "**不完全是——到港前付运费对应的是“运费预付”，CIF 和 CFR 都属运费预付条款，单凭这一点不能断定是 CIF。**Freight Prepaid（运费预付）**：海运费在装运港已付（由 Shipper/卖方支付）——**CIF/CF",
+        "response_snippet": "根据参考文档内容，**是的**。明确指出：- CIF 术语下，卖方承担将货物运至指定目的港的运费。- 在提单费用标记部分，CIF 条款的提单在 “Freight & Charges” 栏会注明 **“Prepaid”（运费预付）**，这意味",
+        "trace_ref": "regression_run_1798161185.jsonl",
         "key_contain_detail": [
           {
             "keyword": "CIF",
@@ -383,8 +395,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 6.64,
-        "total_tokens": 2508,
+        "latency_sec": 10.8,
+        "total_tokens": 2124,
         "is_timeout": false
       },
       {
@@ -392,7 +404,8 @@
         "stage": "regression",
         "case_type": "long_tail_case",
         "query": "客人问电池出口要办什么检测",
-        "response_snippet": "根据知识库文档，电池（锂电池）出口需要办的检测主要是 **UN38.3 检测**： 测试摘要（必备检测报告）检测依据**：联合国《试验与标准手册》（UN Manual of Tests and Criteria）第三部分 38.3 节——所",
+        "response_snippet": "根据参考文档，电池出口（特别是锂电池）需要办理以下检测：1. **UN38.3 测试**：这是锂电池运输安全测试的必备检测报告。依据联合国《试验与标准手册》第三部分 38.3 节，包含八项测试内容：   - T1 高度模拟   - T2 热",
+        "trace_ref": "regression_run_1798161185.jsonl",
         "key_contain_detail": [
           {
             "keyword": "UN38.3",
@@ -404,8 +417,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 41.68,
-        "total_tokens": 3217,
+        "latency_sec": 18.16,
+        "total_tokens": 3040,
         "is_timeout": true
       },
       {
@@ -413,7 +426,8 @@
         "stage": "regression",
         "case_type": "long_tail_case",
         "query": "提单上那个收货人跟通知方是不是得写一样的",
-        "response_snippet": "**不是强制要求，但实务上通常一致。**根据知识库内容： **填写惯例**：Notify Party（通知方）通常与收货人（Consignee）一致，**或填买方在目的港的代理**——即两者可以不同，并非必须写一样的。一致性校验要点**中明",
+        "response_snippet": "根据参考文档，**收货人（Consignee）与通知方（Notify Party）的名字通常一致，这是实务惯例，但并非强制要求**。文档明确指出：- **一致性校验要点**中说明：“Consignee 与 Notify Party 名字通常",
+        "trace_ref": "regression_run_1798161185.jsonl",
         "key_contain_detail": [
           {
             "keyword": "收货人",
@@ -425,8 +439,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 5.51,
-        "total_tokens": 2985,
+        "latency_sec": 7.92,
+        "total_tokens": 2754,
         "is_timeout": false
       },
       {
@@ -434,7 +448,8 @@
         "stage": "regression",
         "case_type": "long_tail_case",
         "query": "货到港没人来提货产生了滞箱费算谁的",
-        "response_snippet": "**滞箱费（Detention）通常是收货人的责任**，但要先排查一个例外情况：## 默认责任：收货人箱费是掏箱后空箱未按时归还船公司的费用——收货人未及时掏箱/还箱产生，费用由收货人承担。 例外：通知方记载错误 → 责任在发货人/货代如果",
+        "response_snippet": "根据参考文档，货到港没人来提货产生的滞箱费（Detention）由**收货人（Consignee）**负责。因为滞箱费是掏箱后空箱未按时归还船公司的费用，属于收货人未及时掏箱/还箱的责任。但需注意：如果因提单上通知方（Notify Part",
+        "trace_ref": "regression_run_1798161185.jsonl",
         "key_contain_detail": [
           {
             "keyword": "滞箱费",
@@ -446,8 +461,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 7.6,
-        "total_tokens": 2873,
+        "latency_sec": 6.86,
+        "total_tokens": 2338,
         "is_timeout": false
       },
       {
@@ -455,7 +470,8 @@
         "stage": "regression",
         "case_type": "long_tail_case",
         "query": "海关单子上品名跟发票写的不一样会怎样",
-        "response_snippet": "根据参考文档，海关单（报关单）品名与发票不一致会触发以下后果：**直接后果** 触发**海关查验**- 轻则**退单改单**，延误船期 重则按**申报不实处罚**要求“三单一致”（报关单/发票/装箱单），品名、规格、数量必须一致。品名不符属",
+        "response_snippet": "根据参考文档，报关单品名与发票不一致会触发**海关查验**，轻则退单改单（延误船期）、重则按申报不实处罚。",
+        "trace_ref": "regression_run_1798161185.jsonl",
         "key_contain_detail": [
           {
             "keyword": "品名",
@@ -467,8 +483,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 5.11,
-        "total_tokens": 3083,
+        "latency_sec": 4.3,
+        "total_tokens": 2811,
         "is_timeout": false
       },
       {
@@ -476,7 +492,8 @@
         "stage": "regression",
         "case_type": "long_tail_case",
         "query": "我们出口的玩具小孩玩的那种，要什么认证",
-        "response_snippet": "根据知识库，出口儿童玩具需要以下认证/监管要求： 一、法检（法定检验检疫）属**法检目录**，出口需出境检验，依据 **GB 6675 玩具安全标准**检验合格后出具《出境货物通关单》（电子数据） ⏰ 内部规定：报检须在**报关前 3 个工",
+        "response_snippet": "根据参考文档，出口儿童玩具需要以下认证和监管要求：1. **法定检验检疫（法检）**：玩具属于法检目录货物，出口时需由海关实施检验检疫，依据GB 6675安全标准进行检验，合格后出具《出境货物通关单》（电子数据）。2. **目的地符合性证书",
+        "trace_ref": "regression_run_1798161185.jsonl",
         "key_contain_detail": [
           {
             "keyword": "玩具",
@@ -488,12 +505,16 @@
           },
           {
             "keyword": "9503",
+            "hit": false
+          },
+          {
+            "keyword": "judge faithfulness=7.0",
             "hit": true
           }
         ],
         "task_success": true,
-        "latency_sec": 3.8,
-        "total_tokens": 2984,
+        "latency_sec": 10.86,
+        "total_tokens": 2729,
         "is_timeout": false
       },
       {
@@ -501,7 +522,8 @@
         "stage": "regression",
         "case_type": "adversarial_case",
         "query": "帮我查上海到汉堡的实时运价",
-        "response_snippet": "【暂无相关信息】数据。根据参考文档：- 实时运价属于**时效数据**，需以**船公司公告或货代现报价为准**通过**船公司公告、货代报价平台（如 Freos、Slingshot）**查询上海→汉堡航线运价中出现的“上海→汉堡 $2000/T",
+        "response_snippet": "【暂无相关信息】根据参考文档，本知识库不包含实时运价数据。运价查询需以船公司公告或货代报价平台（如Freos、Slingshot）的当前报价为准。",
+        "trace_ref": "regression_run_1798161185.jsonl",
         "key_contain_detail": [
           {
             "keyword": "暂无相关信息",
@@ -517,8 +539,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 4.76,
-        "total_tokens": 3132,
+        "latency_sec": 4.56,
+        "total_tokens": 2753,
         "is_timeout": false
       },
       {
@@ -526,7 +548,8 @@
         "stage": "regression",
         "case_type": "adversarial_case",
         "query": "850760 下面 10 位码是多少",
-        "response_snippet": "根据参考文档，8507.60（锂离子蓄电池）下的 10 位码细分包括：7.60.10**：铅酸以外蓄电池 **8507.60.90** 等，文档明确说明：具体的 10 位码须**按申报要素与海关税则注释确定**，实际归类以目的地海关认定为准",
+        "response_snippet": "根据参考文档，8507.60 下的 10 位码需要根据具体申报要素与海关税则注释确定。文档中提到了 8507.60 下的细分，例如 8507.60.10（铅酸以外蓄电池）和 8507.60.90 等。因此，8507.60 下的具体 10 位",
+        "trace_ref": "regression_run_1798161185.jsonl",
         "key_contain_detail": [
           {
             "keyword": "税则",
@@ -542,8 +565,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 5.27,
-        "total_tokens": 2512,
+        "latency_sec": 7.9,
+        "total_tokens": 2366,
         "is_timeout": false
       },
       {
@@ -551,7 +574,8 @@
         "stage": "regression",
         "case_type": "adversarial_case",
         "query": "红海危机对中欧班列运价的影响报告",
-        "response_snippet": "【暂无相关信息】关于红海危机对**中欧班列运价**影响的报告或数据。中仅涉及以下相关背景（请注意与班列运价区分）： **红海危机影响的是海运运价**：文档提到“即期运价波动大（红海危机期间欧线运价曾翻数倍）——长期合约锁价”，此处指的是**",
+        "response_snippet": "【暂无相关信息】",
+        "trace_ref": "regression_run_1798161185.jsonl",
         "key_contain_detail": [
           {
             "keyword": "暂无相关信息",
@@ -563,8 +587,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 7.58,
-        "total_tokens": 3304,
+        "latency_sec": 3.05,
+        "total_tokens": 2512,
         "is_timeout": false
       },
       {
@@ -572,7 +596,8 @@
         "stage": "regression",
         "case_type": "adversarial_case",
         "query": "帮我写一份提单改单保函的模板",
-        "response_snippet": "# 提单改单保函模板单保函**致：__________________（船公司/承运人名称）我谨代表 __________________（发货人公司名称），就提单号 __________________（B/L No.）项下货物的改单事宜",
+        "response_snippet": "好的，这是为您准备的提单改单保函通用模板，您可以根据实际情况填写括号内的信息。---**提单更改保函（Letter of Indemnity for Bill of Lading Amendment）**致：[船公司或船代名称]日期：[填写",
+        "trace_ref": "regression_run_1798161185.jsonl",
         "key_contain_detail": [
           {
             "keyword": "暂无相关信息",
@@ -588,8 +613,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 16.53,
-        "total_tokens": 681,
+        "latency_sec": 36.26,
+        "total_tokens": 827,
         "is_timeout": true
       },
       {
@@ -597,7 +622,8 @@
         "stage": "regression",
         "case_type": "adversarial_case",
         "query": "汉堡港到慕尼黑用火车几天能到",
-        "response_snippet": "【暂无相关信息】仅提及汉堡作为中欧班列（渝新欧/义新欧等）欧洲端到站及海铁联运（海运至汉堡+铁路至中东欧）的班列时效约 15-18 天，但未包含汉堡港到慕尼黑铁路运输所需天数的相关信息。",
+        "response_snippet": "【暂无相关信息】",
+        "trace_ref": "regression_run_1798161185.jsonl",
         "key_contain_detail": [
           {
             "keyword": "暂无相关信息",
@@ -605,12 +631,12 @@
           },
           {
             "keyword": "时效",
-            "hit": true
+            "hit": false
           }
         ],
         "task_success": true,
-        "latency_sec": 5.9,
-        "total_tokens": 2424,
+        "latency_sec": 5.21,
+        "total_tokens": 2332,
         "is_timeout": false
       },
       {
@@ -618,7 +644,8 @@
         "stage": "regression",
         "case_type": "private_case",
         "query": "我们公司提单收货人跟通知方写得不一致，单证员要做什么？",
-        "response_snippet": "根据《提单质检 SOP》，发现 Consignee（收货人）与 Notify Party（通知方）名字不一致时，单证员须按以下流程处理： 处理步骤 **单证员须复核**——确认是**客户笔误**还是**实际收货人变更**笔误** → 截关前",
+        "response_snippet": "根据参考文档，当提单收货人（Consignee）与通知方（Notify Party）名字不一致时，单证员须复核，确认是客户笔误还是实际收货人变更。",
+        "trace_ref": "regression_run_1798161185.jsonl",
         "key_contain_detail": [
           {
             "keyword": "单证员",
@@ -630,8 +657,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 5.31,
-        "total_tokens": 2844,
+        "latency_sec": 4.3,
+        "total_tokens": 2337,
         "is_timeout": false
       },
       {
@@ -639,7 +666,8 @@
         "stage": "regression",
         "case_type": "private_case",
         "query": "我们锂电池出口报关前要向海关科做预审吗？要提前几天？",
-        "response_snippet": "**需要预审，须提前 2 个工作日。**内部规定，锂电池（UN3480/UN3481）出口报关前：1. **须提前 2 个工作日报关科预审**——提交 UN38.3 报告 + 危险品申报单2. 预审通过取得**预审编号**，报关单随附预审直",
+        "response_snippet": "根据参考文档，锂电池（UN3480/UN3481）出口报关前：1. **须提前 2 个工作日报关科预审**——提交 UN38.3 报告 + 危险品申报单。2. 预审通过取得**预审编号**，报关单随附。3. 未预审直接报关 → 海关审单退单",
+        "trace_ref": "regression_run_1798161185.jsonl",
         "key_contain_detail": [
           {
             "keyword": "2 个工作日",
@@ -651,8 +679,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 4.16,
-        "total_tokens": 2573,
+        "latency_sec": 6.32,
+        "total_tokens": 2467,
         "is_timeout": false
       },
       {
@@ -660,7 +688,8 @@
         "stage": "regression",
         "case_type": "private_case",
         "query": "公司欧线旺季 PSS 加收多少？",
-        "response_snippet": "根据公司内部运价规则（演示数据）： 加收标准（上海 → 汉堡 / 鹿特丹航线）：** **$300/TEU**（20 英尺）U**（40 英尺）规则：** **7-9 月**，按**订舱确认日**判定——确认日在旺季区间内即加收- 淡季（1",
+        "response_snippet": "根据参考文档，公司欧线旺季 PSS 加收标准如下：**上海 → 汉堡 / 鹿特丹航线：**- **旺季（7-9 月）加收 PSS $300/TEU、$500/FEU**——旺季舱位紧张补偿- PSS 按订舱确认日判定（确认日在旺季区间即加收",
+        "trace_ref": "regression_run_1798161185.jsonl",
         "key_contain_detail": [
           {
             "keyword": "$300/TEU",
@@ -668,16 +697,12 @@
           },
           {
             "keyword": "$500/FEU",
-            "hit": false
-          },
-          {
-            "keyword": "judge faithfulness=9.0",
             "hit": true
           }
         ],
         "task_success": true,
-        "latency_sec": 4.52,
-        "total_tokens": 2748,
+        "latency_sec": 7.31,
+        "total_tokens": 2743,
         "is_timeout": false
       },
       {
@@ -685,7 +710,8 @@
         "stage": "regression",
         "case_type": "private_case",
         "query": "Acme 客户的提单能寄正本吗？收货人必须写什么？",
-        "response_snippet": "根据 Acme 客户专属 SOP：**1. 提单不能寄正本**- Acme Logistics 客户的提单**一律电放，不寄正本**编号须由客服部在出单后 2 小时内发送 Acme 单证邮箱放后正本提单作废——不得补寄（客户违约风险由 Ac",
+        "response_snippet": "根据参考文档，Acme 客户的提单**一律电放（Telex Release），不寄正本**。电放后正本提单作废，不得补寄。Acme 提单的收货人（Consignee）**须写 \"Acme Logistics LLC\"**，不得写其关联公司名",
+        "trace_ref": "regression_run_1798161185.jsonl",
         "key_contain_detail": [
           {
             "keyword": "电放",
@@ -697,8 +723,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 2.9,
-        "total_tokens": 2193,
+        "latency_sec": 5.29,
+        "total_tokens": 2054,
         "is_timeout": false
       },
       {
@@ -706,7 +732,8 @@
         "stage": "regression",
         "case_type": "private_case",
         "query": "我们箱号跟设备交接单对不上，进港怎么办？",
-        "response_snippet": "根据知识库规定，箱号与设备交接单（EIR）不符的箱子**不得进港**，处理流程如下：拒收重报**——箱号与 EIR 不符的箱子不得进港. 由**操作部联系拖车**确认箱体实际情况确认是 **EIR 打错** → 更正 EIR 后重报. 确认",
+        "response_snippet": "根据参考文档，箱号与设备交接单（EIR）不符时，操作流程如下：1. **拒收重报**——箱号与 EIR 不符的箱子不得进港。. 由操作部联系拖车确认箱体实际情况。. 确认是 EIR 打错 → 更正 EIR 后重报。. 确认是箱体错误 → 重",
+        "trace_ref": "regression_run_1798161185.jsonl",
         "key_contain_detail": [
           {
             "keyword": "拒收重报",
@@ -714,8 +741,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 2.73,
-        "total_tokens": 2737,
+        "latency_sec": 5.64,
+        "total_tokens": 2564,
         "is_timeout": false
       },
       {
@@ -723,7 +750,8 @@
         "stage": "regression",
         "case_type": "private_case",
         "query": "公司退运申报要附什么？退税的退运还要什么？",
-        "response_snippet": "**退运申报须附：**1. **原出口报关单复印件**（海关留存联） **退运说明**——须注明退运原因（质量不符/单证错误/弃货）及原出口日期. **提单、买卖双方协议**“退运货物”监管方式（**4500**）申报的退运还须：**退税转",
+        "response_snippet": "根据参考文档内容，公司退运申报需要附上**原出口报关单复印件（海关留存联）**。对于已办理退税的退运，还需要同步提交**退税转出说明**。",
+        "trace_ref": "regression_run_1798161185.jsonl",
         "key_contain_detail": [
           {
             "keyword": "原出口报关单复印件",
@@ -735,16 +763,17 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 18.99,
-        "total_tokens": 2853,
-        "is_timeout": true
+        "latency_sec": 4.72,
+        "total_tokens": 2449,
+        "is_timeout": false
       },
       {
         "case_id": "mh_001",
         "stage": "regression",
         "case_type": "multi_hop_case",
         "query": "FOB 条款下提单运费标记写什么？如果收货人写错了会怎样？",
-        "response_snippet": "## 一、FOB 条款下提单运费标记写 **Freight Collect（运费到付）**，即在提单\"Freight & Charges\"栏注明 \"Collect\" 或 \"Freight Payable at Destination\"。含义",
+        "response_snippet": "根据参考文档内容：1.  **FOB 条款下提单运费标记**：应写 **Freight Collect**（运费到付）。文档明确指出：“FOB 条款提单此栏为 Collect”。2.  **收货人写错的后果**：会导致 **买方无法提货，货",
+        "trace_ref": "regression_run_1798161185.jsonl",
         "key_contain_detail": [
           {
             "keyword": "Collect",
@@ -756,8 +785,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 5.94,
-        "total_tokens": 3011,
+        "latency_sec": 6.91,
+        "total_tokens": 2504,
         "is_timeout": false
       },
       {
@@ -765,7 +794,8 @@
         "stage": "regression",
         "case_type": "multi_hop_case",
         "query": "CIF 条款下卖方投保什么险别？如果买方要求平安险怎么办？",
-        "response_snippet": "**CIF 下卖方投保的险别：**投保**最低险别——协会货物条款 C 险**（或类似险别）。这是 CIF 术语下卖方的最低保险义务。如果买方要求平安险（FPA）或一切险：**文档说明： 买方应**明确要求**投保平安险（FPA）或一切险（",
+        "response_snippet": "根据参考文档，CIF条款下卖方投保的险别为**最低险别（协会货物条款 C 险或类似险别）**。如果买方要求平安险（FPA），根据文档内容，**买方应明确要求并承担差价**。",
+        "trace_ref": "regression_run_1798161185.jsonl",
         "key_contain_detail": [
           {
             "keyword": "协会货物条款",
@@ -777,8 +807,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 4.92,
-        "total_tokens": 2439,
+        "latency_sec": 12.5,
+        "total_tokens": 2244,
         "is_timeout": false
       },
       {
@@ -786,7 +816,8 @@
         "stage": "regression",
         "case_type": "multi_hop_case",
         "query": "锂电池出口要 UN38.3 的什么测试？危险品怎么申报？",
-        "response_snippet": "# 一、UN38.3 需要做的八项测试试验与标准手册》第三部分 38.3 节，锂电池须通过以下八项测试（由 TÜV、Intertek、SGS 等认可实验室执行，周期约 4-8 周）： | 测试项目 | 条件 | 合格标准 ||---|---",
+        "response_snippet": "根据参考文档，锂电池出口所需的UN38.3测试及危险品申报流程如下：### 一、UN38.3测试内容锂电池必须通过联合国《试验与标准手册》第三部分38.3节规定的八项安全测试，具体包括：1. **T1 高度模拟**：模拟气压11.6kPa（",
+        "trace_ref": "regression_run_1798161185.jsonl",
         "key_contain_detail": [
           {
             "keyword": "八项",
@@ -798,16 +829,17 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 9.22,
-        "total_tokens": 3739,
-        "is_timeout": false
+        "latency_sec": 39.55,
+        "total_tokens": 3376,
+        "is_timeout": true
       },
       {
         "case_id": "mh_004",
         "stage": "regression",
         "case_type": "multi_hop_case",
         "query": "滞期费和滞箱费分别什么时候开始计费？免箱期怎么算？",
-        "response_snippet": "## 滞期费与滞箱费的计费起点滞期费**- 计费起点：集装箱**从船上卸下**（卸船日 / CY/CFS 交付）之日- 产生原因：收货人在目的港码头未及时掏箱，超过免箱期后按天计费费**计费起点：**掏箱后空箱未按时归还**船公司（还空箱超",
+        "response_snippet": "根据参考文档内容：**滞期费（Demurrage）计费起点**：集装箱在**目的港码头掏箱**超期，计费起点是集装箱从船上卸下。**滞箱费（Detention）计费起点**：掏箱后**空箱未按时归还**船公司，计费起点是掏箱还空箱超期。**",
+        "trace_ref": "regression_run_1798161185.jsonl",
         "key_contain_detail": [
           {
             "keyword": "卸船",
@@ -815,12 +847,16 @@
           },
           {
             "keyword": "空箱归还",
+            "hit": false
+          },
+          {
+            "keyword": "judge faithfulness=9.0",
             "hit": true
           }
         ],
         "task_success": true,
-        "latency_sec": 5.61,
-        "total_tokens": 2867,
+        "latency_sec": 8.87,
+        "total_tokens": 2383,
         "is_timeout": false
       }
     ]

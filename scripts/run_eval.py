@@ -35,6 +35,7 @@ from infra.settings import settings  # 构建点单一配置源（retrieval_pool
 
 EVAL_TENANT = "11111111-1111-1111-1111-111111111111"
 DETAIL_PATH = Path("docs/eval_detail.json")
+TRACE_DIR = Path("docs/eval_traces")  # 全文 trace（append-only jsonl，与 detail 生命周期分离）
 REPORT_PATH = Path("docs/eval_report.md")
 
 # judge 兜底断言阈值（faithfulness ≥ 阈值 = 语义等价通过）。
@@ -201,6 +202,11 @@ def _run_v1_chat(query: str) -> str:
     return _run_v1_chat_with_usage(query)[0]
 
 
+def _new_run_id() -> str:
+    """本轮 trace 文件名 run_id（与 recall 的 run_id 同风格——时间戳防跨轮覆盖）。"""
+    return f"run_{int(time.time())}"
+
+
 # ==================== 阶段 1：recall@5（纯检索） ====================
 
 def stage_recall() -> dict:
@@ -351,6 +357,8 @@ def stage_regression() -> dict:
     """
     cases = load_cases()
     details = []
+    traces = []  # 全文 trace（_persist_traces 落盘；detail JSON 保持轻量）
+    run_id = _new_run_id()
 
     print("== 阶段 2：全链路回归（/v1/chat，需 LLM）==")
     for case_type, case_list in cases.items():
@@ -366,6 +374,18 @@ def stage_regression() -> dict:
             except Exception as e:  # noqa: BLE001  单用例调用异常不中断整类评测
                 resp, latency = "", 0
                 print(f"  {case['case_id']} 调用异常: {e}")
+                traces.append({
+                    "run_id": run_id, "case_id": case["case_id"],
+                    "query": case["query"], "response_full": "",
+                    "error": str(e), "latency_sec": latency,
+                    "total_tokens": None,
+                })
+            else:
+                traces.append({
+                    "run_id": run_id, "case_id": case["case_id"],
+                    "query": case["query"], "response_full": resp,
+                    "latency_sec": latency, "total_tokens": total_tokens,
+                })
 
             if case_type == "adversarial_case":
                 # "或"逻辑：任一诚实划界词命中即通过（拒答行为是确定性信号，
@@ -404,6 +424,7 @@ def stage_regression() -> dict:
                 "case_id": case["case_id"], "stage": "regression",
                 "case_type": case_type, "query": case["query"],
                 "response_snippet": resp[:120],
+                "trace_ref": f"regression_{run_id}.jsonl",
                 "key_contain_detail": kw_detail,
                 "task_success": task_success,
                 "latency_sec": latency,
@@ -416,7 +437,7 @@ def stage_regression() -> dict:
         p95 = lats[max(int(len(lats) * 0.95) - 1, 0)] if lats else 0
         print(f"  {case_type}: {passed}/{len(case_list)} = {passed / len(case_list):.1%}  P95={p95}s")
 
-    return {"details": details}
+    return {"details": details, "traces": traces}
 
 
 # ==================== 阶段 3：judge 抽样 ====================
@@ -450,6 +471,8 @@ def stage_judge(sample: int = 10, seed: int = 42) -> dict:
         if cid in by_id
     ][:sample]
     details = []
+    traces = []  # 全文 trace（含当时 judge context——复评口径争议的证据）
+    run_id = _new_run_id()
 
     print(f"== 阶段 3：judge 抽样（{len(picked)} 条，趋势线）==")
     scores = {"hallucination": [], "faithfulness": [], "usefulness": []}
@@ -468,10 +491,22 @@ def stage_judge(sample: int = 10, seed: int = 42) -> dict:
                 or ([case["expect"]["doc"]] if case["expect"].get("doc") else [])
             )
             context = "\n\n".join(_load_expect_doc(d) for d in expect_docs)
+            trace = {
+                "run_id": run_id, "case_id": case["case_id"],
+                "query": case["query"], "context": context,
+                "response_full": resp, "total_tokens": total_tokens,
+            }
             import asyncio
 
             result = asyncio.run(judge.score(case["query"], context, resp))
             if result:
+                trace.update({
+                    "hallucination": result.hallucination_score,
+                    "faithfulness": result.faithfulness,
+                    "usefulness": result.usefulness,
+                    "reason": result.reason,
+                })
+                traces.append(trace)
                 # JudgeResult 属性名与 scores 键名映射（hallucination_score）
                 attr = {
                     "hallucination": "hallucination_score",
@@ -488,6 +523,7 @@ def stage_judge(sample: int = 10, seed: int = 42) -> dict:
                     "usefulness": result.usefulness,
                     "reason": result.reason,
                     "total_tokens": total_tokens,
+                    "trace_ref": f"judge_{run_id}.jsonl",
                 }
                 details.append(detail)
                 bucket["details"].append(detail)
@@ -511,7 +547,32 @@ def stage_judge(sample: int = 10, seed: int = 42) -> dict:
             for ct, b in by_type.items()
         },
         "details": details,
+        "traces": traces,
     }
+
+
+# ==================== trace 落盘 ====================
+
+def _persist_traces(stages: dict) -> None:
+    """阶段全文 trace 落盘（docs/eval_traces/<stage>_<run_id>.jsonl，append-only）。
+
+    trace 与 detail 生命周期分离：报告轻量可 diff，证据单独存可复盘
+    （judge 分数争议拿旧 trace 免费换口径复评，不重跑 agent）。
+    trace 是增强不是门禁——写失败只告警，不中断评测。
+    """
+    for stage in ("regression", "judge"):
+        traces = stages.get(stage, {}).get("traces") or []
+        if not traces:
+            continue
+        path = TRACE_DIR / f"{stage}_{traces[0].get('run_id', 'unknown')}.jsonl"
+        try:
+            TRACE_DIR.mkdir(parents=True, exist_ok=True)  # 首轮运行目录尚不存在
+            with open(path, "a", encoding="utf-8") as f:
+                for t in traces:
+                    f.write(json.dumps(t, ensure_ascii=False) + "\n")
+            print(f"trace 已落盘: {path}（{len(traces)} 条）")
+        except OSError as e:  # noqa: BLE001  trace 写失败不中断评测
+            print(f"  trace 写盘失败（不中断评测）: {e}")
 
 
 # ==================== 报告 ====================
@@ -906,6 +967,9 @@ if __name__ == "__main__":
         ) + stages["recall"]["details"]
         existing["recall"]["summary"] = stages["recall"]["summary"]
         stages["recall"] = existing["recall"]
+    _persist_traces(stages)  # 全文 trace 先落盘（增强非门禁，失败只告警）
+    for _stage in ("regression", "judge"):
+        stages.get(_stage, {}).pop("traces", None)  # detail JSON 保持轻量——trace 不进明细
     existing.update(stages)
     DETAIL_PATH.write_text(json.dumps(existing, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"明细已落盘: {DETAIL_PATH}")

@@ -544,3 +544,35 @@ rerank_model: str = Field(default="Pro/BAAI/bge-reranker-v2-m3", alias="RERANK_M
 - 期间发现 run_eval.py 已被重写为消融网格五策略（semantic/keyword/
   hybrid_rgf/semantic_rerank/hybrid_rerank，23 用例含 private/multi_hop），
   报告重生成曾撞上重写中间态 KeyError，重试后正常
+
+---
+
+## #16 全文 trace 落盘——回答不再只存 120 字 snippet（2026-12-24）
+
+**改动文件**：`scripts/run_eval.py`（常量区 TRACE_DIR、`_new_run_id`、
+`stage_regression`/`stage_judge` 收集 traces、`_persist_traces`、main 落盘剥 traces）、
+`tests/test_eval_traces.py`（新增）、`scripts/rejudge_traces.py`（新增）
+
+**问题**：detail JSON 只存 `response_snippet`（resp[:120] 硬截断），judge 阶段
+连 snippet 都不存。adv_002 复盘实证：judge 判 0 分却只剩半句 snippet，无法验证
+"空 context 是不是误判"，想换口径复评只能重跑 agent（花钱）。
+
+**改动**：
+- regression/judge 阶段每条用例收集全文 trace（含异常分支——LLM 挂了也有
+  error 记录），`_persist_traces` 落盘 `docs/eval_traces/<stage>_<run_id>.jsonl`
+  （append-only，与 detail 生命周期分离：报告轻量可 diff，证据单独存可复盘）。
+- judge trace 额外存当时 judge 看到的 context——复评口径争议的另一半证据。
+- detail 记录加 `trace_ref` 字段（报告 → trace 引用）；main 合并 detail 前剥掉
+  traces，detail JSON 体积不变。
+- trace 写盘失败只告警不中断（增强非门禁）。
+
+**验证**：pytest tests/test_eval_traces.py（4 条：全文不截断/异常分支有
+trace/jsonl 落盘/judge context 存档）+ tests/test_eval_diff.py 全绿。
+
+**副作用**：
+- private_case 的回答含内部 SOP 原文，trace 提交 git 与 detail 同风险级别
+  （snippet 时代已泄 120 字）——单人本地仓库，**决定与 detail 同待遇提交**
+- 每轮 trace 约 100KB，git 历史缓慢上涨；judge trace 含期望文档原文（本就
+  在 datasets/freight/ 里，无新增泄露面）
+- 二期配套 scripts/rejudge_traces.py：拿旧 trace 免费换口径复评（不重跑
+  agent），adversarial 空 context 误判场景用 `--context` 补传文档即可验证

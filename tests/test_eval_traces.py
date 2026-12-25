@@ -1,0 +1,113 @@
+"""trace 落盘测试：全文回答进 docs/eval_traces/，detail JSON 保持轻量。
+
+不花钱：_run_v1_chat_with_usage 与 judge 均 monkeypatch 掉。
+"""
+
+import json
+
+import pytest
+
+from scripts import run_eval
+
+
+@pytest.fixture
+def tmp_paths(tmp_path, monkeypatch):
+    """detail/trace 路径重定向到 tmp——测试不污染 docs/。"""
+    monkeypatch.setattr(run_eval, "DETAIL_PATH", tmp_path / "eval_detail.json")
+    monkeypatch.setattr(run_eval, "TRACE_DIR", tmp_path / "eval_traces")
+    return tmp_path
+
+
+def _patch_chat(monkeypatch, response="完整回答全文" * 10, tokens=100):
+    def fake(query):
+        return response, tokens
+
+    monkeypatch.setattr(run_eval, "_run_v1_chat_with_usage", fake)
+
+
+@pytest.fixture
+def no_real_judge(monkeypatch):
+    """stage_regression 关键词 miss 会触发 judge 兜底——mock 掉，防真调 LLM。
+
+    fake 返回 faithfulness=0.0：异常分支 task_success 保持 False（断言依赖此）。
+    """
+    class _FakeJudge:
+        async def score(self, query, context, response):
+            from infra.eval.llm_judge import JudgeResult
+
+            return JudgeResult(
+                hallucination_score=0.0, faithfulness=0.0,
+                usefulness=0.0, reason="mock",
+            )
+
+    monkeypatch.setattr("infra.eval.llm_judge.judge", _FakeJudge())
+
+
+def test_regression_trace_full_response(tmp_paths, monkeypatch, no_real_judge):
+    _patch_chat(monkeypatch)
+    result = run_eval.stage_regression()
+
+    traces = result["traces"]
+    total = sum(len(c) for c in run_eval.load_cases().values())
+    assert len(traces) == total  # 每条用例一条 trace（含异常分支，见另一测试）
+    first = traces[0]
+    assert first["response_full"] == "完整回答全文" * 10  # 全文，不截断
+    assert first["run_id"].startswith("run_")
+    assert first["latency_sec"] >= 0
+    # detail 记录仍轻量（snippet ≤120 字）+ 指向 trace 的引用
+    detail = result["details"][0]
+    assert detail["response_snippet"] == "完整回答全文" * 10  # 50 字 < 120，无截断
+    assert detail["trace_ref"] == f"regression_{first['run_id']}.jsonl"
+
+
+def test_regression_trace_on_exception(tmp_paths, monkeypatch, no_real_judge):
+    """调用异常分支也要有 trace——否则"LLM 挂了"的 case 又没证据可查。"""
+
+    def boom(query):
+        raise RuntimeError("LLM down")
+
+    monkeypatch.setattr(run_eval, "_run_v1_chat_with_usage", boom)
+    result = run_eval.stage_regression()
+
+    assert result["traces"]
+    failed = result["traces"][0]
+    assert failed["response_full"] == ""
+    assert failed["error"] == "LLM down"
+    # 异常分支 detail 照常记录（现有行为不回归）
+    assert result["details"][0]["task_success"] is False
+
+
+def test_persist_traces_writes_jsonl(tmp_paths, monkeypatch, no_real_judge):
+    _patch_chat(monkeypatch)
+    stages = {"regression": run_eval.stage_regression()}
+
+    run_eval._persist_traces(stages)
+
+    trace_files = list((tmp_paths / "eval_traces").glob("*.jsonl"))
+    assert len(trace_files) == 1
+    rec = json.loads(trace_files[0].read_text(encoding="utf-8").strip().splitlines()[0])
+    assert rec["response_full"] == "完整回答全文" * 10
+
+
+def test_judge_trace_stores_context_and_response(tmp_paths, monkeypatch):
+    _patch_chat(monkeypatch)
+
+    class _FakeJudge:
+        async def score(self, query, context, response):
+            from infra.eval.llm_judge import JudgeResult
+
+            return JudgeResult(
+                hallucination_score=10.0, faithfulness=10.0,
+                usefulness=10.0, reason="ok",
+            )
+
+    monkeypatch.setattr("infra.eval.llm_judge.judge", _FakeJudge())
+    result = run_eval.stage_judge()
+
+    traces = result["traces"]
+    assert len(traces) == len(result["details"])  # judge 成功的每条都有 trace
+    first = traces[0]
+    assert first["response_full"] == "完整回答全文" * 10
+    assert first["context"]  # hero 类有期望文档——当时 judge 看到的 context 存档
+    assert first["hallucination"] == 10.0
+    assert result["details"][0]["trace_ref"] == f"judge_{first['run_id']}.jsonl"
