@@ -141,14 +141,20 @@ def _store_docs(store) -> list:
         return []
 
 
-def _parse_sse(resp) -> tuple[str, int | None, list[str]]:
-    """SSE body → (回答文本, total_tokens, citation_texts)。
+def _parse_sse(
+    resp,
+) -> tuple[str, int | None, list[str], float | None, float | None]:
+    """SSE body → (回答文本, total_tokens, citation_texts, ttft_sec, gen_sec)。
 
-    结构化事件（meta/citation/usage）跳过文本拼接；usage 事件取 total_tokens；
+    结构化事件（meta/citation/usage）跳过文本拼接；usage 事件取 total_tokens +
+    时延分解（ttft_sec=LLM 首 token 延迟, gen_sec=生成耗时——chat_router 进程内
+    打点，区分"首字慢"还是"生成慢"；旧轮次无 timing 字段时两者为 None）；
     citation 事件取 text 字段——实际检索 context（judge 评"忠于实际检索"的数据源）。
     """
     out, after_event, total_tokens, event = [], False, None, ""
     citation_texts: list[str] = []
+    ttft_sec: float | None = None
+    gen_sec: float | None = None
     for ln in resp.text.split("\n"):
         if ln.startswith("event: "):
             after_event = True
@@ -158,7 +164,10 @@ def _parse_sse(resp) -> tuple[str, int | None, list[str]]:
             if after_event:
                 if event == "usage":
                     try:
-                        total_tokens = json.loads(ln[6:]).get("total_tokens")
+                        usage_data = json.loads(ln[6:])
+                        total_tokens = usage_data.get("total_tokens")
+                        ttft_sec = usage_data.get("ttft_sec")
+                        gen_sec = usage_data.get("gen_sec")
                     except json.JSONDecodeError:
                         pass
                 elif event == "citation":
@@ -173,7 +182,7 @@ def _parse_sse(resp) -> tuple[str, int | None, list[str]]:
             out.append(ln[6:])
         elif ln.strip():
             after_event = False
-    return "".join(out), total_tokens, citation_texts
+    return "".join(out), total_tokens, citation_texts, ttft_sec, gen_sec
 
 
 def _parse_sse_tokens(resp) -> str:
@@ -181,7 +190,7 @@ def _parse_sse_tokens(resp) -> str:
     return _parse_sse(resp)[0]
 
 
-def _do_chat(query: str) -> tuple[str, int | None, list[str]]:
+def _do_chat(query: str) -> tuple[str, int | None, list[str], float | None, float | None]:
     """单次调 /v1/chat（TestClient 缓冲整个 SSE 流）——_run_v1_chat_with_usage 的单次尝试体。
 
     mock：verify_tenant（假租户，合法 UUID——与向量库 tenant 一致）与
@@ -203,10 +212,11 @@ def _do_chat(query: str) -> tuple[str, int | None, list[str]]:
         return True
 
     app = create_app()
-    client = TestClient(app)
-    with patch("infra.middleware.tenant_middleware.verify_tenant", _fake_verify), patch(
-        "apps.api.chat_router.check_token_quota", _quota_ok
-    ):
+    # with 上下文触发 lifespan（init_tables 建表自愈——不带 with 的 TestClient
+    # 不跑 lifespan，新库评测会 no such table: token_usage_log）
+    with TestClient(app) as client, patch(
+        "infra.middleware.tenant_middleware.verify_tenant", _fake_verify
+    ), patch("apps.api.chat_router.check_token_quota", _quota_ok):
         resp = client.post(
             "/v1/chat",
             headers={"X-Tenant-Api-Key": "eval-key"},
@@ -221,13 +231,14 @@ def _do_chat(query: str) -> tuple[str, int | None, list[str]]:
 
 def _run_v1_chat_with_usage(
     query: str, max_attempts: int = 4,
-) -> tuple[str, int | None, list[str], int]:
+) -> tuple[str, int | None, list[str], float | None, float | None, int]:
     """调 /v1/chat，瞬时失败指数退避重试（首次 + 3 次重试 = 最多 4 次调用，
     sleep 1s → 2s → 4s）——API 抖动不污染评测结果（hero_001 实证：500 一次
     即永久红，报告不完整）。
 
-    返回 (回答文本, total_tokens, citations, attempts)——attempts 为实际调用
-    次数（审计用：报告可区分"重试救回"与"一次过"）。
+    返回 (回答文本, total_tokens, citations, ttft_sec, gen_sec, attempts)
+    ——attempts 为实际调用次数（审计用：报告可区分"重试救回"与"一次过"）；
+    ttft_sec/gen_sec 为 usage 事件扩展字段的时延分解（异常/旧版为 None）。
     latency 口径：调用方 t0 包住整个重试过程，端到端含退避等待（诚实口径）。
     """
     last_err: Exception | None = None
@@ -417,9 +428,10 @@ def stage_regression() -> dict:
             t0 = time.time()
             max_attempts_default = 4  # 与 _run_v1_chat_with_usage 默认值同源（异常分支审计用）
             total_tokens = None
+            ttft_sec = gen_sec = None  # 异常分支/旧版 SSE 无 timing 字段 → None
             try:
-                resp, total_tokens, citations, attempts = _run_v1_chat_with_usage(
-                    case["query"],
+                resp, total_tokens, citations, ttft_sec, gen_sec, attempts = (
+                    _run_v1_chat_with_usage(case["query"],)
                 )
                 latency = round(time.time() - t0, 2)
             except Exception as e:  # noqa: BLE001  单用例调用异常不中断整类评测
@@ -430,6 +442,7 @@ def stage_regression() -> dict:
                     "query": case["query"], "response_full": "",
                     "context": "", "error": str(e),
                     "latency_sec": latency, "total_tokens": None,
+                    "ttft_sec": None, "gen_sec": None,
                     "attempts": attempts,
                 })
             else:
@@ -439,6 +452,8 @@ def stage_regression() -> dict:
                     # 实际检索 context（citation 事件 text 拼接）——judge 兜底/复评的数据源
                     "context": "\n\n".join(citations),
                     "latency_sec": latency, "total_tokens": total_tokens,
+                    # 时延分解：ttft_sec=LLM 首 token 延迟, gen_sec=生成耗时
+                    "ttft_sec": ttft_sec, "gen_sec": gen_sec,
                     "attempts": attempts,
                 })
 
@@ -510,6 +525,8 @@ def stage_regression() -> dict:
                 "key_contain_detail": kw_detail,
                 "task_success": task_success,
                 "latency_sec": latency,
+                "ttft_sec": ttft_sec,
+                "gen_sec": gen_sec,
                 "total_tokens": total_tokens,
                 "is_timeout": latency > expect.get("timeout", 15),
             })
@@ -564,8 +581,8 @@ def stage_judge(sample: int = 10, seed: int = 42) -> dict:
             case_type, {"hallucination": [], "faithfulness": [], "usefulness": [], "details": []}
         )
         try:
-            resp, total_tokens, citations, attempts = _run_v1_chat_with_usage(
-                case["query"],
+            resp, total_tokens, citations, ttft_sec, gen_sec, attempts = (
+                _run_v1_chat_with_usage(case["query"],)
             )
             # context = 实际检索 context（SSE citation 事件 text 拼接）——judge 评
             # "忠于实际检索到的文档"（RAGAS 主流口径：生成层忠实度，检索质量归 recall 阶段）。
@@ -577,6 +594,8 @@ def stage_judge(sample: int = 10, seed: int = 42) -> dict:
                 "run_id": run_id, "case_id": case["case_id"],
                 "query": case["query"], "context": context,
                 "response_full": resp, "total_tokens": total_tokens,
+                # 时延分解：ttft_sec=LLM 首 token 延迟, gen_sec=生成耗时
+                "ttft_sec": ttft_sec, "gen_sec": gen_sec,
                 "attempts": attempts,
             }
             import asyncio
@@ -939,8 +958,19 @@ def write_report(env: dict, stages: dict) -> None:
         lines.append(
             "- **最慢 3 条**: "
             + "；".join(
-                f"{d['case_id']} {d['latency_sec']}s（{d['query']}）" for d in slowest
+                f"{d['case_id']} {d['latency_sec']}s"
+                + (
+                    f"（首字 {d['ttft_sec']}s / 生成 {d['gen_sec']}s）"
+                    if d.get("ttft_sec") is not None else ""
+                )
+                + f"（{d['query']}）"
+                for d in slowest
             )
+        )
+        lines.append(
+            "- **时延分解**: 首字延迟 `ttft_sec`（LLM 请求发起→首 token）与生成耗时 "
+            "`gen_sec`（首 token→流结束）来自 usage 事件扩展字段（chat_router 进程内 "
+            "perf_counter 打点，仅覆盖 LLM 流式段，不含检索/记忆/前置）；旧轮次无此字段"
         )
         token_values = [
             d["total_tokens"] for d in details if isinstance(d.get("total_tokens"), int)
@@ -1021,6 +1051,9 @@ def write_report(env: dict, stages: dict) -> None:
         "- 阶段 2 含 LLM 波动（temperature 0.1，同用例两次运行 ±5%）",
         "- 阶段 2 的 token 来自 SSE usage 的 total_tokens，仅含 /v1/chat 回答生成；"
         "judge 兜底、embedding、rerank 的 token 不计入",
+        "- 阶段 2 的时延分解（ttft_sec/gen_sec）为 chat_router 进程内时钟打点，"
+        "只拆 LLM 流式段（首字 vs 生成）；检索/记忆/前置耗时由 "
+        "latency_sec − (ttft_sec+gen_sec) 反推",
         "- 阶段 3 为 judge 认为的通过率——judge 换模型分数不可比；judge 当前为 "
         f"`{judge_name}`"
         + ("（与被测分离，无 self-preference bias）" if settings.judge_model

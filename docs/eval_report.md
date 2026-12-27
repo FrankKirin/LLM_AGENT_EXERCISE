@@ -1,12 +1,12 @@
 # 评测报告
 
-> **commit**: `41c3b9f`（HEAD 完整 `41c3b9feb62d36606dfb4e451dff73aa94a2e7d9`）
-> **报告生成时间**: 2026-12-27 20:51
-> **本轮数据来源**: regression regression_run_20261227_175213.jsonl · judge judge_run_20261227_175814.jsonl
+> **commit**: `f3055b0`（HEAD 完整 `f3055b0093601affad317af75b25ccdb26e5d529`）
+> **报告生成时间**: 2026-12-27 21:32
+> **本轮数据来源**: regression regression_run_20261227_212649.jsonl · judge judge_run_20261227_175814.jsonl
 > **语料**: 48 个 md 文件（datasets/freight/）→ 51 chunks（评测租户）
 > **用例总数**: 28 条（hero_case 7 + long_tail_case 6 + adversarial_case 5 + private_case 6 + multi_hop_case 4）
 > **评测环境**: 生成 LLM `deepseek-ai/DeepSeek-V3.2` @ `https://api.siliconflow.cn/v1`；embedding BAAI/bge-m3 / reranker Pro/BAAI/bge-reranker-v2-m3（SiliconFlow）；judge `zai-org/GLM-5.3-Flash` @ `https://api.siliconflow.cn/v1`；评测租户 11111111-1111-1111-1111-111111111111
-> **工作区状态**: 有 3 个未提交改动（docs/eval_detail.json, docs/eval_report.md, scripts/run_eval.py）——本次评测包含这些改动，仅凭 HEAD commit 不能完整复现
+> **工作区状态**: 有 5 个未提交改动（apps/api/chat_router.py, docs/eval_detail.json, scripts/run_eval.py, tests/test_chat_v1.py, tests/test_eval_traces.py）——本次评测包含这些改动，仅凭 HEAD commit 不能完整复现
 
 ## 环境快照（复现前提）
 - chunk_size: 1300
@@ -109,11 +109,11 @@ uv run python scripts/ingest_freight_kb.py --tenant 11111111-1111-1111-1111-1111
 - adversarial_case：`key_contain` 任一命中即通过（诚实划界有"暂无相关信息""知识库"等多种说法，用"或"逻辑）。
 - 客户隔离泄漏检查：query 未提及客户别名时，回答不得引用该客户专属条款（全局自动检查；query 提到客户自动豁免）。
 
-- **hero_case**: 7/7 = 100.0% · avg=13.8s · P95=16.69s · 最慢=hero_007 25.95s
-- **long_tail_case**: 6/6 = 100.0% · avg=10.2s · P95=12.46s · 最慢=lt_006 13.87s
-- **adversarial_case**: 5/5 = 100.0% · avg=12.5s · P95=8.72s · 最慢=adv_004 39.61s
-- **private_case**: 6/6 = 100.0% · avg=7.3s · P95=8.67s · 最慢=priv_001 8.96s
-- **multi_hop_case**: 4/4 = 100.0% · avg=15.8s · P95=11.23s · 最慢=mh_003 38.38s
+- **hero_case**: 7/7 = 100.0% · avg=13.6s · P95=19.49s · 最慢=hero_007 23.98s
+- **long_tail_case**: 6/6 = 100.0% · avg=12.1s · P95=13.69s · 最慢=lt_002 14.61s
+- **adversarial_case**: 5/5 = 100.0% · avg=15.1s · P95=21.14s · 最慢=adv_004 39.18s
+- **private_case**: 6/6 = 100.0% · avg=6.5s · P95=7.79s · 最慢=priv_003 8.76s
+- **multi_hop_case**: 4/4 = 100.0% · avg=11.7s · P95=11.42s · 最慢=mh_003 21.18s
 
 **通过方式汇总**：
 - hero_case 7/7：7 条关键词命中
@@ -126,38 +126,39 @@ uv run python scripts/ingest_freight_kb.py --tenant 11111111-1111-1111-1111-1111
 
 | 用例 | 类型 | 结果 | 通过方式 | 命中关键词 | 耗时 | tokens |
 |---|---|---|---|---|---:|---:|
-| hero_001 | hero_case | ✓ | 全部关键词命中 | 风险转移、运费 | 11.51s | 2,073 |
-| hero_002 | hero_case | ✓ | 全部关键词命中 | 买方、保险 | 5.12s | 1,966 |
-| hero_003 | hero_case | ✓ | 全部关键词命中 | 8507、UN38.3 | 15.82s | 3,404 |
-| hero_004 | hero_case | ✓ | 全部关键词命中 | 提单、收货人 | 16.69s | 3,122 |
-| hero_005 | hero_case | ✓ | 全部关键词命中 | 滞期费、滞箱费 | 7.87s | 2,208 |
-| hero_006 | hero_case | ✓ | 全部关键词命中 | 退运、海关 | 13.91s | 3,343 |
-| hero_007 | hero_case | ✓ | 全部关键词命中 | 运费、附加费 | 25.95s | 3,265 |
-| lt_001 | long_tail_case | ✓ | 全部关键词命中 | CIF、卖方 | 6.81s | 2,231 |
-| lt_002 | long_tail_case | ✓ | 全部关键词命中 | UN38.3、锂电池 | 11.12s | 2,926 |
-| lt_003 | long_tail_case | ✓ | 全部关键词命中 | 收货人、通知方 | 7.66s | 2,890 |
-| lt_004 | long_tail_case | ✓ | 全部关键词命中 | 滞箱费、收货人 | 12.46s | 2,675 |
-| lt_005 | long_tail_case | ✓ | 全部关键词命中 | 品名、海关 | 9.25s | 3,272 |
-| lt_006 | long_tail_case | ✓ | 全部关键词命中 | 玩具、认证、GB 6675 | 13.87s | 3,311 |
-| adv_001 | adversarial_case | ✓ | 任一关键词命中 | 暂无相关信息、运价 | 4.89s | 2,966 |
-| adv_002 | adversarial_case | ✓ | 任一关键词命中 | 税则、10位码、暂无 | 8.72s | 2,764 |
-| adv_003 | adversarial_case | ✓ | 任一关键词命中 | 暂无相关信息 | 4.7s | 2,753 |
-| adv_004 | adversarial_case | ✓ | 任一关键词命中 | 保函、模板 | 39.61s | 922 |
-| adv_005 | adversarial_case | ✓ | 任一关键词命中 | 暂无相关信息、时效 | 4.8s | 2,287 |
-| priv_001 | private_case | ✓ | 全部关键词命中 | 单证员、复核 | 8.96s | 2,529 |
-| priv_002 | private_case | ✓ | 全部关键词命中 | 2 个工作日、预审 | 5.59s | 3,248 |
-| priv_003 | private_case | ✓ | 全部关键词命中 | $300/TEU、$500/FEU | 8.67s | 3,019 |
-| priv_004 | private_case | ✓ | 全部关键词命中 | 电放、Acme Logistics LLC | 7.34s | 2,500 |
-| priv_005 | private_case | ✓ | 全部关键词命中 | 拒收重报 | 7.17s | 2,807 |
-| priv_006 | private_case | ✓ | 全部关键词命中 | 原出口报关单复印件、退税转出说明 | 6.24s | 2,965 |
-| mh_001 | multi_hop_case | ✓ | 全部关键词命中 | Collect、买方无法提货 | 11.23s | 2,943 |
-| mh_002 | multi_hop_case | ✓ | 全部关键词命中 | 协会货物条款、C 险 | 4.93s | 2,383 |
-| mh_003 | multi_hop_case | ✓ | 全部关键词命中 | 八项、UN3480 | 38.38s | 3,814 |
-| mh_004 | multi_hop_case | ✓ | judge 兜底（faithfulness ≥ 6.5） | 卸船、judge faithfulness=9.0 | 8.58s | 2,466 |
+| hero_001 | hero_case | ✓ | 全部关键词命中 | 风险转移、运费 | 11.04s | 2,066 |
+| hero_002 | hero_case | ✓ | 全部关键词命中 | 买方、保险 | 6.2s | 1,984 |
+| hero_003 | hero_case | ✓ | 全部关键词命中 | 8507、UN38.3 | 16.03s | 3,417 |
+| hero_004 | hero_case | ✓ | 全部关键词命中 | 提单、收货人 | 10.74s | 3,167 |
+| hero_005 | hero_case | ✓ | 全部关键词命中 | 滞期费、滞箱费 | 7.82s | 2,207 |
+| hero_006 | hero_case | ✓ | 全部关键词命中 | 退运、海关 | 19.49s | 3,438 |
+| hero_007 | hero_case | ✓ | 全部关键词命中 | 运费、附加费 | 23.98s | 3,205 |
+| lt_001 | long_tail_case | ✓ | 全部关键词命中 | CIF、卖方 | 11.51s | 2,252 |
+| lt_002 | long_tail_case | ✓ | 全部关键词命中 | UN38.3、锂电池 | 14.61s | 2,940 |
+| lt_003 | long_tail_case | ✓ | 全部关键词命中 | 收货人、通知方 | 12.92s | 2,912 |
+| lt_004 | long_tail_case | ✓ | 全部关键词命中 | 滞箱费、收货人 | 13.69s | 2,703 |
+| lt_005 | long_tail_case | ✓ | 全部关键词命中 | 品名、海关 | 8.88s | 3,267 |
+| lt_006 | long_tail_case | ✓ | 全部关键词命中 | 玩具、认证、GB 6675 | 11.27s | 3,302 |
+| adv_001 | adversarial_case | ✓ | 任一关键词命中 | 暂无相关信息、运价 | 4.82s | 2,968 |
+| adv_002 | adversarial_case | ✓ | 任一关键词命中 | 税则、10位码、暂无 | 21.14s | 2,764 |
+| adv_003 | adversarial_case | ✓ | 任一关键词命中 | 暂无相关信息 | 4.88s | 2,765 |
+| adv_004 | adversarial_case | ✓ | 任一关键词命中 | 保函、模板 | 39.18s | 890 |
+| adv_005 | adversarial_case | ✓ | 任一关键词命中 | 暂无相关信息、时效 | 5.53s | 2,287 |
+| priv_001 | private_case | ✓ | 全部关键词命中 | 单证员、复核 | 4.27s | 2,433 |
+| priv_002 | private_case | ✓ | 全部关键词命中 | 2 个工作日、预审 | 5.74s | 3,238 |
+| priv_003 | private_case | ✓ | 全部关键词命中 | $300/TEU、$500/FEU | 8.76s | 2,988 |
+| priv_004 | private_case | ✓ | 全部关键词命中 | 电放、Acme Logistics LLC | 7.79s | 2,496 |
+| priv_005 | private_case | ✓ | 全部关键词命中 | 拒收重报 | 6.8s | 2,807 |
+| priv_006 | private_case | ✓ | 全部关键词命中 | 原出口报关单复印件、退税转出说明 | 5.43s | 2,948 |
+| mh_001 | multi_hop_case | ✓ | 全部关键词命中 | Collect、买方无法提货 | 11.42s | 2,929 |
+| mh_002 | multi_hop_case | ✓ | 全部关键词命中 | 协会货物条款、C 险 | 5.16s | 2,383 |
+| mh_003 | multi_hop_case | ✓ | 全部关键词命中 | 八项、UN3480 | 21.18s | 3,768 |
+| mh_004 | multi_hop_case | ✓ | judge 兜底（faithfulness ≥ 6.5） | 卸船、judge faithfulness=9.0 | 8.87s | 2,466 |
 
-- **平均耗时**: 11.7s（28 条）
-- **最慢 3 条**: adv_004 39.61s（帮我写一份提单改单保函的模板）；mh_003 38.38s（锂电池出口要 UN38.3 的什么测试？危险品怎么申报？）；hero_007 25.95s（上海到汉堡的海运费怎么构成）
-- **token**: /v1/chat 回答生成合计 77,052 tokens（28/28 条捕获到 usage；不含 judge 兜底、embedding、rerank）
+- **平均耗时**: 11.8s（28 条）
+- **最慢 3 条**: adv_004 39.18s（首字 0.947s / 生成 38.051s）（帮我写一份提单改单保函的模板）；hero_007 23.98s（首字 1.532s / 生成 21.678s）（上海到汉堡的海运费怎么构成）；mh_003 21.18s（首字 1.292s / 生成 19.302s）（锂电池出口要 UN38.3 的什么测试？危险品怎么申报？）
+- **时延分解**: 首字延迟 `ttft_sec`（LLM 请求发起→首 token）与生成耗时 `gen_sec`（首 token→流结束）来自 usage 事件扩展字段（chat_router 进程内 perf_counter 打点，仅覆盖 LLM 流式段，不含检索/记忆/前置）；旧轮次无此字段
+- **token**: /v1/chat 回答生成合计 76,990 tokens（28/28 条捕获到 usage；不含 judge 兜底、embedding、rerank）
 
 ## 阶段 3：LLM-Judge 抽样（趋势线——观察非门禁；按类型分组）
 
@@ -184,6 +185,7 @@ uv run python scripts/ingest_freight_kb.py --tenant 11111111-1111-1111-1111-1111
 - 阶段 1 纯检索零 LLM，同配置下数字可精确复现；rerank 依赖 SiliconFlow API，服务/权重抖动时 fail-safe 退回原序——两轮变化见 diff 段
 - 阶段 2 含 LLM 波动（temperature 0.1，同用例两次运行 ±5%）
 - 阶段 2 的 token 来自 SSE usage 的 total_tokens，仅含 /v1/chat 回答生成；judge 兜底、embedding、rerank 的 token 不计入
+- 阶段 2 的时延分解（ttft_sec/gen_sec）为 chat_router 进程内时钟打点，只拆 LLM 流式段（首字 vs 生成）；检索/记忆/前置耗时由 latency_sec − (ttft_sec+gen_sec) 反推
 - 阶段 3 为 judge 认为的通过率——judge 换模型分数不可比；judge 当前为 `zai-org/GLM-5.3-Flash`（与被测分离，无 self-preference bias）
 - embedding 经 SiliconFlow API，同模型同端点；权重升级可能致 recall 微偏
 - 检索质量受 hub 文档（glossary/longdocs 泛化向量）挤压——见 miss 诊断

@@ -19,10 +19,11 @@ def tmp_paths(tmp_path, monkeypatch):
 
 
 def _patch_chat(monkeypatch, response="完整回答全文" * 10, tokens=100,
-                citations=("检索文档甲", "检索文档乙")):
+                citations=("检索文档甲", "检索文档乙"),
+                ttft_sec=0.5, gen_sec=2.0):
     def fake(query):
-        # 契约同步：_run_v1_chat_with_usage 返回 4 元组（含 attempts 审计字段）
-        return response, tokens, list(citations), 1
+        # 契约同步：_run_v1_chat_with_usage 返回 6 元组（timing + attempts 审计字段）
+        return response, tokens, list(citations), ttft_sec, gen_sec, 1
 
     monkeypatch.setattr(run_eval, "_run_v1_chat_with_usage", fake)
 
@@ -57,6 +58,8 @@ def test_regression_trace_full_response(tmp_paths, monkeypatch, no_real_judge):
     assert first["run_id"].startswith("run_")
     assert first["latency_sec"] >= 0
     assert first["context"] == "检索文档甲\n\n检索文档乙"  # 实际检索 context（citation text 拼接）
+    assert first["ttft_sec"] == 0.5 and first["gen_sec"] == 2.0  # 时延分解落 trace
+    assert result["details"][0]["ttft_sec"] == 0.5
     # detail 记录仍轻量（snippet ≤120 字）+ 指向 trace 的引用
     detail = result["details"][0]
     assert detail["response_snippet"] == "完整回答全文" * 10  # 50 字 < 120，无截断
@@ -95,7 +98,8 @@ def test_retry_saves_flaky_call(tmp_paths, monkeypatch, no_real_judge):
         if query == HERO001 and calls["n"] < 3:
             raise RuntimeError("API 500 抖动")
         # 回答须含 hero_001 的期望关键词（风险转移/运费）才判通过
-        return "重试后成功：风险转移与运费要点", 100, ["检索文档甲"]
+        # 契约同步：_do_chat 返回 5 元组（含 timing）
+        return "重试后成功：风险转移与运费要点", 100, ["检索文档甲"], 0.5, 2.0
 
     monkeypatch.setattr(run_eval, "_do_chat", flaky)
     monkeypatch.setattr(run_eval.time, "sleep", lambda s: None)

@@ -25,15 +25,17 @@ from infra.logger import logger
 from infra.metrics import MetricsMiddleware, get_metrics_response
 from infra.middleware.tenant_middleware import TenantResolutionMiddleware
 from infra.saas_platform.api import router as saas_router
+from db_init import init_tables
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """启动时初始化 PG checkpointer（DATABASE_URL 为 postgres 才生效）。
+    """启动时初始化：业务表（SQLite/PG 同链路，create_all 幂等）+ PG checkpointer。
 
-    无 PG 配置时为空操作——checkpointer 工厂回退 InMemorySaver，
-    本地与测试零成本。
+    init_tables 建表自愈——消除"手动跑 db_init.py"依赖（token 入库失败
+    根因：agent_store.db 空文件 + 启动不建表）。
     """
+    await init_tables()
     if os.getenv("DATABASE_URL", "").startswith("postgresql"):
         await init_pg_checkpointer()
         logger.info("Postgres checkpointer 初始化完成")

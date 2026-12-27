@@ -1,5 +1,6 @@
 # 路由具体实现
 import json
+import time
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -147,6 +148,7 @@ def classify_intent(query: str) -> str:
 RAG_SYSTEM_PROMPT = """你是企业知识库问答助手。
 严格**仅根据参考文档内容回答**。
 如果文档没有相关信息，直接回答【暂无相关信息】，禁止编造。
+如果参考文档中的SOP、处理流程或必办清单包含多个步骤、分支条件或必办项，必须完整列出所有关键步骤和对应情形，不要只回答第一步。
 
 参考文档：
 {context}
@@ -301,14 +303,30 @@ async def unified_chat(req: UnifiedChatRequest, db: AsyncSession = Depends(get_d
             yield ev
 
         usage = None
+        # 时延分解打点（评测区分"首字延迟慢"还是"模型生成慢"）：
+        # t0 = LLM 请求发起前（检索已完成/messages 已组好）——ttft 纯 LLM 侧首字延迟；
+        # ttft_sec = 首 token 到达 − t0；gen_sec = 流结束（usage 帧）− 首 token。
+        # 随 usage 事件扩展字段下发（UI 只取 total_tokens，向后兼容）。
+        t_llm_start = time.perf_counter()
+        ttft_sec: float | None = None
         try:
             for chunk in llm_stream_chat(messages):
                 if chunk.choices and chunk.choices[0].delta.content:
+                    if ttft_sec is None:
+                        ttft_sec = round(time.perf_counter() - t_llm_start, 3)
                     yield f"data: {chunk.choices[0].delta.content}\n\n"
                 if chunk.usage:
                     usage = chunk.usage
+                    gen_sec = (
+                        round(time.perf_counter() - t_llm_start - ttft_sec, 3)
+                        if ttft_sec is not None else None
+                    )
                     yield "event: usage\ndata: " + json.dumps(
-                        {"total_tokens": chunk.usage.total_tokens},
+                        {
+                            "total_tokens": chunk.usage.total_tokens,
+                            "ttft_sec": ttft_sec,
+                            "gen_sec": gen_sec,
+                        },
                         ensure_ascii=False,
                     ) + "\n\n"
             yield "data: [DONE]\n\n"

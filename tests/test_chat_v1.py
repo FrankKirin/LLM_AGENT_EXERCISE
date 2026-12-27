@@ -164,6 +164,21 @@ def test_v1_chat_direct_answer_without_citation(client):
     assert "[DONE]" in [d for _, d in events]
 
 
+def test_v1_chat_usage_event_has_timing(client):
+    """usage 事件扩展 timing 字段：ttft_sec / gen_sec（区分首字慢 vs 生成慢）。"""
+    resp = client.post(
+        "/v1/chat",
+        headers={"X-Tenant-Api-Key": "key-ok"},
+        json={"user_id": "u1", "session_id": "s3", "query": "你好呀"},
+    )
+    events = _parse_sse("".join(resp.iter_text()))
+    usage = json.loads(next(d for e, d in events if e == "usage"))
+    assert usage["total_tokens"] == 100
+    # mock 流瞬时返回——数值只需非负且字段存在（打点逻辑覆盖）
+    assert usage["ttft_sec"] is not None and usage["ttft_sec"] >= 0
+    assert usage["gen_sec"] is not None and usage["gen_sec"] >= 0
+
+
 def test_v1_chat_quota_exceeded(monkeypatch):
     """配额超限：402 语义化错误包络（QUOTA_EXCEEDED 首次启用）。"""
     from main import create_app
