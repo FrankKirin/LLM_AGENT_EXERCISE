@@ -248,8 +248,11 @@ def _run_v1_chat(query: str) -> str:
 
 
 def _new_run_id() -> str:
-    """本轮 trace 文件名 run_id（与 recall 的 run_id 同风格——时间戳防跨轮覆盖）。"""
-    return f"run_{int(time.time())}"
+    """本轮 trace 文件名 run_id（人眼可读时间戳——字典序=时间序，ls 一眼分新旧）。
+
+    格式 run_YYYYMMDD_HHMMSS（本地时间，与 trace 文件名同源）。
+    """
+    return f"run_{time.strftime('%Y%m%d_%H%M%S')}"
 
 
 # ==================== 阶段 1：recall@5（纯检索） ====================
@@ -277,7 +280,7 @@ def stage_recall() -> dict:
     }
     details = []
     summary = {}
-    run_id = f"run_{int(time.time())}"
+    run_id = _new_run_id()
 
     def _pool_of(mode: str, retriever, query: str) -> list:
         """20 候选池：裸单路 = 子检索器 top20；裸 hybrid = 双路 RRF 融合池。"""
@@ -709,11 +712,22 @@ def write_report(env: dict, stages: dict) -> None:
     counts = {k: len(v) for k, v in cases.items()}
     total_cases = sum(counts.values())
 
+    # 本轮数据来源（报告自证口径——trace_ref 可读后直接可核对）
+    src_runs = []
+    for _stage in ("regression", "judge"):
+        _refs = sorted({
+            d.get("trace_ref", "") for d in stages.get(_stage, {}).get("details", [])
+            if d.get("trace_ref")
+        })
+        if _refs:
+            src_runs.append(f"{_stage} {_refs[-1]}")
+
     lines = [
         "# 评测报告",
         "",
         f"> **commit**: `{short}`（HEAD 完整 `{full}`）",
         f"> **报告生成时间**: {time.strftime('%Y-%m-%d %H:%M')}",
+        f"> **本轮数据来源**: {' · '.join(src_runs)}" if src_runs else "",
         f"> **语料**: {corpus_files} 个 md 文件（datasets/freight/）→ {chunk_count} chunks（评测租户）",
         f"> **用例总数**: {total_cases} 条（hero_case {counts.get('hero_case', 0)} + "
         f"long_tail_case {counts.get('long_tail_case', 0)} + "

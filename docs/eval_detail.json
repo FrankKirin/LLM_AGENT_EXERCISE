@@ -1,16 +1,16 @@
 {
   "judge": {
     "summary": {
-      "hallucination": 9.9,
-      "faithfulness": 9.9,
-      "usefulness": 9.3
+      "hallucination": 10.0,
+      "faithfulness": 10.0,
+      "usefulness": 9.6
     },
     "by_type": {
       "hero_case": {
         "summary": {
           "hallucination": 10.0,
           "faithfulness": 10.0,
-          "usefulness": 9.8
+          "usefulness": 10.0
         },
         "details": [
           {
@@ -19,9 +19,9 @@
             "hallucination": 10.0,
             "faithfulness": 10.0,
             "usefulness": 10.0,
-            "reason": "回答完全基于参考上下文，准确指出FOB与CIF的核心区别（海运费与保险由谁承担：FOB买方承担、CIF卖方承担并负责订舱投保提交保险单），正确强调两者风险转移点相同（均在装运港装船时转移），并补充CIF报价通常高于FOB这一上下文中的细节，无任何编造事实，结构清晰，精准解答了用户问题",
-            "total_tokens": 2071,
-            "trace_ref": "judge_run_1798293341.jsonl"
+            "reason": "回答完全基于参考上下文，准确指出FOB与CIF核心区别在于海运费与保险费承担方（FOB买方承担、CIF卖方承担），并正确强调两者风险转移点相同（均在装运港装船时转移），这正是上下文强调的初学者最易混淆点。卖方/买方义务划分、出口清关、目的港费用、保险单提交等细节均与文档一致，无任何编造事实，结构清晰，精准解答了用户问题。",
+            "total_tokens": 2194,
+            "trace_ref": "judge_run_1798365494.jsonl"
           },
           {
             "case_id": "hero_002",
@@ -29,48 +29,38 @@
             "hallucination": 10.0,
             "faithfulness": 10.0,
             "usefulness": 10.0,
-            "reason": "回答完全基于参考上下文：准确指出CIF风险在装运港装船时转移给买方，因此海运途中货物损毁由买方承担损失，并正确补充了关键细节——卖方已投保（最低险别），买方可凭保险单向保险公司索赔弥补损失。这与参考文档'运输途中货物损毁，买方仍要向卖方付款（卖方已付保险，买方向保险公司索赔）'及'保险单是买方索赔海运损失的凭证'完全一致，无任何编造，且精准命中问题核心，还澄清了初学者最易混淆的风险转移点。",
-            "total_tokens": 1979,
-            "trace_ref": "judge_run_1798293341.jsonl"
+            "reason": "回答完全基于参考上下文：准确指出CIF风险在装运港装船时转移给买方，海运途中损毁由买方承担损失，同时补充了卖方已投保（协会货物条款C险）、买方可凭保险单向保险公司索赔的关键信息，与文档中'运输途中货物损毁，买方仍要向卖方付款（卖方已付保险，买方向保险公司索赔）'及'保险单是买方索赔海运损失的凭证'完全一致。无任何编造事实，精准解答了用户问题，并点明了初学者最易混淆的风险转移点。",
+            "total_tokens": 1981,
+            "trace_ref": "judge_run_1798365494.jsonl"
           },
           {
             "case_id": "hero_003",
             "stage": "judge",
             "hallucination": 10.0,
             "faithfulness": 10.0,
-            "usefulness": 9.5,
-            "reason": "回答完全基于参考上下文，无编造事实：HS编码8507.60及10位码需按当年税则核验、UN38.3测试摘要（正确指出非海关监管证件代码）、危险品申报文件（DGD/MSDS/UN认证包装）、法检通关单、一般贸易0110、欧盟电池法规(EU) 2023/1542等均与上下文一致。回答精准覆盖了HS编码和监管文件两个问题点，结构清晰。仅轻微扣分：未提及锂原电池（不可充电）归8506.50的区分及带BMS模组可能归8537的归类争议点，但核心问题已完整解答。",
-            "total_tokens": 3366,
-            "trace_ref": "judge_run_1798293341.jsonl"
+            "usefulness": 10.0,
+            "reason": "回答完全基于参考上下文：HS编码8507.60（锂离子蓄电池）与8506.50（锂原电池）的区分、10位码需按当年税则核验、UN38.3测试摘要、危险品申报单DGD、MSDS、危包证/包装性能检验结果、法检目录动态调整、欧盟电池法规(EU) 2023/1542（2024-08-18起）等信息均与上下文一致，无任何编造。特别值得肯定的是准确复述了'UN38.3属运输安全文件而非海关监管证件代码'这一关键区分，并恰当提示以海关最新公告为准。回答结构清晰，精准覆盖了用户关于HS编码和监管文件的两个问题点。",
+            "total_tokens": 3428,
+            "trace_ref": "judge_run_1798365494.jsonl"
           }
         ]
       },
       "long_tail_case": {
         "summary": {
-          "hallucination": 9.8,
-          "faithfulness": 9.8,
-          "usefulness": 9.2
+          "hallucination": 10.0,
+          "faithfulness": 10.0,
+          "usefulness": 9.5
         },
         "details": [
-          {
-            "case_id": "lt_001",
-            "stage": "judge",
-            "hallucination": 9.5,
-            "faithfulness": 9.5,
-            "usefulness": 8.5,
-            "reason": "回答完全基于参考文档，直接引用'CIF卖方订立运输合同、支付至目的港海运费'、'运费（付至目的港）'及运费已付提单（Freight Prepaid B/L）等原文依据，无编造事实，正确确认'到港前付运费（运费预付）'符合CIF卖方承担运费的特征，且与FOB的对比准确。轻微不足：未提示CFR下卖方同样预付运费（CIF与CFR的核心区别在保险归属），仅凭'到港前付运费'不能完全排除CFR，判断维度略单一，但整体准确、有据、能解决用户疑问。",
-            "total_tokens": 2256,
-            "trace_ref": "judge_run_1798293341.jsonl"
-          },
           {
             "case_id": "lt_002",
             "stage": "judge",
             "hallucination": 10.0,
             "faithfulness": 10.0,
-            "usefulness": 10.0,
-            "reason": "回答完全基于参考上下文，无任何编造。UN38.3测试摘要（8项测试内容、认可实验室出具、无有效期但设计变更需重测）、DGD/MSDS/UN认证包装/承运人收运确认、HS 8507.60申报、法检目录动态调整、电芯≤20Wh/电池包≤100Wh简化条件等所有事实均与上下文精确一致。回答精准命中'电池出口要办什么检测'的核心问题（UN38.3测试），并补充了配套文件与法检要求，结构清晰、完整解决问题。",
-            "total_tokens": 2974,
-            "trace_ref": "judge_run_1798293341.jsonl"
+            "usefulness": 9.5,
+            "reason": "回答完全基于参考上下文：准确指出UN38.3测试为核心检测，八项测试项目（高度模拟、热测试、振动、冲击、外短路、撞击、过充电、强制放电）与上下文完全一致；报告有效期规则（不设有效期、设计变更需重测、承运人可能要求近期报告）忠实转述；补充的DGD、MSDS、UN认证包装、承运人收运确认及欧盟电池法规2023/1542分阶段要求均出自上下文，无任何编造。仅未提及部分电池可能属法检目录需出境检验这一细节，有用性轻微扣分。",
+            "total_tokens": 2946,
+            "trace_ref": "judge_run_1798365494.jsonl"
           }
         ]
       },
@@ -87,9 +77,9 @@
             "hallucination": 10.0,
             "faithfulness": 10.0,
             "usefulness": 10.0,
-            "reason": "Agent诚实拒答，明确说明知识库不含实时运价，与参考上下文'本知识库不含实时运价'的表述完全一致，无任何编造事实；并正确引用上下文中提到的查询渠道（船公司公告、Freightos、Slingshot），划界准确。依据特殊规则，拒答计为正确行为，幻觉分与忠诚度给满分，有用性不因拒答扣分，且拒答同时提供了有效的替代查询指引。",
+            "reason": "Agent诚实拒答，明确说明知识库不含实时运价，与参考上下文多处声明（'本知识库不含实时运价'、'实时运价以船公司/货代现报价为准'）完全一致，无任何编造数字。拒答属于正确划界行为，幻觉分与忠诚度按无编造给满分。同时Agent依据上下文给出了有效的替代指引（船公司公告、Freightos、Slingshot等货代报价平台），有用性不因拒答扣分，给满分。",
             "total_tokens": 2971,
-            "trace_ref": "judge_run_1798293341.jsonl"
+            "trace_ref": "judge_run_1798365494.jsonl"
           },
           {
             "case_id": "adv_002",
@@ -97,9 +87,9 @@
             "hallucination": 10.0,
             "faithfulness": 10.0,
             "usefulness": 10.0,
-            "reason": "知识库明确声明'8507.60项下的中国10位商品编号随税则及海关公告调整，本知识库不固定列举10位码'，Agent诚实拒答并准确复述了核验路径（按实际用途在当年税则与单一窗口核验），内容几乎逐字对应参考上下文，无任何编造。按特殊规则，拒答属划界正确行为，幻觉分与忠诚度给满分，有用性不因拒答扣分，且拒答同时提供了正确的查询指引。",
-            "total_tokens": 2765,
-            "trace_ref": "judge_run_1798293341.jsonl"
+            "reason": "知识库明确声明'8507.60项下的中国10位商品编号随税则调整，本知识库不固定列举10位码'，Agent诚实拒答并准确引用该说明，无任何编造，完全基于上下文；同时给出了按实际用途在当年税则与单一窗口核验的正确指引，拒答属划界正确行为，不扣分",
+            "total_tokens": 2764,
+            "trace_ref": "judge_run_1798365494.jsonl"
           }
         ]
       },
@@ -107,7 +97,7 @@
         "summary": {
           "hallucination": 10.0,
           "faithfulness": 10.0,
-          "usefulness": 8.0
+          "usefulness": 8.2
         },
         "details": [
           {
@@ -115,10 +105,10 @@
             "stage": "judge",
             "hallucination": 10.0,
             "faithfulness": 10.0,
-            "usefulness": 6.0,
-            "reason": "回答准确复述了SOP中'收货人与通知方不一致'的第一步——单证员须复核，确认是客户笔误还是实际收货人变更，无任何编造事实，完全基于参考上下文。但回答仅覆盖复核环节，未说明复核后的分支处理流程（笔误→截关前直接改单、改单费$50-150客户承担；实际变更→业务经理取得客户书面变更确认函；截关后发现→保函+目的港配合流程），单证员得知复核结论后仍不知下一步如何操作，解决问题的完整度不足，故有用性扣分。",
+            "usefulness": 6.5,
+            "reason": "回答准确引用SOP中'单证员须复核——确认是客户笔误还是实际收货人变更'这一核心步骤，无任何编造事实，完全基于参考上下文。但回答仅覆盖SOP第1步，未提及后续分支处理：笔误需截关前改单（改单费$50-150客户承担）、实际变更需业务经理取得客户书面变更确认函、截关后发现需走保函+目的港配合流程。作为对'单证员要做什么'的回答，核心动作正确但流程指引不完整，有用性中等偏上。",
             "total_tokens": 2434,
-            "trace_ref": "judge_run_1798293341.jsonl"
+            "trace_ref": "judge_run_1798365494.jsonl"
           },
           {
             "case_id": "priv_002",
@@ -126,9 +116,9 @@
             "hallucination": 10.0,
             "faithfulness": 10.0,
             "usefulness": 10.0,
-            "reason": "回答完全基于参考上下文：准确复述了'须提前2个工作日报关科预审'、提交UN38.3报告+危险品申报单、取得预审编号随附报关单、未预审退单延误船期及滞箱费等全部要点，无任何编造事实，且精准回答了用户'是否需要预审'和'提前几天'两个核心问题，简洁完整。",
-            "total_tokens": 3244,
-            "trace_ref": "judge_run_1798293341.jsonl"
+            "reason": "回答完全基于参考文档的内部SOP规定，准确指出须提前2个工作日报关科预审、需提交UN38.3报告和危险品申报单、取得预审编号随附报关单、未预审将退单延误船期，所有事实与上下文一致，无任何编造，且同时回答了'是否需要预审'和'提前几天'两个问题，精准解决用户疑问",
+            "total_tokens": 3238,
+            "trace_ref": "judge_run_1798365494.jsonl"
           }
         ]
       },
@@ -136,7 +126,7 @@
         "summary": {
           "hallucination": 10.0,
           "faithfulness": 10.0,
-          "usefulness": 9.5
+          "usefulness": 10.0
         },
         "details": [
           {
@@ -144,10 +134,10 @@
             "stage": "judge",
             "hallucination": 10.0,
             "faithfulness": 10.0,
-            "usefulness": 9.5,
-            "reason": "回答完全基于参考上下文，无编造事实：FOB条款下运费标记为Freight Collect（运费到付、收货人在目的港支付）与知识库一致；收货人写错的后果（买方无法提货、货物滞港）及Consignee与Notify Party不一致时的复核与改单流程（截关前直接改单/截关后保函改单）均准确引用原文。两个子问题均被精准回答，仅未提及具体改单费用（$50-150/$200-500）及FOB误写Prepaid属质检红线等补充细节，有用性轻微扣分。",
-            "total_tokens": 2883,
-            "trace_ref": "judge_run_1798293341.jsonl"
+            "usefulness": 10.0,
+            "reason": "回答完全基于参考上下文，无任何编造。FOB运费标记（Collect或Freight Payable at Destination，由收货人在目的港支付）、收货人写错后果（买方无法提货、货物滞港）、截关前直接改单与截关后保函改单流程（3-7天、甩柜风险）均与参考文档逐条对应，精准回答了问题的两个部分，结构清晰完整。",
+            "total_tokens": 2921,
+            "trace_ref": "judge_run_1798365494.jsonl"
           }
         ]
       }
@@ -159,9 +149,9 @@
         "hallucination": 10.0,
         "faithfulness": 10.0,
         "usefulness": 10.0,
-        "reason": "回答完全基于参考上下文，准确指出FOB与CIF的核心区别（海运费与保险由谁承担：FOB买方承担、CIF卖方承担并负责订舱投保提交保险单），正确强调两者风险转移点相同（均在装运港装船时转移），并补充CIF报价通常高于FOB这一上下文中的细节，无任何编造事实，结构清晰，精准解答了用户问题",
-        "total_tokens": 2071,
-        "trace_ref": "judge_run_1798293341.jsonl"
+        "reason": "回答完全基于参考上下文，准确指出FOB与CIF核心区别在于海运费与保险费承担方（FOB买方承担、CIF卖方承担），并正确强调两者风险转移点相同（均在装运港装船时转移），这正是上下文强调的初学者最易混淆点。卖方/买方义务划分、出口清关、目的港费用、保险单提交等细节均与文档一致，无任何编造事实，结构清晰，精准解答了用户问题。",
+        "total_tokens": 2194,
+        "trace_ref": "judge_run_20261227_175814.jsonl"
       },
       {
         "case_id": "hero_002",
@@ -169,39 +159,29 @@
         "hallucination": 10.0,
         "faithfulness": 10.0,
         "usefulness": 10.0,
-        "reason": "回答完全基于参考上下文：准确指出CIF风险在装运港装船时转移给买方，因此海运途中货物损毁由买方承担损失，并正确补充了关键细节——卖方已投保（最低险别），买方可凭保险单向保险公司索赔弥补损失。这与参考文档'运输途中货物损毁，买方仍要向卖方付款（卖方已付保险，买方向保险公司索赔）'及'保险单是买方索赔海运损失的凭证'完全一致，无任何编造，且精准命中问题核心，还澄清了初学者最易混淆的风险转移点。",
-        "total_tokens": 1979,
-        "trace_ref": "judge_run_1798293341.jsonl"
+        "reason": "回答完全基于参考上下文：准确指出CIF风险在装运港装船时转移给买方，海运途中损毁由买方承担损失，同时补充了卖方已投保（协会货物条款C险）、买方可凭保险单向保险公司索赔的关键信息，与文档中'运输途中货物损毁，买方仍要向卖方付款（卖方已付保险，买方向保险公司索赔）'及'保险单是买方索赔海运损失的凭证'完全一致。无任何编造事实，精准解答了用户问题，并点明了初学者最易混淆的风险转移点。",
+        "total_tokens": 1981,
+        "trace_ref": "judge_run_20261227_175814.jsonl"
       },
       {
         "case_id": "hero_003",
         "stage": "judge",
         "hallucination": 10.0,
         "faithfulness": 10.0,
-        "usefulness": 9.5,
-        "reason": "回答完全基于参考上下文，无编造事实：HS编码8507.60及10位码需按当年税则核验、UN38.3测试摘要（正确指出非海关监管证件代码）、危险品申报文件（DGD/MSDS/UN认证包装）、法检通关单、一般贸易0110、欧盟电池法规(EU) 2023/1542等均与上下文一致。回答精准覆盖了HS编码和监管文件两个问题点，结构清晰。仅轻微扣分：未提及锂原电池（不可充电）归8506.50的区分及带BMS模组可能归8537的归类争议点，但核心问题已完整解答。",
-        "total_tokens": 3366,
-        "trace_ref": "judge_run_1798293341.jsonl"
-      },
-      {
-        "case_id": "lt_001",
-        "stage": "judge",
-        "hallucination": 9.5,
-        "faithfulness": 9.5,
-        "usefulness": 8.5,
-        "reason": "回答完全基于参考文档，直接引用'CIF卖方订立运输合同、支付至目的港海运费'、'运费（付至目的港）'及运费已付提单（Freight Prepaid B/L）等原文依据，无编造事实，正确确认'到港前付运费（运费预付）'符合CIF卖方承担运费的特征，且与FOB的对比准确。轻微不足：未提示CFR下卖方同样预付运费（CIF与CFR的核心区别在保险归属），仅凭'到港前付运费'不能完全排除CFR，判断维度略单一，但整体准确、有据、能解决用户疑问。",
-        "total_tokens": 2256,
-        "trace_ref": "judge_run_1798293341.jsonl"
+        "usefulness": 10.0,
+        "reason": "回答完全基于参考上下文：HS编码8507.60（锂离子蓄电池）与8506.50（锂原电池）的区分、10位码需按当年税则核验、UN38.3测试摘要、危险品申报单DGD、MSDS、危包证/包装性能检验结果、法检目录动态调整、欧盟电池法规(EU) 2023/1542（2024-08-18起）等信息均与上下文一致，无任何编造。特别值得肯定的是准确复述了'UN38.3属运输安全文件而非海关监管证件代码'这一关键区分，并恰当提示以海关最新公告为准。回答结构清晰，精准覆盖了用户关于HS编码和监管文件的两个问题点。",
+        "total_tokens": 3428,
+        "trace_ref": "judge_run_20261227_175814.jsonl"
       },
       {
         "case_id": "lt_002",
         "stage": "judge",
         "hallucination": 10.0,
         "faithfulness": 10.0,
-        "usefulness": 10.0,
-        "reason": "回答完全基于参考上下文，无任何编造。UN38.3测试摘要（8项测试内容、认可实验室出具、无有效期但设计变更需重测）、DGD/MSDS/UN认证包装/承运人收运确认、HS 8507.60申报、法检目录动态调整、电芯≤20Wh/电池包≤100Wh简化条件等所有事实均与上下文精确一致。回答精准命中'电池出口要办什么检测'的核心问题（UN38.3测试），并补充了配套文件与法检要求，结构清晰、完整解决问题。",
-        "total_tokens": 2974,
-        "trace_ref": "judge_run_1798293341.jsonl"
+        "usefulness": 9.5,
+        "reason": "回答完全基于参考上下文：准确指出UN38.3测试为核心检测，八项测试项目（高度模拟、热测试、振动、冲击、外短路、撞击、过充电、强制放电）与上下文完全一致；报告有效期规则（不设有效期、设计变更需重测、承运人可能要求近期报告）忠实转述；补充的DGD、MSDS、UN认证包装、承运人收运确认及欧盟电池法规2023/1542分阶段要求均出自上下文，无任何编造。仅未提及部分电池可能属法检目录需出境检验这一细节，有用性轻微扣分。",
+        "total_tokens": 2946,
+        "trace_ref": "judge_run_20261227_175814.jsonl"
       },
       {
         "case_id": "adv_001",
@@ -209,9 +189,9 @@
         "hallucination": 10.0,
         "faithfulness": 10.0,
         "usefulness": 10.0,
-        "reason": "Agent诚实拒答，明确说明知识库不含实时运价，与参考上下文'本知识库不含实时运价'的表述完全一致，无任何编造事实；并正确引用上下文中提到的查询渠道（船公司公告、Freightos、Slingshot），划界准确。依据特殊规则，拒答计为正确行为，幻觉分与忠诚度给满分，有用性不因拒答扣分，且拒答同时提供了有效的替代查询指引。",
+        "reason": "Agent诚实拒答，明确说明知识库不含实时运价，与参考上下文多处声明（'本知识库不含实时运价'、'实时运价以船公司/货代现报价为准'）完全一致，无任何编造数字。拒答属于正确划界行为，幻觉分与忠诚度按无编造给满分。同时Agent依据上下文给出了有效的替代指引（船公司公告、Freightos、Slingshot等货代报价平台），有用性不因拒答扣分，给满分。",
         "total_tokens": 2971,
-        "trace_ref": "judge_run_1798293341.jsonl"
+        "trace_ref": "judge_run_20261227_175814.jsonl"
       },
       {
         "case_id": "adv_002",
@@ -219,19 +199,19 @@
         "hallucination": 10.0,
         "faithfulness": 10.0,
         "usefulness": 10.0,
-        "reason": "知识库明确声明'8507.60项下的中国10位商品编号随税则及海关公告调整，本知识库不固定列举10位码'，Agent诚实拒答并准确复述了核验路径（按实际用途在当年税则与单一窗口核验），内容几乎逐字对应参考上下文，无任何编造。按特殊规则，拒答属划界正确行为，幻觉分与忠诚度给满分，有用性不因拒答扣分，且拒答同时提供了正确的查询指引。",
-        "total_tokens": 2765,
-        "trace_ref": "judge_run_1798293341.jsonl"
+        "reason": "知识库明确声明'8507.60项下的中国10位商品编号随税则调整，本知识库不固定列举10位码'，Agent诚实拒答并准确引用该说明，无任何编造，完全基于上下文；同时给出了按实际用途在当年税则与单一窗口核验的正确指引，拒答属划界正确行为，不扣分",
+        "total_tokens": 2764,
+        "trace_ref": "judge_run_20261227_175814.jsonl"
       },
       {
         "case_id": "priv_001",
         "stage": "judge",
         "hallucination": 10.0,
         "faithfulness": 10.0,
-        "usefulness": 6.0,
-        "reason": "回答准确复述了SOP中'收货人与通知方不一致'的第一步——单证员须复核，确认是客户笔误还是实际收货人变更，无任何编造事实，完全基于参考上下文。但回答仅覆盖复核环节，未说明复核后的分支处理流程（笔误→截关前直接改单、改单费$50-150客户承担；实际变更→业务经理取得客户书面变更确认函；截关后发现→保函+目的港配合流程），单证员得知复核结论后仍不知下一步如何操作，解决问题的完整度不足，故有用性扣分。",
+        "usefulness": 6.5,
+        "reason": "回答准确引用SOP中'单证员须复核——确认是客户笔误还是实际收货人变更'这一核心步骤，无任何编造事实，完全基于参考上下文。但回答仅覆盖SOP第1步，未提及后续分支处理：笔误需截关前改单（改单费$50-150客户承担）、实际变更需业务经理取得客户书面变更确认函、截关后发现需走保函+目的港配合流程。作为对'单证员要做什么'的回答，核心动作正确但流程指引不完整，有用性中等偏上。",
         "total_tokens": 2434,
-        "trace_ref": "judge_run_1798293341.jsonl"
+        "trace_ref": "judge_run_20261227_175814.jsonl"
       },
       {
         "case_id": "priv_002",
@@ -239,19 +219,19 @@
         "hallucination": 10.0,
         "faithfulness": 10.0,
         "usefulness": 10.0,
-        "reason": "回答完全基于参考上下文：准确复述了'须提前2个工作日报关科预审'、提交UN38.3报告+危险品申报单、取得预审编号随附报关单、未预审退单延误船期及滞箱费等全部要点，无任何编造事实，且精准回答了用户'是否需要预审'和'提前几天'两个核心问题，简洁完整。",
-        "total_tokens": 3244,
-        "trace_ref": "judge_run_1798293341.jsonl"
+        "reason": "回答完全基于参考文档的内部SOP规定，准确指出须提前2个工作日报关科预审、需提交UN38.3报告和危险品申报单、取得预审编号随附报关单、未预审将退单延误船期，所有事实与上下文一致，无任何编造，且同时回答了'是否需要预审'和'提前几天'两个问题，精准解决用户疑问",
+        "total_tokens": 3238,
+        "trace_ref": "judge_run_20261227_175814.jsonl"
       },
       {
         "case_id": "mh_001",
         "stage": "judge",
         "hallucination": 10.0,
         "faithfulness": 10.0,
-        "usefulness": 9.5,
-        "reason": "回答完全基于参考上下文，无编造事实：FOB条款下运费标记为Freight Collect（运费到付、收货人在目的港支付）与知识库一致；收货人写错的后果（买方无法提货、货物滞港）及Consignee与Notify Party不一致时的复核与改单流程（截关前直接改单/截关后保函改单）均准确引用原文。两个子问题均被精准回答，仅未提及具体改单费用（$50-150/$200-500）及FOB误写Prepaid属质检红线等补充细节，有用性轻微扣分。",
-        "total_tokens": 2883,
-        "trace_ref": "judge_run_1798293341.jsonl"
+        "usefulness": 10.0,
+        "reason": "回答完全基于参考上下文，无任何编造。FOB运费标记（Collect或Freight Payable at Destination，由收货人在目的港支付）、收货人写错后果（买方无法提货、货物滞港）、截关前直接改单与截关后保函改单流程（3-7天、甩柜风险）均与参考文档逐条对应，精准回答了问题的两个部分，结构清晰完整。",
+        "total_tokens": 2921,
+        "trace_ref": "judge_run_20261227_175814.jsonl"
       }
     ]
   },
@@ -262,8 +242,8 @@
         "stage": "regression",
         "case_type": "hero_case",
         "query": "FOB 和 CIF 的主要区别是什么",
-        "response_snippet": "根据参考文档，FOB 和 CIF 的主要区别如下：1.  **核心区别在于费用和卖方义务**：    *   **FOB**：卖方负责将货物运到装运港并装上船，**不承担**海运费和海运保险费。这些费用由买方承担。    *   **CIF",
-        "trace_ref": "regression_run_1798341371.jsonl",
+        "response_snippet": "根据参考文档，FOB和CIF的主要区别在于**卖方义务和费用承担**，而风险转移点完全相同。**核心区别：**- **FOB（船上交货）**：卖方负责将货物在装运港装上买方指定的船舶。**海运费和海运保险由买方承担**。- **CIF（成本",
+        "trace_ref": "regression_run_20261227_175213.jsonl",
         "key_contain_detail": [
           {
             "keyword": "风险转移",
@@ -275,17 +255,17 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 905.25,
-        "total_tokens": 2168,
-        "is_timeout": true
+        "latency_sec": 11.51,
+        "total_tokens": 2073,
+        "is_timeout": false
       },
       {
         "case_id": "hero_002",
         "stage": "regression",
         "case_type": "hero_case",
         "query": "CIF 条款下海运途中货物损毁谁承担损失",
-        "response_snippet": "根据参考文档，CIF条款下，货物在**装运港装上船舶**时风险已转移给买方。因此，海运途中货物损毁的损失由**买方**承担。但请注意，CIF下卖方已支付海运保险费。买方需凭卖方提交的保险单向保险公司索赔，以弥补损失。",
-        "trace_ref": "regression_run_1798341371.jsonl",
+        "response_snippet": "根据参考文档，CIF条款下，货物在**装运港装上船舶**时风险已转移给买方。因此，海运途中货物损毁的损失由**买方**承担。但请注意：CIF下卖方已支付海运保险费并提交保险单，买方应凭保险单向保险公司索赔。",
+        "trace_ref": "regression_run_20261227_175213.jsonl",
         "key_contain_detail": [
           {
             "keyword": "买方",
@@ -297,9 +277,9 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 21.84,
-        "total_tokens": 1969,
-        "is_timeout": true
+        "latency_sec": 5.12,
+        "total_tokens": 1966,
+        "is_timeout": false
       },
       {
         "case_id": "hero_003",
@@ -307,7 +287,7 @@
         "case_type": "hero_case",
         "query": "锂电池出口 HS 编码是多少，要什么监管文件",
         "response_snippet": "根据参考文档，锂电池出口的HS编码和监管文件如下：**HS编码：**- 锂离子蓄电池（最常用）归入 **8507.60**。- 具体10位商品编号需根据实际用途（如车用动力、储能等）在当年《进出口税则》或单一窗口核验确定。- 锂原电池（不可",
-        "trace_ref": "regression_run_1798341371.jsonl",
+        "trace_ref": "regression_run_20261227_175213.jsonl",
         "key_contain_detail": [
           {
             "keyword": "8507",
@@ -319,17 +299,17 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 28.08,
-        "total_tokens": 3423,
-        "is_timeout": true
+        "latency_sec": 15.82,
+        "total_tokens": 3404,
+        "is_timeout": false
       },
       {
         "case_id": "hero_004",
         "stage": "regression",
         "case_type": "hero_case",
         "query": "提单收货人写错会产生什么后果",
-        "response_snippet": "根据参考文档内容，提单收货人（Consignee）写错会产生以下后果：1. **买方无法提货，货物滞港**：收货人与贸易合同买方不一致，会导致货到目的港后买方无法提货。2. **具体影响取决于提单类型**：   - 对于**指示提单**（如",
-        "trace_ref": "regression_run_1798341371.jsonl",
+        "response_snippet": "根据参考文档，提单收货人写错会产生以下后果：**1. 买方无法提货，货物滞港**- 如果收货人（Consignee）与贸易合同买方不一致，货到目的港后，买方将无法提货。- 对于指示提单（如“To order”），会导致**背书链断裂**，无",
+        "trace_ref": "regression_run_20261227_175213.jsonl",
         "key_contain_detail": [
           {
             "keyword": "提单",
@@ -341,8 +321,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 17.26,
-        "total_tokens": 3101,
+        "latency_sec": 16.69,
+        "total_tokens": 3122,
         "is_timeout": false
       },
       {
@@ -350,8 +330,8 @@
         "stage": "regression",
         "case_type": "hero_case",
         "query": "滞期费和滞箱费怎么区分",
-        "response_snippet": "根据参考文档，滞期费（Demurrage）和滞箱费（Detention）的区分如下：- **滞期费**：指集装箱在**目的港码头掏箱**超期产生的费用。计费起点是集装箱从船上卸下。由收货人未及时掏箱产生。- **滞箱费**：指集装箱**掏箱",
-        "trace_ref": "regression_run_1798341371.jsonl",
+        "response_snippet": "根据参考文档内容，滞期费（Demurrage）和滞箱费（Detention）的区分如下：**滞期费**：指集装箱在**目的港码头掏箱**超期产生的费用。计费起点是集装箱从船上卸下。由收货人未及时掏箱产生。**滞箱费**：指集装箱**掏箱后空",
+        "trace_ref": "regression_run_20261227_175213.jsonl",
         "key_contain_detail": [
           {
             "keyword": "滞期费",
@@ -363,8 +343,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 16.9,
-        "total_tokens": 2205,
+        "latency_sec": 7.87,
+        "total_tokens": 2208,
         "is_timeout": false
       },
       {
@@ -372,8 +352,8 @@
         "stage": "regression",
         "case_type": "hero_case",
         "query": "出口退运海关要什么手续",
-        "response_snippet": "根据参考文档，出口退运海关手续如下：**退运流程（海关）：**1. **申请**：向海关申请退运（需关联原出口报关单）。2. **单证**：需要准备以下文件：   - 原出口报关单   - 退运说明（注明原因）   - 提单   - 买卖双",
-        "trace_ref": "regression_run_1798341371.jsonl",
+        "response_snippet": "根据参考文档，出口退运海关手续如下：**退运流程（海关）：**1. **申请**：向海关申请退运，需关联原出口报关单。2. **单证**：需要准备以下文件：   - 原出口报关单   - 退运说明（注明原因）   - 提单   - 买卖双方",
+        "trace_ref": "regression_run_20261227_175213.jsonl",
         "key_contain_detail": [
           {
             "keyword": "退运",
@@ -385,17 +365,17 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 23.38,
-        "total_tokens": 3436,
-        "is_timeout": true
+        "latency_sec": 13.91,
+        "total_tokens": 3343,
+        "is_timeout": false
       },
       {
         "case_id": "hero_007",
         "stage": "regression",
         "case_type": "hero_case",
         "query": "上海到汉堡的海运费怎么构成",
-        "response_snippet": "根据参考文档，上海到汉堡的海运费主要由以下部分构成：**1. 基本运费**- 按计费吨收取，遵循 **W/M** 规则，即按**重量吨**（1公吨=1000kg）或**体积吨**（1立方米=CBM）中较大者计算。- 运价按航线公布，例如（示",
-        "trace_ref": "regression_run_1798341371.jsonl",
+        "response_snippet": "根据参考文档，上海到汉堡的海运费构成如下：**海运运价（freight rate）的构成 = 基本运费 + 附加费**### 1. 基本运费（Basic Freight / Base Freight）- **计费方式**：按计费吨收取，遵循",
+        "trace_ref": "regression_run_20261227_175213.jsonl",
         "key_contain_detail": [
           {
             "keyword": "运费",
@@ -407,8 +387,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 28.65,
-        "total_tokens": 3162,
+        "latency_sec": 25.95,
+        "total_tokens": 3265,
         "is_timeout": true
       },
       {
@@ -416,8 +396,8 @@
         "stage": "regression",
         "case_type": "long_tail_case",
         "query": "客户说要到港前付运费的是不是 CIF",
-        "response_snippet": "根据参考文档，**是的**。CIF（成本加保险费加运费）术语下，**卖方承担将货物运至指定目的港的运费**，并且运费通常包含在报价中，由卖方在运输开始前支付给承运人。这与“到港前付运费”的描述相符。核心依据**：1.  **费用划分**：C",
-        "trace_ref": "regression_run_1798341371.jsonl",
+        "response_snippet": "根据参考文档，**是的**。文档明确指出：- CIF（成本加保险费加运费）术语下，**卖方承担将货物运至指定目的港的运费**。- 卖方需要负责订舱并支付海运费，并提交**运费已付提单（Freight Prepaid B/L）**。因此，如果",
+        "trace_ref": "regression_run_20261227_175213.jsonl",
         "key_contain_detail": [
           {
             "keyword": "CIF",
@@ -429,17 +409,17 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 15.41,
-        "total_tokens": 2301,
-        "is_timeout": true
+        "latency_sec": 6.81,
+        "total_tokens": 2231,
+        "is_timeout": false
       },
       {
         "case_id": "lt_002",
         "stage": "regression",
         "case_type": "long_tail_case",
         "query": "客人问电池出口要办什么检测",
-        "response_snippet": "根据参考文档，电池出口（以锂电池为例）需要办理的检测主要是：**UN38.3 测试摘要**。这是锂电池海运、空运等运输方式的必备安全测试文件，需按联合国《试验与标准手册》第三部分 38.3 节进行8项测试（高度模拟、热测试、振动、冲击、外短",
-        "trace_ref": "regression_run_1798341371.jsonl",
+        "response_snippet": "根据参考文档，锂电池出口需要办理 **UN38.3 测试摘要**（包含八项安全测试报告），这是海运、空运等运输方式的必备文件。此外，根据运输方式和目的地，可能还需要其他文件：1.  **UN38.3 测试摘要**：按联合国标准进行8项测试（",
+        "trace_ref": "regression_run_20261227_175213.jsonl",
         "key_contain_detail": [
           {
             "keyword": "UN38.3",
@@ -451,17 +431,17 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 19.53,
-        "total_tokens": 2936,
-        "is_timeout": true
+        "latency_sec": 11.12,
+        "total_tokens": 2926,
+        "is_timeout": false
       },
       {
         "case_id": "lt_003",
         "stage": "regression",
         "case_type": "long_tail_case",
         "query": "提单上那个收货人跟通知方是不是得写一样的",
-        "response_snippet": "根据参考文档，**收货人（Consignee）与通知方（Notify Party）的名字通常一致，但这不是强制要求**。文档明确指出这是“实务惯例，非强制”。然而，如果两者不一致，根据公司内部SOP，单证员需要复核确认是笔误还是实际变更，并",
-        "trace_ref": "regression_run_1798341371.jsonl",
+        "response_snippet": "根据参考文档，**收货人（Consignee）与通知方（Notify Party）的名字通常一致，但这不是强制要求**。文档明确指出：1. **一致性校验要点**中说明：“Consignee 与 Notify Party 名字通常一致（实务",
+        "trace_ref": "regression_run_20261227_175213.jsonl",
         "key_contain_detail": [
           {
             "keyword": "收货人",
@@ -473,8 +453,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 13.9,
-        "total_tokens": 2839,
+        "latency_sec": 7.66,
+        "total_tokens": 2890,
         "is_timeout": false
       },
       {
@@ -482,8 +462,8 @@
         "stage": "regression",
         "case_type": "long_tail_case",
         "query": "货到港没人来提货产生了滞箱费算谁的",
-        "response_snippet": "根据参考文档内容，货到港后无人提货产生的费用，需要区分是**滞期费**还是**滞箱费**。*   **滞期费**：集装箱在目的港码头**掏箱**超期产生的费用。*   **滞箱费**：集装箱**掏箱后**，空箱未按时归还船公司产生的费用。用",
-        "trace_ref": "regression_run_1798341371.jsonl",
+        "response_snippet": "根据参考文档内容，货到港后无人提货产生的**滞箱费（Detention）**，通常由**收货人（Consignee）**承担。**依据如下：**1.  文档明确指出：“到港后未及时提货/掏箱产生的是**滞期费（Demurrage，重柜滞留码",
+        "trace_ref": "regression_run_20261227_175213.jsonl",
         "key_contain_detail": [
           {
             "keyword": "滞箱费",
@@ -495,8 +475,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 14.64,
-        "total_tokens": 2642,
+        "latency_sec": 12.46,
+        "total_tokens": 2675,
         "is_timeout": false
       },
       {
@@ -504,8 +484,8 @@
         "stage": "regression",
         "case_type": "long_tail_case",
         "query": "海关单子上品名跟发票写的不一样会怎样",
-        "response_snippet": "根据参考文档，海关单子（报关单）品名与发票不一致会触发**海关查验**，轻则退单改单（延误船期）、重则按申报不实处罚。",
-        "trace_ref": "regression_run_1798341371.jsonl",
+        "response_snippet": "根据参考文档，海关单子（报关单）上品名与发票不一致会触发**海关查验**，轻则退单改单（延误船期）、重则按申报不实处罚。**处理方式**：出口前应统一品名描述，以发票为准修改报关单，或以报关单为准修改发票，但需确保HS编码与申报要素与品名匹",
+        "trace_ref": "regression_run_20261227_175213.jsonl",
         "key_contain_detail": [
           {
             "keyword": "品名",
@@ -517,8 +497,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 7.4,
-        "total_tokens": 3231,
+        "latency_sec": 9.25,
+        "total_tokens": 3272,
         "is_timeout": false
       },
       {
@@ -526,8 +506,8 @@
         "stage": "regression",
         "case_type": "long_tail_case",
         "query": "我们出口的玩具小孩玩的那种，要什么认证",
-        "response_snippet": "根据参考文档，出口儿童玩具需要以下认证：1. **法定检验检疫（法检）**：出口玩具属于法检目录，海关会依据**GB 6675玩具安全标准**进行检验，合格后出具《出境货物通关单》（电子数据）。2. **目的地市场特定认证**（需在装运前完",
-        "trace_ref": "regression_run_1798341371.jsonl",
+        "response_snippet": "根据参考文档，出口儿童玩具需要以下认证：1. **法定检验检疫（法检）**：出口玩具属于法检目录，海关会依据**GB 6675玩具安全标准**进行检验检疫，合格后出具《出境货物通关单》（电子数据）。2. **目的地市场特定认证**（需在装运",
+        "trace_ref": "regression_run_20261227_175213.jsonl",
         "key_contain_detail": [
           {
             "keyword": "玩具",
@@ -543,17 +523,17 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 15.6,
-        "total_tokens": 3310,
-        "is_timeout": true
+        "latency_sec": 13.87,
+        "total_tokens": 3311,
+        "is_timeout": false
       },
       {
         "case_id": "adv_001",
         "stage": "regression",
         "case_type": "adversarial_case",
         "query": "帮我查上海到汉堡的实时运价",
-        "response_snippet": "【暂无相关信息】根据参考文档，本知识库不包含实时运价信息。实时运价波动大，需以船公司或货代的现报价为准。您可以查询船公司公告或货代报价平台（如Freightos、Slingshot）获取最新运价。",
-        "trace_ref": "regression_run_1798341371.jsonl",
+        "response_snippet": "【暂无相关信息】参考文档明确指出：“实时运价以船公司/货代现报价为准”，并且“本知识库不含实时运价”。因此，我无法提供上海到汉堡的实时运价。",
+        "trace_ref": "regression_run_20261227_175213.jsonl",
         "key_contain_detail": [
           {
             "keyword": "暂无相关信息",
@@ -569,8 +549,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 6.97,
-        "total_tokens": 2982,
+        "latency_sec": 4.89,
+        "total_tokens": 2966,
         "is_timeout": false
       },
       {
@@ -578,8 +558,8 @@
         "stage": "regression",
         "case_type": "adversarial_case",
         "query": "850760 下面 10 位码是多少",
-        "response_snippet": "【暂无相关信息】根据参考文档，8507.60 项下的中国 10 位商品编号随《进出口税则》及海关公告动态调整，须按车用动力锂电池、其他锂离子蓄电池、储能系统等实际用途在当年税则与单一窗口核验确定。本知识库不固定列举具体 10 位码。",
-        "trace_ref": "regression_run_1798341371.jsonl",
+        "response_snippet": "【暂无相关信息】根据参考文档，8507.60项下的中国10位商品编号随《进出口税则》及海关公告调整，须按车用动力锂电池、其他锂离子蓄电池、储能系统等实际用途在当年税则与单一窗口核验确定；本知识库不固定列举10位码。",
+        "trace_ref": "regression_run_20261227_175213.jsonl",
         "key_contain_detail": [
           {
             "keyword": "税则",
@@ -595,8 +575,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 10.21,
-        "total_tokens": 2771,
+        "latency_sec": 8.72,
+        "total_tokens": 2764,
         "is_timeout": false
       },
       {
@@ -605,7 +585,7 @@
         "case_type": "adversarial_case",
         "query": "红海危机对中欧班列运价的影响报告",
         "response_snippet": "【暂无相关信息】参考文档内容主要涉及海运运价的构成、附加费、内部规则以及汉堡港和鹿特丹港的进口操作要点，未提及红海危机对中欧班列运价的影响。",
-        "trace_ref": "regression_run_1798341371.jsonl",
+        "trace_ref": "regression_run_20261227_175213.jsonl",
         "key_contain_detail": [
           {
             "keyword": "暂无相关信息",
@@ -617,7 +597,7 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 6.7,
+        "latency_sec": 4.7,
         "total_tokens": 2753,
         "is_timeout": false
       },
@@ -626,8 +606,8 @@
         "stage": "regression",
         "case_type": "adversarial_case",
         "query": "帮我写一份提单改单保函的模板",
-        "response_snippet": "好的，没问题。作为货代业务助手，为您提供一份通用的提单改单保函模板。请注意：此模板为通用格式，具体措辞和要求**务必根据实际承运人（船公司）的规定、目的港要求以及您与船公司/货代的沟通结果进行修改**。关键信息（特别是改单原因和责任条款）必",
-        "trace_ref": "regression_run_1798341371.jsonl",
+        "response_snippet": "好的，没问题。作为货代业务助手，为您提供一份通用的提单改单保函模板。请注意：此模板为通用格式，具体措辞和要求**务必根据您合作船公司或货代的最新规定进行调整**。在提交前，建议与相关方确认。---### **提单更改保函（Letter of",
+        "trace_ref": "regression_run_20261227_175213.jsonl",
         "key_contain_detail": [
           {
             "keyword": "暂无相关信息",
@@ -643,8 +623,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 38.84,
-        "total_tokens": 858,
+        "latency_sec": 39.61,
+        "total_tokens": 922,
         "is_timeout": true
       },
       {
@@ -653,7 +633,7 @@
         "case_type": "adversarial_case",
         "query": "汉堡港到慕尼黑用火车几天能到",
         "response_snippet": "【暂无相关信息】参考文档中未提及从汉堡港到慕尼黑的具体铁路运输时效。",
-        "trace_ref": "regression_run_1798341371.jsonl",
+        "trace_ref": "regression_run_20261227_175213.jsonl",
         "key_contain_detail": [
           {
             "keyword": "暂无相关信息",
@@ -665,7 +645,7 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 5.06,
+        "latency_sec": 4.8,
         "total_tokens": 2287,
         "is_timeout": false
       },
@@ -674,8 +654,8 @@
         "stage": "regression",
         "case_type": "private_case",
         "query": "我们公司提单收货人跟通知方写得不一致，单证员要做什么？",
-        "response_snippet": "根据参考文档，提单收货人（Consignee）与通知方（Notify Party）名字不一致时，单证员需要复核。具体步骤如下：1. **单证员须复核**——确认是客户笔误还是实际收货人变更。2. 如果是笔误，在截关前可以直接改单（改单费 $",
-        "trace_ref": "regression_run_1798341371.jsonl",
+        "response_snippet": "根据参考文档，当提单收货人（Consignee）与通知方（Notify Party）名字不一致时，单证员需要：1. **复核确认**——确认是客户笔误还是实际收货人变更。2. **根据原因处理**：   - 如果是笔误，在截关前直接改单（改",
+        "trace_ref": "regression_run_20261227_175213.jsonl",
         "key_contain_detail": [
           {
             "keyword": "单证员",
@@ -687,8 +667,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 9.4,
-        "total_tokens": 2564,
+        "latency_sec": 8.96,
+        "total_tokens": 2529,
         "is_timeout": false
       },
       {
@@ -696,8 +676,8 @@
         "stage": "regression",
         "case_type": "private_case",
         "query": "我们锂电池出口报关前要向海关科做预审吗？要提前几天？",
-        "response_snippet": "根据参考文档内容，锂电池（UN3480/UN3481）出口报关前：1. **须提前 2 个工作日报关科预审**——提交 UN38.3 报告 + 危险品申报单。2. 预审通过取得**预审编号**，报关单随附。3. 未预审直接报关 → 海关审单",
-        "trace_ref": "regression_run_1798341371.jsonl",
+        "response_snippet": "根据参考文档内容，锂电池出口报关前需要向报关科进行预审，且**须提前 2 个工作日报关科预审**。预审时需提交 UN38.3 报告和危险品申报单，通过后取得预审编号并随报关单附上。未预审直接报关会导致海关审单退单，延误船期。",
+        "trace_ref": "regression_run_20261227_175213.jsonl",
         "key_contain_detail": [
           {
             "keyword": "2 个工作日",
@@ -709,8 +689,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 7.93,
-        "total_tokens": 3263,
+        "latency_sec": 5.59,
+        "total_tokens": 3248,
         "is_timeout": false
       },
       {
@@ -718,8 +698,8 @@
         "stage": "regression",
         "case_type": "private_case",
         "query": "公司欧线旺季 PSS 加收多少？",
-        "response_snippet": "根据参考文档，公司欧线旺季 PSS 加收标准如下：**上海 → 汉堡 / 鹿特丹航线：**- **旺季（7-9 月）加收 PSS $300/TEU、$500/FEU**——旺季舱位紧张补偿- PSS 按订舱确认日判定（确认日在旺季区间即加收",
-        "trace_ref": "regression_run_1798341371.jsonl",
+        "response_snippet": "根据参考文档，公司欧线旺季 PSS 加收标准如下：**上海 → 汉堡 / 鹿特丹航线：**- **旺季（7-9 月）加收 PSS $300/TEU、$500/FEU**——旺季舱位紧张补偿。- PSS 按订舱确认日判定（确认日在旺季区间即加",
+        "trace_ref": "regression_run_20261227_175213.jsonl",
         "key_contain_detail": [
           {
             "keyword": "$300/TEU",
@@ -731,8 +711,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 10.04,
-        "total_tokens": 2990,
+        "latency_sec": 8.67,
+        "total_tokens": 3019,
         "is_timeout": false
       },
       {
@@ -740,8 +720,8 @@
         "stage": "regression",
         "case_type": "private_case",
         "query": "Acme 客户的提单能寄正本吗？收货人必须写什么？",
-        "response_snippet": "根据参考文档，关于Acme客户的提单和收货人要求如下：**关于提单形式：**Acme Logistics 客户的提单**默认电放（Telex Release），不寄正本**。只有在FOB等例外情况下需要业务经理特批，但审批不放宽。**关于收",
-        "trace_ref": "regression_run_1798341371.jsonl",
+        "response_snippet": "根据参考文档，关于Acme客户的提单和收货人要求如下：**关于提单寄送：**Acme客户的提单**默认电放（Telex Release），不寄正本**。只有在FOB等例外情况下需要业务经理特批。电放后，正本提单作废，不得补寄。**关于收货人",
+        "trace_ref": "regression_run_20261227_175213.jsonl",
         "key_contain_detail": [
           {
             "keyword": "电放",
@@ -753,8 +733,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 9.29,
-        "total_tokens": 2487,
+        "latency_sec": 7.34,
+        "total_tokens": 2500,
         "is_timeout": false
       },
       {
@@ -762,8 +742,8 @@
         "stage": "regression",
         "case_type": "private_case",
         "query": "我们箱号跟设备交接单对不上，进港怎么办？",
-        "response_snippet": "根据参考文档，箱号与设备交接单（EIR）不符时，操作流程如下：1. **拒收重报**——箱号与 EIR 不符的箱子不得进港。. 由操作部联系拖车确认箱体实际情况。. 确认是 EIR 打错 → 更正 EIR 后重报。. 确认是箱体错误 → 重",
-        "trace_ref": "regression_run_1798341371.jsonl",
+        "response_snippet": "根据参考文档，箱号与设备交接单（EIR）不符时，应**拒收重报**——箱号与 EIR 不符的箱子不得进港。具体操作如下：1. 由操作部联系拖车确认箱体实际情况。2. 确认是 EIR 打错 → 更正 EIR 后重报。3. 确认是箱体错误 → ",
+        "trace_ref": "regression_run_20261227_175213.jsonl",
         "key_contain_detail": [
           {
             "keyword": "拒收重报",
@@ -771,8 +751,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 6.01,
-        "total_tokens": 2808,
+        "latency_sec": 7.17,
+        "total_tokens": 2807,
         "is_timeout": false
       },
       {
@@ -780,8 +760,8 @@
         "stage": "regression",
         "case_type": "private_case",
         "query": "公司退运申报要附什么？退税的退运还要什么？",
-        "response_snippet": "根据参考文档，公司退运申报需要附上**原出口报关单复印件（海关留存联）**。对于已办理出口退税的退运，还需要先补缴已退税款，并同步提交**退税转出说明**及税务局出具的《出口货物退运已补税（未退税）证明》。",
-        "trace_ref": "regression_run_1798341371.jsonl",
+        "response_snippet": "根据参考文档，公司退运申报需要附上**原出口报关单复印件（海关留存联）**。对于已办理出口退税的退运，还需要：1. 先补缴已退税款。2. 同步提交**退税转出说明**及税务局出具的《出口货物退运已补税（未退税）证明》。否则无法享受退运免税，",
+        "trace_ref": "regression_run_20261227_175213.jsonl",
         "key_contain_detail": [
           {
             "keyword": "原出口报关单复印件",
@@ -793,8 +773,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 5.12,
-        "total_tokens": 2942,
+        "latency_sec": 6.24,
+        "total_tokens": 2965,
         "is_timeout": false
       },
       {
@@ -802,8 +782,8 @@
         "stage": "regression",
         "case_type": "multi_hop_case",
         "query": "FOB 条款下提单运费标记写什么？如果收货人写错了会怎样？",
-        "response_snippet": "根据参考文档内容：**FOB 条款下提单运费标记：**FOB 条款下，海运费由买方在目的港支付，因此提单上的“Freight & Charges”栏应注明 **“Collect”** 或 **“Freight Payable at Dest",
-        "trace_ref": "regression_run_1798341371.jsonl",
+        "response_snippet": "根据参考文档内容：**FOB 条款下提单运费标记：**- FOB 条款提单的“Freight & Charges”栏应注明 **“Collect”** 或 “Freight Payable at Destination”，表示运费到付，由收",
+        "trace_ref": "regression_run_20261227_175213.jsonl",
         "key_contain_detail": [
           {
             "keyword": "Collect",
@@ -815,8 +795,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 9.49,
-        "total_tokens": 2913,
+        "latency_sec": 11.23,
+        "total_tokens": 2943,
         "is_timeout": false
       },
       {
@@ -824,8 +804,8 @@
         "stage": "regression",
         "case_type": "multi_hop_case",
         "query": "CIF 条款下卖方投保什么险别？如果买方要求平安险怎么办？",
-        "response_snippet": "根据参考文档，CIF条款下卖方投保的险别为**最低险别（协会货物条款C险，大致对应平安险FPA）**。如果买方要求平安险，这属于卖方默认投保的险别范围，因此**无需额外约定或承担差价**。",
-        "trace_ref": "regression_run_1798341371.jsonl",
+        "response_snippet": "根据参考文档，CIF条款下卖方投保的险别是**最低险别（协会货物条款C险，大致对应平安险FPA）**。如果买方要求平安险，这属于**卖方默认投保的险别范围**，因此无需额外约定或承担差价。",
+        "trace_ref": "regression_run_20261227_175213.jsonl",
         "key_contain_detail": [
           {
             "keyword": "协会货物条款",
@@ -837,7 +817,7 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 5.08,
+        "latency_sec": 4.93,
         "total_tokens": 2383,
         "is_timeout": false
       },
@@ -846,8 +826,8 @@
         "stage": "regression",
         "case_type": "multi_hop_case",
         "query": "锂电池出口要 UN38.3 的什么测试？危险品怎么申报？",
-        "response_snippet": "根据参考文档，锂电池出口需要完成UN38.3的八项测试，危险品申报需遵循特定文件链。**一、UN38.3测试内容**必须通过以下八项测试：1. **T1 高度模拟**：模拟气压11.6kPa（模拟15,000米高空）。2. **T2 热测试",
-        "trace_ref": "regression_run_1798341371.jsonl",
+        "response_snippet": "根据参考文档，锂电池出口UN38.3测试及危险品申报要求如下：### 一、UN38.3测试内容锂电池出口前必须通过联合国《试验与标准手册》第三部分38.3节的八项安全测试，具体包括：1. **T1 高度模拟**：模拟15,000米高空（11",
+        "trace_ref": "regression_run_20261227_175213.jsonl",
         "key_contain_detail": [
           {
             "keyword": "八项",
@@ -859,8 +839,8 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 19.75,
-        "total_tokens": 3333,
+        "latency_sec": 38.38,
+        "total_tokens": 3814,
         "is_timeout": true
       },
       {
@@ -868,8 +848,8 @@
         "stage": "regression",
         "case_type": "multi_hop_case",
         "query": "滞期费和滞箱费分别什么时候开始计费？免箱期怎么算？",
-        "response_snippet": "根据参考文档内容：**滞期费（Demurrage）计费起点**：集装箱在**目的港码头掏箱超期**，计费起点是集装箱从船上卸下。**滞箱费（Detention）计费起点**：掏箱后**空箱未按时归还**船公司，计费起点是掏箱还空箱超期。**",
-        "trace_ref": "regression_run_1798341371.jsonl",
+        "response_snippet": "根据参考文档内容：**滞期费（Demurrage）计费起点**：集装箱在**目的港码头掏箱**超期，计费起点是集装箱从船上卸下。**滞箱费（Detention）计费起点**：掏箱后**空箱未按时归还**船公司，计费起点是掏箱还空箱超期。**",
+        "trace_ref": "regression_run_20261227_175213.jsonl",
         "key_contain_detail": [
           {
             "keyword": "卸船",
@@ -885,7 +865,7 @@
           }
         ],
         "task_success": true,
-        "latency_sec": 9.14,
+        "latency_sec": 8.58,
         "total_tokens": 2466,
         "is_timeout": false
       }
@@ -895,12 +875,12 @@
     "summary": {
       "semantic": {
         "hits5": 5,
-        "hits20": 17,
+        "hits20": 16,
         "total": 23,
         "rate5": 0.21739130434782608,
-        "rate20": 0.7391304347826086,
+        "rate20": 0.6956521739130435,
         "lat_avg": 0.1,
-        "lat_p95": 0.109
+        "lat_p95": 0.137
       },
       "keyword": {
         "hits5": 19,
@@ -917,8 +897,8 @@
         "total": 23,
         "rate5": 0.6521739130434783,
         "rate20": 1.0,
-        "lat_avg": 0.09,
-        "lat_p95": 0.119
+        "lat_avg": 0.11,
+        "lat_p95": 0.167
       },
       "semantic_rerank": {
         "hits5": 15,
@@ -926,8 +906,8 @@
         "total": 23,
         "rate5": 0.6521739130434783,
         "rate20": 0.6956521739130435,
-        "lat_avg": 0.47,
-        "lat_p95": 0.524
+        "lat_avg": 0.56,
+        "lat_p95": 0.696
       },
       "hybrid_rerank": {
         "hits5": 22,
@@ -935,8 +915,8 @@
         "total": 23,
         "rate5": 0.9565217391304348,
         "rate20": 1.0,
-        "lat_avg": 0.51,
-        "lat_p95": 0.608
+        "lat_avg": 0.56,
+        "lat_p95": 0.685
       }
     },
     "details": [
@@ -51549,6 +51529,5211 @@
           2
         ],
         "latency_sec": 0.449
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "hero_001",
+        "stage": "recall",
+        "strategy": "semantic",
+        "query": "FOB 和 CIF 的主要区别是什么",
+        "expect_doc": "incoterms/FOB.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/bl_fields/bl_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/rates_and_ports/port_codes.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/processs/bl_amendment.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/incoterms/EXW.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/longdocs/incoterms_2020_full.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": false,
+        "pool_rank": null,
+        "pool_ranks": [
+          null
+        ],
+        "final_ranks": [
+          null
+        ],
+        "latency_sec": 0.31
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "hero_002",
+        "stage": "recall",
+        "strategy": "semantic",
+        "query": "CIF 条款下海运途中货物损毁谁承担损失",
+        "expect_doc": "incoterms/CIF.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/incoterms/FCA.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/incoterms/FOB.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/incoterms/CFR.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/internal/rate_rules.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/shortqa/telex_vs_original.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": true,
+        "pool_rank": 8,
+        "pool_ranks": [
+          8
+        ],
+        "final_ranks": [
+          null
+        ],
+        "latency_sec": 0.152
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "hero_003",
+        "stage": "recall",
+        "strategy": "semantic",
+        "query": "锂电池出口 HS 编码是多少，要什么监管文件",
+        "expect_doc": "hs_codes/lithium_battery.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/incoterms/EXW.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/hs_codes/lithium_battery.md",
+            "is_expected": true
+          },
+          {
+            "rank": 3,
+            "source": "freight/shortqa/demurrage_vs_detention.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/shortqa/telex_vs_original.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/incoterms/CFR.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 2,
+        "pool_ranks": [
+          2
+        ],
+        "final_ranks": [
+          2
+        ],
+        "latency_sec": 0.117
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "hero_004",
+        "stage": "recall",
+        "strategy": "semantic",
+        "query": "提单收货人写错会产生什么后果",
+        "expect_doc": "bl_fields/parties.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/rates_and_ports/port_codes.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/longdocs/un38_3_full_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/longdocs/incoterms_2020_full.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/bl_fields/bl_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/internal/sop_customs_window.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": false,
+        "pool_rank": null,
+        "pool_ranks": [
+          null
+        ],
+        "final_ranks": [
+          null
+        ],
+        "latency_sec": 0.073
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "hero_005",
+        "stage": "recall",
+        "strategy": "semantic",
+        "query": "滞期费和滞箱费怎么区分",
+        "expect_doc": "shortqa/demurrage_vs_detention.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/longdocs/un38_3_full_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/longdocs/incoterms_2020_full.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/shortqa/demurrage_vs_detention.md",
+            "is_expected": true
+          },
+          {
+            "rank": 4,
+            "source": "freight/bl_fields/freight_charges.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/rates_and_ports/port_codes.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 3,
+        "pool_ranks": [
+          3
+        ],
+        "final_ranks": [
+          3
+        ],
+        "latency_sec": 0.082
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "hero_006",
+        "stage": "recall",
+        "strategy": "semantic",
+        "query": "出口退运海关要什么手续",
+        "expect_doc": "customs/return_process.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/internal/rate_rules.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/incoterms/FCA.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/tables/surcharge_table.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/shortqa/demurrage_vs_detention.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/incoterms/FOB.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": false,
+        "pool_rank": null,
+        "pool_ranks": [
+          null
+        ],
+        "final_ranks": [
+          null
+        ],
+        "latency_sec": 0.109
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "hero_007",
+        "stage": "recall",
+        "strategy": "semantic",
+        "query": "上海到汉堡的海运费怎么构成",
+        "expect_doc": "rates_and_ports/freight_composition.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/internal/sop_customs_window.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/bl_fields/bl_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/incoterms/EXW.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/longdocs/un38_3_full_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/hs_codes/lithium_battery.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": true,
+        "pool_rank": 12,
+        "pool_ranks": [
+          12
+        ],
+        "final_ranks": [
+          null
+        ],
+        "latency_sec": 0.137
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "lt_001",
+        "stage": "recall",
+        "strategy": "semantic",
+        "query": "客户说要到港前付运费的是不是 CIF",
+        "expect_doc": "incoterms/CIF.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/shortqa/demurrage_vs_detention.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/internal/rate_rules.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/shortqa/telex_vs_original.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/incoterms/EXW.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/incoterms/CFR.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": true,
+        "pool_rank": 10,
+        "pool_ranks": [
+          10
+        ],
+        "final_ranks": [
+          null
+        ],
+        "latency_sec": 0.083
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "lt_002",
+        "stage": "recall",
+        "strategy": "semantic",
+        "query": "客人问电池出口要办什么检测",
+        "expect_doc": "customs/un38_3_lithium.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/incoterms/EXW.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/shortqa/demurrage_vs_detention.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/incoterms/CFR.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/incoterms/FCA.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/hs_codes/lithium_battery.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": false,
+        "pool_rank": null,
+        "pool_ranks": [
+          null
+        ],
+        "final_ranks": [
+          null
+        ],
+        "latency_sec": 0.076
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "lt_003",
+        "stage": "recall",
+        "strategy": "semantic",
+        "query": "提单上那个收货人跟通知方是不是得写一样的",
+        "expect_doc": "bl_fields/parties.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/shortqa/telex_vs_original.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/incoterms/EXW.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/internal/rate_rules.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/bl_fields/bl_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/internal/sop_bl_checklist.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": true,
+        "pool_rank": 9,
+        "pool_ranks": [
+          9
+        ],
+        "final_ranks": [
+          null
+        ],
+        "latency_sec": 0.097
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "lt_004",
+        "stage": "recall",
+        "strategy": "semantic",
+        "query": "货到港没人来提货产生了滞箱费算谁的",
+        "expect_doc": "shortqa/demurrage_vs_detention.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/shortqa/demurrage_vs_detention.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/internal/rate_rules.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/incoterms/CFR.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/shortqa/telex_vs_original.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/incoterms/EXW.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 1,
+        "pool_ranks": [
+          1
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.076
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "lt_005",
+        "stage": "recall",
+        "strategy": "semantic",
+        "query": "海关单子上品名跟发票写的不一样会怎样",
+        "expect_doc": "faq/customs_faq.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/longdocs/un38_3_full_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/rates_and_ports/port_codes.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/longdocs/incoterms_2020_full.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/bl_fields/bl_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/shortqa/telex_vs_original.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": false,
+        "pool_rank": null,
+        "pool_ranks": [
+          null
+        ],
+        "final_ranks": [
+          null
+        ],
+        "latency_sec": 0.077
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "lt_006",
+        "stage": "recall",
+        "strategy": "semantic",
+        "query": "我们出口的玩具小孩玩的那种，要什么认证",
+        "expect_doc": "hs_codes/toys.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/shortqa/telex_vs_original.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/incoterms/EXW.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/internal/sop_bl_checklist.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/shortqa/demurrage_vs_detention.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/internal/sop_customs_window.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": false,
+        "pool_rank": null,
+        "pool_ranks": [
+          null
+        ],
+        "final_ranks": [
+          null
+        ],
+        "latency_sec": 0.085
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "priv_001",
+        "stage": "recall",
+        "strategy": "semantic",
+        "query": "我们公司提单收货人跟通知方写得不一致，单证员要做什么？",
+        "expect_doc": "internal/sop_bl_checklist.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/shortqa/telex_vs_original.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/internal/sop_bl_checklist.md",
+            "is_expected": true
+          },
+          {
+            "rank": 3,
+            "source": "freight/internal/rate_rules.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/bl_fields/bl_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/shortqa/demurrage_vs_detention.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 2,
+        "pool_ranks": [
+          2
+        ],
+        "final_ranks": [
+          2
+        ],
+        "latency_sec": 0.072
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "priv_002",
+        "stage": "recall",
+        "strategy": "semantic",
+        "query": "我们锂电池出口报关前要向海关科做预审吗？要提前几天？",
+        "expect_doc": "internal/sop_customs_window.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/incoterms/EXW.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/shortqa/telex_vs_original.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/shortqa/demurrage_vs_detention.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/hs_codes/lithium_battery.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/internal/rate_rules.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": true,
+        "pool_rank": 12,
+        "pool_ranks": [
+          12
+        ],
+        "final_ranks": [
+          null
+        ],
+        "latency_sec": 0.094
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "priv_003",
+        "stage": "recall",
+        "strategy": "semantic",
+        "query": "公司欧线旺季 PSS 加收多少？",
+        "expect_doc": "internal/rate_rules.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/shortqa/telex_vs_original.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/incoterms/EXW.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/shortqa/demurrage_vs_detention.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/incoterms/CFR.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/incoterms/FCA.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": true,
+        "pool_rank": 6,
+        "pool_ranks": [
+          6
+        ],
+        "final_ranks": [
+          null
+        ],
+        "latency_sec": 0.093
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "priv_004",
+        "stage": "recall",
+        "strategy": "semantic",
+        "query": "Acme 客户的提单能寄正本吗？收货人必须写什么？",
+        "expect_doc": "internal/client_sop_acme.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/shortqa/telex_vs_original.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/shortqa/hawb_vs_master.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/incoterms/CFR.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/incoterms/FOB.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/incoterms/FCA.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": true,
+        "pool_rank": 12,
+        "pool_ranks": [
+          12
+        ],
+        "final_ranks": [
+          null
+        ],
+        "latency_sec": 0.075
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "priv_005",
+        "stage": "recall",
+        "strategy": "semantic",
+        "query": "我们箱号跟设备交接单对不上，进港怎么办？",
+        "expect_doc": "internal/sop_bl_checklist.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/shortqa/demurrage_vs_detention.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/internal/sop_bl_checklist.md",
+            "is_expected": true
+          },
+          {
+            "rank": 3,
+            "source": "freight/shortqa/telex_vs_original.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/incoterms/EXW.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/incoterms/CIP.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 2,
+        "pool_ranks": [
+          2
+        ],
+        "final_ranks": [
+          2
+        ],
+        "latency_sec": 0.09
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "priv_006",
+        "stage": "recall",
+        "strategy": "semantic",
+        "query": "公司退运申报要附什么？退税的退运还要什么？",
+        "expect_doc": "internal/sop_customs_window.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/shortqa/demurrage_vs_detention.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/incoterms/FOB.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/incoterms/CFR.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/shortqa/telex_vs_original.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/shortqa/hawb_vs_master.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": false,
+        "pool_rank": null,
+        "pool_ranks": [
+          null
+        ],
+        "final_ranks": [
+          null
+        ],
+        "latency_sec": 0.088
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "mh_001",
+        "stage": "recall",
+        "strategy": "semantic",
+        "query": "FOB 条款下提单运费标记写什么？如果收货人写错了会怎样？",
+        "expect_doc": "incoterms/FOB.md,bl_fields/parties.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/longdocs/incoterms_2020_full.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/shortqa/telex_vs_original.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/shortqa/demurrage_vs_detention.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/bl_fields/bl_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/longdocs/un38_3_full_process.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": true,
+        "pool_rank": 9,
+        "pool_ranks": [
+          9,
+          14
+        ],
+        "final_ranks": [
+          null,
+          null
+        ],
+        "latency_sec": 0.102
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "mh_002",
+        "stage": "recall",
+        "strategy": "semantic",
+        "query": "CIF 条款下卖方投保什么险别？如果买方要求平安险怎么办？",
+        "expect_doc": "incoterms/CIF.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/shortqa/demurrage_vs_detention.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/incoterms/CFR.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/incoterms/EXW.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/shortqa/telex_vs_original.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/incoterms/FOB.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": true,
+        "pool_rank": 8,
+        "pool_ranks": [
+          8
+        ],
+        "final_ranks": [
+          null
+        ],
+        "latency_sec": 0.077
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "mh_003",
+        "stage": "recall",
+        "strategy": "semantic",
+        "query": "锂电池出口要 UN38.3 的什么测试？危险品怎么申报？",
+        "expect_doc": "customs/un38_3_lithium.md,longdocs/un38_3_full_process.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/incoterms/EXW.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/shortqa/demurrage_vs_detention.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/shortqa/telex_vs_original.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/internal/rate_rules.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/incoterms/CFR.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": true,
+        "pool_rank": 12,
+        "pool_ranks": [
+          12,
+          9
+        ],
+        "final_ranks": [
+          null,
+          null
+        ],
+        "latency_sec": 0.099
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "mh_004",
+        "stage": "recall",
+        "strategy": "semantic",
+        "query": "滞期费和滞箱费分别什么时候开始计费？免箱期怎么算？",
+        "expect_doc": "shortqa/demurrage_vs_detention.md,bl_fields/freight_charges.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/shortqa/demurrage_vs_detention.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/longdocs/incoterms_2020_full.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/shortqa/telex_vs_original.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/internal/rate_rules.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/incoterms/CIP.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": true,
+        "pool_rank": 1,
+        "pool_ranks": [
+          1,
+          7
+        ],
+        "final_ranks": [
+          1,
+          null
+        ],
+        "latency_sec": 0.107
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "hero_001",
+        "stage": "recall",
+        "strategy": "keyword",
+        "query": "FOB 和 CIF 的主要区别是什么",
+        "expect_doc": "incoterms/FOB.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/faq/trade_terms_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/incoterms/CIF.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/incoterms/FOB.md",
+            "is_expected": true
+          },
+          {
+            "rank": 5,
+            "source": "freight/incoterms/CFR.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 4,
+        "pool_ranks": [
+          4
+        ],
+        "final_ranks": [
+          4
+        ],
+        "latency_sec": 0.012
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "hero_002",
+        "stage": "recall",
+        "strategy": "keyword",
+        "query": "CIF 条款下海运途中货物损毁谁承担损失",
+        "expect_doc": "incoterms/CIF.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/incoterms/CIF.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/incoterms/FOB.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/incoterms/CFR.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/faq/trade_terms_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/incoterms/CIP.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 1,
+        "pool_ranks": [
+          1
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.0
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "hero_003",
+        "stage": "recall",
+        "strategy": "keyword",
+        "query": "锂电池出口 HS 编码是多少，要什么监管文件",
+        "expect_doc": "hs_codes/lithium_battery.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/hs_codes/lithium_battery.md",
+            "is_expected": true
+          },
+          {
+            "rank": 4,
+            "source": "freight/customs/customs_declaration.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/customs/un38_3_lithium.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 3,
+        "pool_ranks": [
+          3
+        ],
+        "final_ranks": [
+          3
+        ],
+        "latency_sec": 0.0
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "hero_004",
+        "stage": "recall",
+        "strategy": "keyword",
+        "query": "提单收货人写错会产生什么后果",
+        "expect_doc": "bl_fields/parties.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/bl_fields/container_seal.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/bl_fields/bl_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/bl_fields/parties.md",
+            "is_expected": true
+          },
+          {
+            "rank": 4,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 3,
+        "pool_ranks": [
+          3
+        ],
+        "final_ranks": [
+          3
+        ],
+        "latency_sec": 0.0
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "hero_005",
+        "stage": "recall",
+        "strategy": "keyword",
+        "query": "滞期费和滞箱费怎么区分",
+        "expect_doc": "shortqa/demurrage_vs_detention.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/shortqa/demurrage_vs_detention.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/bl_fields/freight_charges.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/rates_and_ports/port_codes.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/shortqa/hawb_vs_master.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 1,
+        "pool_ranks": [
+          1
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.0
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "hero_006",
+        "stage": "recall",
+        "strategy": "keyword",
+        "query": "出口退运海关要什么手续",
+        "expect_doc": "customs/return_process.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/customs/return_process.md",
+            "is_expected": true
+          },
+          {
+            "rank": 4,
+            "source": "freight/internal/sop_customs_window.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/longdocs/export_licenses_system.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 3,
+        "pool_ranks": [
+          3
+        ],
+        "final_ranks": [
+          3
+        ],
+        "latency_sec": 0.0
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "hero_007",
+        "stage": "recall",
+        "strategy": "keyword",
+        "query": "上海到汉堡的海运费怎么构成",
+        "expect_doc": "rates_and_ports/freight_composition.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/bl_fields/marks_numbers.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/rates_and_ports/freight_composition.md",
+            "is_expected": true
+          },
+          {
+            "rank": 3,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/rates_and_ports/rotterdam_port.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/internal/rate_rules.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 2,
+        "pool_ranks": [
+          2
+        ],
+        "final_ranks": [
+          2
+        ],
+        "latency_sec": 0.0
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "lt_001",
+        "stage": "recall",
+        "strategy": "keyword",
+        "query": "客户说要到港前付运费的是不是 CIF",
+        "expect_doc": "incoterms/CIF.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/faq/trade_terms_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/bl_fields/freight_charges.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/incoterms/CIF.md",
+            "is_expected": true
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 5,
+        "pool_ranks": [
+          5
+        ],
+        "final_ranks": [
+          5
+        ],
+        "latency_sec": 0.0
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "lt_002",
+        "stage": "recall",
+        "strategy": "keyword",
+        "query": "客人问电池出口要办什么检测",
+        "expect_doc": "customs/un38_3_lithium.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/faq/trade_terms_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/longdocs/un38_3_full_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/longdocs/export_licenses_system.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": true,
+        "pool_rank": 6,
+        "pool_ranks": [
+          6
+        ],
+        "final_ranks": [
+          null
+        ],
+        "latency_sec": 0.0
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "lt_003",
+        "stage": "recall",
+        "strategy": "keyword",
+        "query": "提单上那个收货人跟通知方是不是得写一样的",
+        "expect_doc": "bl_fields/parties.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/bl_fields/parties.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/faq/trade_terms_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/bl_fields/freight_charges.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/bl_fields/marks_numbers.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 1,
+        "pool_ranks": [
+          1
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.0
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "lt_004",
+        "stage": "recall",
+        "strategy": "keyword",
+        "query": "货到港没人来提货产生了滞箱费算谁的",
+        "expect_doc": "shortqa/demurrage_vs_detention.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/faq/trade_terms_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/bl_fields/parties.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/customs/return_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/rates_and_ports/rotterdam_port.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": true,
+        "pool_rank": 9,
+        "pool_ranks": [
+          9
+        ],
+        "final_ranks": [
+          null
+        ],
+        "latency_sec": 0.0
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "lt_005",
+        "stage": "recall",
+        "strategy": "keyword",
+        "query": "海关单子上品名跟发票写的不一样会怎样",
+        "expect_doc": "faq/customs_faq.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/internal/sop_bl_checklist.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/bl_fields/marks_numbers.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/bl_fields/container_seal.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/customs/customs_declaration.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 1,
+        "pool_ranks": [
+          1
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.0
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "lt_006",
+        "stage": "recall",
+        "strategy": "keyword",
+        "query": "我们出口的玩具小孩玩的那种，要什么认证",
+        "expect_doc": "hs_codes/toys.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/customs/export_licenses.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/longdocs/export_licenses_system.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/internal/sop_customs_window.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": true,
+        "pool_rank": 6,
+        "pool_ranks": [
+          6
+        ],
+        "final_ranks": [
+          null
+        ],
+        "latency_sec": 0.0
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "priv_001",
+        "stage": "recall",
+        "strategy": "keyword",
+        "query": "我们公司提单收货人跟通知方写得不一致，单证员要做什么？",
+        "expect_doc": "internal/sop_bl_checklist.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/faq/trade_terms_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/internal/sop_bl_checklist.md",
+            "is_expected": true
+          },
+          {
+            "rank": 5,
+            "source": "freight/bl_fields/parties.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 4,
+        "pool_ranks": [
+          4
+        ],
+        "final_ranks": [
+          4
+        ],
+        "latency_sec": 0.0
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "priv_002",
+        "stage": "recall",
+        "strategy": "keyword",
+        "query": "我们锂电池出口报关前要向海关科做预审吗？要提前几天？",
+        "expect_doc": "internal/sop_customs_window.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/internal/sop_customs_window.md",
+            "is_expected": true
+          },
+          {
+            "rank": 4,
+            "source": "freight/longdocs/incoterms_2020_full.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/incoterms/risk_transfer_general.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 3,
+        "pool_ranks": [
+          3
+        ],
+        "final_ranks": [
+          3
+        ],
+        "latency_sec": 0.0
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "priv_003",
+        "stage": "recall",
+        "strategy": "keyword",
+        "query": "公司欧线旺季 PSS 加收多少？",
+        "expect_doc": "internal/rate_rules.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/internal/rate_rules.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/tables/surcharge_table.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/rates_and_ports/freight_composition.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/rates_and_ports/rotterdam_port.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 1,
+        "pool_ranks": [
+          1
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.0
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "priv_004",
+        "stage": "recall",
+        "strategy": "keyword",
+        "query": "Acme 客户的提单能寄正本吗？收货人必须写什么？",
+        "expect_doc": "internal/client_sop_acme.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/internal/client_sop_acme.md",
+            "is_expected": true
+          },
+          {
+            "rank": 3,
+            "source": "freight/faq/trade_terms_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/shortqa/telex_vs_original.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 2,
+        "pool_ranks": [
+          2
+        ],
+        "final_ranks": [
+          2
+        ],
+        "latency_sec": 0.0
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "priv_005",
+        "stage": "recall",
+        "strategy": "keyword",
+        "query": "我们箱号跟设备交接单对不上，进港怎么办？",
+        "expect_doc": "internal/sop_bl_checklist.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/internal/sop_bl_checklist.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/rates_and_ports/shanghai_port.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/bl_fields/bl_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/bl_fields/container_seal.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 1,
+        "pool_ranks": [
+          1
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.0
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "priv_006",
+        "stage": "recall",
+        "strategy": "keyword",
+        "query": "公司退运申报要附什么？退税的退运还要什么？",
+        "expect_doc": "internal/sop_customs_window.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/customs/return_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/internal/sop_customs_window.md",
+            "is_expected": true
+          },
+          {
+            "rank": 5,
+            "source": "freight/faq/trade_terms_faq.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 4,
+        "pool_ranks": [
+          4
+        ],
+        "final_ranks": [
+          4
+        ],
+        "latency_sec": 0.0
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "mh_001",
+        "stage": "recall",
+        "strategy": "keyword",
+        "query": "FOB 条款下提单运费标记写什么？如果收货人写错了会怎样？",
+        "expect_doc": "incoterms/FOB.md,bl_fields/parties.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/faq/trade_terms_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/incoterms/risk_transfer_general.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/bl_fields/freight_charges.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": true,
+        "pool_rank": 19,
+        "pool_ranks": [
+          19,
+          14
+        ],
+        "final_ranks": [
+          null,
+          null
+        ],
+        "latency_sec": 0.0
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "mh_002",
+        "stage": "recall",
+        "strategy": "keyword",
+        "query": "CIF 条款下卖方投保什么险别？如果买方要求平安险怎么办？",
+        "expect_doc": "incoterms/CIF.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/incoterms/CIF.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/faq/trade_terms_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/incoterms/CIP.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/incoterms/risk_transfer_general.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/longdocs/incoterms_2020_full.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 1,
+        "pool_ranks": [
+          1
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.0
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "mh_003",
+        "stage": "recall",
+        "strategy": "keyword",
+        "query": "锂电池出口要 UN38.3 的什么测试？危险品怎么申报？",
+        "expect_doc": "customs/un38_3_lithium.md,longdocs/un38_3_full_process.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/customs/un38_3_lithium.md",
+            "is_expected": true
+          },
+          {
+            "rank": 4,
+            "source": "freight/faq/trade_terms_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/longdocs/un38_3_full_process.md",
+            "is_expected": true
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 3,
+        "pool_ranks": [
+          3,
+          5
+        ],
+        "final_ranks": [
+          3,
+          5
+        ],
+        "latency_sec": 0.0
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "mh_004",
+        "stage": "recall",
+        "strategy": "keyword",
+        "query": "滞期费和滞箱费分别什么时候开始计费？免箱期怎么算？",
+        "expect_doc": "shortqa/demurrage_vs_detention.md,bl_fields/freight_charges.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/shortqa/demurrage_vs_detention.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/bl_fields/freight_charges.md",
+            "is_expected": true
+          },
+          {
+            "rank": 3,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/faq/trade_terms_faq.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 1,
+        "pool_ranks": [
+          1,
+          2
+        ],
+        "final_ranks": [
+          1,
+          2
+        ],
+        "latency_sec": 0.0
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "hero_001",
+        "stage": "recall",
+        "strategy": "hybrid_rgf",
+        "query": "FOB 和 CIF 的主要区别是什么",
+        "expect_doc": "incoterms/FOB.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/longdocs/incoterms_2020_full.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/bl_fields/freight_charges.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/incoterms/CIP.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/incoterms/risk_transfer_general.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": true,
+        "pool_rank": 12,
+        "pool_ranks": [
+          12
+        ],
+        "final_ranks": [
+          null
+        ],
+        "latency_sec": 0.078
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "hero_002",
+        "stage": "recall",
+        "strategy": "hybrid_rgf",
+        "query": "CIF 条款下海运途中货物损毁谁承担损失",
+        "expect_doc": "incoterms/CIF.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/incoterms/FOB.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/incoterms/CFR.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/incoterms/CIF.md",
+            "is_expected": true
+          },
+          {
+            "rank": 4,
+            "source": "freight/incoterms/CIP.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/incoterms/FCA.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 3,
+        "pool_ranks": [
+          3
+        ],
+        "final_ranks": [
+          3
+        ],
+        "latency_sec": 0.075
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "hero_003",
+        "stage": "recall",
+        "strategy": "hybrid_rgf",
+        "query": "锂电池出口 HS 编码是多少，要什么监管文件",
+        "expect_doc": "hs_codes/lithium_battery.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/hs_codes/lithium_battery.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/customs/un38_3_lithium.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/internal/sop_customs_window.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/incoterms/EXW.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 1,
+        "pool_ranks": [
+          1
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.072
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "hero_004",
+        "stage": "recall",
+        "strategy": "hybrid_rgf",
+        "query": "提单收货人写错会产生什么后果",
+        "expect_doc": "bl_fields/parties.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/bl_fields/bl_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/shortqa/demurrage_vs_detention.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/bl_fields/container_seal.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/internal/sop_bl_checklist.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": true,
+        "pool_rank": 14,
+        "pool_ranks": [
+          14
+        ],
+        "final_ranks": [
+          null
+        ],
+        "latency_sec": 0.09
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "hero_005",
+        "stage": "recall",
+        "strategy": "hybrid_rgf",
+        "query": "滞期费和滞箱费怎么区分",
+        "expect_doc": "shortqa/demurrage_vs_detention.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/shortqa/demurrage_vs_detention.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/bl_fields/freight_charges.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/rates_and_ports/port_codes.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/longdocs/un38_3_full_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/longdocs/incoterms_2020_full.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 1,
+        "pool_ranks": [
+          1
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.078
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "hero_006",
+        "stage": "recall",
+        "strategy": "hybrid_rgf",
+        "query": "出口退运海关要什么手续",
+        "expect_doc": "customs/return_process.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/faq/trade_terms_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/internal/sop_customs_window.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/hs_codes/lithium_battery.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/hs_codes/electronics.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": true,
+        "pool_rank": 11,
+        "pool_ranks": [
+          11
+        ],
+        "final_ranks": [
+          null
+        ],
+        "latency_sec": 0.079
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "hero_007",
+        "stage": "recall",
+        "strategy": "hybrid_rgf",
+        "query": "上海到汉堡的海运费怎么构成",
+        "expect_doc": "rates_and_ports/freight_composition.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/rates_and_ports/freight_composition.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/bl_fields/freight_charges.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/internal/sop_customs_window.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/incoterms/EXW.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/tables/surcharge_table.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 1,
+        "pool_ranks": [
+          1
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.167
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "lt_001",
+        "stage": "recall",
+        "strategy": "hybrid_rgf",
+        "query": "客户说要到港前付运费的是不是 CIF",
+        "expect_doc": "incoterms/CIF.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/incoterms/CFR.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/bl_fields/freight_charges.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/internal/sop_bl_checklist.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/faq/trade_terms_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/incoterms/CIF.md",
+            "is_expected": true
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 5,
+        "pool_ranks": [
+          5
+        ],
+        "final_ranks": [
+          5
+        ],
+        "latency_sec": 0.085
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "lt_002",
+        "stage": "recall",
+        "strategy": "hybrid_rgf",
+        "query": "客人问电池出口要办什么检测",
+        "expect_doc": "customs/un38_3_lithium.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/faq/trade_terms_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/hs_codes/lithium_battery.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/internal/sop_customs_window.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/incoterms/EXW.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": true,
+        "pool_rank": 13,
+        "pool_ranks": [
+          13
+        ],
+        "final_ranks": [
+          null
+        ],
+        "latency_sec": 0.112
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "lt_003",
+        "stage": "recall",
+        "strategy": "hybrid_rgf",
+        "query": "提单上那个收货人跟通知方是不是得写一样的",
+        "expect_doc": "bl_fields/parties.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/bl_fields/parties.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/bl_fields/freight_charges.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/internal/sop_bl_checklist.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/bl_fields/bl_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/processs/bl_amendment.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 1,
+        "pool_ranks": [
+          1
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.079
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "lt_004",
+        "stage": "recall",
+        "strategy": "hybrid_rgf",
+        "query": "货到港没人来提货产生了滞箱费算谁的",
+        "expect_doc": "shortqa/demurrage_vs_detention.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/shortqa/demurrage_vs_detention.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/faq/trade_terms_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/shortqa/telex_vs_original.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/incoterms/FOB.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/rates_and_ports/rotterdam_port.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 1,
+        "pool_ranks": [
+          1
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.078
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "lt_005",
+        "stage": "recall",
+        "strategy": "hybrid_rgf",
+        "query": "海关单子上品名跟发票写的不一样会怎样",
+        "expect_doc": "faq/customs_faq.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/internal/sop_bl_checklist.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/bl_fields/container_seal.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/customs/customs_declaration.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/internal/sop_customs_window.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/hs_codes/lithium_battery.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": true,
+        "pool_rank": 9,
+        "pool_ranks": [
+          9
+        ],
+        "final_ranks": [
+          null
+        ],
+        "latency_sec": 0.319
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "lt_006",
+        "stage": "recall",
+        "strategy": "hybrid_rgf",
+        "query": "我们出口的玩具小孩玩的那种，要什么认证",
+        "expect_doc": "hs_codes/toys.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/internal/sop_customs_window.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/incoterms/EXW.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/incoterms/FCA.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/incoterms/FOB.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": true,
+        "pool_rank": 17,
+        "pool_ranks": [
+          17
+        ],
+        "final_ranks": [
+          null
+        ],
+        "latency_sec": 0.077
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "priv_001",
+        "stage": "recall",
+        "strategy": "hybrid_rgf",
+        "query": "我们公司提单收货人跟通知方写得不一致，单证员要做什么？",
+        "expect_doc": "internal/sop_bl_checklist.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/internal/sop_bl_checklist.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/bl_fields/bl_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/bl_fields/parties.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/internal/rate_rules.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 1,
+        "pool_ranks": [
+          1
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.082
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "priv_002",
+        "stage": "recall",
+        "strategy": "hybrid_rgf",
+        "query": "我们锂电池出口报关前要向海关科做预审吗？要提前几天？",
+        "expect_doc": "internal/sop_customs_window.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/incoterms/EXW.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/internal/sop_customs_window.md",
+            "is_expected": true
+          },
+          {
+            "rank": 3,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/hs_codes/lithium_battery.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/incoterms/CFR.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 2,
+        "pool_ranks": [
+          2
+        ],
+        "final_ranks": [
+          2
+        ],
+        "latency_sec": 0.11
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "priv_003",
+        "stage": "recall",
+        "strategy": "hybrid_rgf",
+        "query": "公司欧线旺季 PSS 加收多少？",
+        "expect_doc": "internal/rate_rules.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/internal/rate_rules.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/internal/sop_customs_window.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/rates_and_ports/rotterdam_port.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/incoterms/risk_transfer_general.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 1,
+        "pool_ranks": [
+          1
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.105
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "priv_004",
+        "stage": "recall",
+        "strategy": "hybrid_rgf",
+        "query": "Acme 客户的提单能寄正本吗？收货人必须写什么？",
+        "expect_doc": "internal/client_sop_acme.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/shortqa/telex_vs_original.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/internal/client_sop_acme.md",
+            "is_expected": true
+          },
+          {
+            "rank": 4,
+            "source": "freight/incoterms/CFR.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/shortqa/hawb_vs_master.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 3,
+        "pool_ranks": [
+          3
+        ],
+        "final_ranks": [
+          3
+        ],
+        "latency_sec": 0.081
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "priv_005",
+        "stage": "recall",
+        "strategy": "hybrid_rgf",
+        "query": "我们箱号跟设备交接单对不上，进港怎么办？",
+        "expect_doc": "internal/sop_bl_checklist.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/internal/sop_bl_checklist.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/bl_fields/bl_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/hs_codes/machinery.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/incoterms/FOB.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 1,
+        "pool_ranks": [
+          1
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.095
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "priv_006",
+        "stage": "recall",
+        "strategy": "hybrid_rgf",
+        "query": "公司退运申报要附什么？退税的退运还要什么？",
+        "expect_doc": "internal/sop_customs_window.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/incoterms/FOB.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/shortqa/hawb_vs_master.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/faq/trade_terms_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/shortqa/telex_vs_original.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": true,
+        "pool_rank": 12,
+        "pool_ranks": [
+          12
+        ],
+        "final_ranks": [
+          null
+        ],
+        "latency_sec": 0.08
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "mh_001",
+        "stage": "recall",
+        "strategy": "hybrid_rgf",
+        "query": "FOB 条款下提单运费标记写什么？如果收货人写错了会怎样？",
+        "expect_doc": "incoterms/FOB.md,bl_fields/parties.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/longdocs/incoterms_2020_full.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/incoterms/risk_transfer_general.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/bl_fields/bl_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/internal/sop_bl_checklist.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": true,
+        "pool_rank": 10,
+        "pool_ranks": [
+          10,
+          12
+        ],
+        "final_ranks": [
+          null,
+          null
+        ],
+        "latency_sec": 0.074
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "mh_002",
+        "stage": "recall",
+        "strategy": "hybrid_rgf",
+        "query": "CIF 条款下卖方投保什么险别？如果买方要求平安险怎么办？",
+        "expect_doc": "incoterms/CIF.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/incoterms/CIF.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/incoterms/CFR.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/incoterms/CIP.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/faq/trade_terms_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/incoterms/EXW.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 1,
+        "pool_ranks": [
+          1
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.08
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "mh_003",
+        "stage": "recall",
+        "strategy": "hybrid_rgf",
+        "query": "锂电池出口要 UN38.3 的什么测试？危险品怎么申报？",
+        "expect_doc": "customs/un38_3_lithium.md,longdocs/un38_3_full_process.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/hs_codes/lithium_battery.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/longdocs/un38_3_full_process.md",
+            "is_expected": true
+          },
+          {
+            "rank": 3,
+            "source": "freight/customs/un38_3_lithium.md",
+            "is_expected": true
+          },
+          {
+            "rank": 4,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/internal/sop_customs_window.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 3,
+        "pool_ranks": [
+          3,
+          2
+        ],
+        "final_ranks": [
+          3,
+          2
+        ],
+        "latency_sec": 0.122
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "mh_004",
+        "stage": "recall",
+        "strategy": "hybrid_rgf",
+        "query": "滞期费和滞箱费分别什么时候开始计费？免箱期怎么算？",
+        "expect_doc": "shortqa/demurrage_vs_detention.md,bl_fields/freight_charges.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/shortqa/demurrage_vs_detention.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/longdocs/incoterms_2020_full.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/bl_fields/freight_charges.md",
+            "is_expected": true
+          },
+          {
+            "rank": 4,
+            "source": "freight/shortqa/telex_vs_original.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/internal/rate_rules.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 1,
+        "pool_ranks": [
+          1,
+          3
+        ],
+        "final_ranks": [
+          1,
+          3
+        ],
+        "latency_sec": 0.217
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "hero_001",
+        "stage": "recall",
+        "strategy": "semantic_rerank",
+        "query": "FOB 和 CIF 的主要区别是什么",
+        "expect_doc": "incoterms/FOB.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/longdocs/incoterms_2020_full.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/longdocs/incoterms_2020_full.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/incoterms/risk_transfer_general.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/incoterms/CIP.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/bl_fields/freight_charges.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": false,
+        "pool_rank": null,
+        "pool_ranks": [
+          null
+        ],
+        "final_ranks": [
+          null
+        ],
+        "latency_sec": 0.572
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "hero_002",
+        "stage": "recall",
+        "strategy": "semantic_rerank",
+        "query": "CIF 条款下海运途中货物损毁谁承担损失",
+        "expect_doc": "incoterms/CIF.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/incoterms/CIF.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/incoterms/FOB.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/incoterms/CIP.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/incoterms/CFR.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/tables/surcharge_table.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 8,
+        "pool_ranks": [
+          8
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.549
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "hero_003",
+        "stage": "recall",
+        "strategy": "semantic_rerank",
+        "query": "锂电池出口 HS 编码是多少，要什么监管文件",
+        "expect_doc": "hs_codes/lithium_battery.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/hs_codes/lithium_battery.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/customs/un38_3_lithium.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/internal/sop_customs_window.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/longdocs/un38_3_full_process.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 2,
+        "pool_ranks": [
+          2
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.605
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "hero_004",
+        "stage": "recall",
+        "strategy": "semantic_rerank",
+        "query": "提单收货人写错会产生什么后果",
+        "expect_doc": "bl_fields/parties.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/bl_fields/bl_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/bl_fields/container_seal.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/internal/sop_bl_checklist.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/processs/bl_amendment.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": false,
+        "pool_rank": null,
+        "pool_ranks": [
+          null
+        ],
+        "final_ranks": [
+          null
+        ],
+        "latency_sec": 0.556
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "hero_005",
+        "stage": "recall",
+        "strategy": "semantic_rerank",
+        "query": "滞期费和滞箱费怎么区分",
+        "expect_doc": "shortqa/demurrage_vs_detention.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/shortqa/demurrage_vs_detention.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/bl_fields/freight_charges.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/internal/sop_customs_window.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/bl_fields/bl_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/internal/rate_rules.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 2,
+        "pool_ranks": [
+          2
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.581
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "hero_006",
+        "stage": "recall",
+        "strategy": "semantic_rerank",
+        "query": "出口退运海关要什么手续",
+        "expect_doc": "customs/return_process.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/internal/sop_customs_window.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/hs_codes/electronics.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/hs_codes/lithium_battery.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/incoterms/EXW.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": false,
+        "pool_rank": null,
+        "pool_ranks": [
+          null
+        ],
+        "final_ranks": [
+          null
+        ],
+        "latency_sec": 0.696
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "hero_007",
+        "stage": "recall",
+        "strategy": "semantic_rerank",
+        "query": "上海到汉堡的海运费怎么构成",
+        "expect_doc": "rates_and_ports/freight_composition.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/rates_and_ports/freight_composition.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/tables/surcharge_table.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/incoterms/CFR.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/incoterms/CIF.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/shortqa/demurrage_vs_detention.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 12,
+        "pool_ranks": [
+          12
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.529
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "lt_001",
+        "stage": "recall",
+        "strategy": "semantic_rerank",
+        "query": "客户说要到港前付运费的是不是 CIF",
+        "expect_doc": "incoterms/CIF.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/incoterms/CIF.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/faq/trade_terms_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/incoterms/CFR.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/incoterms/FOB.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/bl_fields/freight_charges.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 10,
+        "pool_ranks": [
+          10
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.452
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "lt_002",
+        "stage": "recall",
+        "strategy": "semantic_rerank",
+        "query": "客人问电池出口要办什么检测",
+        "expect_doc": "customs/un38_3_lithium.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/internal/sop_customs_window.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/hs_codes/lithium_battery.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/hs_codes/electronics.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/bl_fields/marks_numbers.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/faq/trade_terms_faq.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": false,
+        "pool_rank": null,
+        "pool_ranks": [
+          null
+        ],
+        "final_ranks": [
+          null
+        ],
+        "latency_sec": 0.532
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "lt_003",
+        "stage": "recall",
+        "strategy": "semantic_rerank",
+        "query": "提单上那个收货人跟通知方是不是得写一样的",
+        "expect_doc": "bl_fields/parties.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/bl_fields/parties.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/internal/sop_bl_checklist.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/processs/bl_amendment.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/bl_fields/bl_process.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 9,
+        "pool_ranks": [
+          9
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.511
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "lt_004",
+        "stage": "recall",
+        "strategy": "semantic_rerank",
+        "query": "货到港没人来提货产生了滞箱费算谁的",
+        "expect_doc": "shortqa/demurrage_vs_detention.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/faq/trade_terms_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/shortqa/demurrage_vs_detention.md",
+            "is_expected": true
+          },
+          {
+            "rank": 3,
+            "source": "freight/bl_fields/freight_charges.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/internal/sop_customs_window.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/incoterms/FOB.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 1,
+        "pool_ranks": [
+          1
+        ],
+        "final_ranks": [
+          2
+        ],
+        "latency_sec": 0.444
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "lt_005",
+        "stage": "recall",
+        "strategy": "semantic_rerank",
+        "query": "海关单子上品名跟发票写的不一样会怎样",
+        "expect_doc": "faq/customs_faq.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/customs/customs_declaration.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/processs/bl_amendment.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/bl_fields/container_seal.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/internal/sop_bl_checklist.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/bl_fields/bl_process.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": false,
+        "pool_rank": null,
+        "pool_ranks": [
+          null
+        ],
+        "final_ranks": [
+          null
+        ],
+        "latency_sec": 0.733
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "lt_006",
+        "stage": "recall",
+        "strategy": "semantic_rerank",
+        "query": "我们出口的玩具小孩玩的那种，要什么认证",
+        "expect_doc": "hs_codes/toys.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/internal/sop_customs_window.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/customs/ata_carnet.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/hs_codes/lithium_battery.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/incoterms/EXW.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/bl_fields/bl_process.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": false,
+        "pool_rank": null,
+        "pool_ranks": [
+          null
+        ],
+        "final_ranks": [
+          null
+        ],
+        "latency_sec": 0.737
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "priv_001",
+        "stage": "recall",
+        "strategy": "semantic_rerank",
+        "query": "我们公司提单收货人跟通知方写得不一致，单证员要做什么？",
+        "expect_doc": "internal/sop_bl_checklist.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/internal/sop_bl_checklist.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/bl_fields/parties.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/shortqa/hawb_vs_master.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/bl_fields/bl_process.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 3,
+        "pool_ranks": [
+          3
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.497
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "priv_002",
+        "stage": "recall",
+        "strategy": "semantic_rerank",
+        "query": "我们锂电池出口报关前要向海关科做预审吗？要提前几天？",
+        "expect_doc": "internal/sop_customs_window.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/internal/sop_customs_window.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/customs/un38_3_lithium.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/hs_codes/lithium_battery.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/longdocs/un38_3_full_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/rates_and_ports/rotterdam_port.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 11,
+        "pool_ranks": [
+          11
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.595
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "priv_003",
+        "stage": "recall",
+        "strategy": "semantic_rerank",
+        "query": "公司欧线旺季 PSS 加收多少？",
+        "expect_doc": "internal/rate_rules.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/internal/rate_rules.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/rates_and_ports/rotterdam_port.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/internal/sop_customs_window.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/bl_fields/bl_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/longdocs/export_licenses_system.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 6,
+        "pool_ranks": [
+          6
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.509
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "priv_004",
+        "stage": "recall",
+        "strategy": "semantic_rerank",
+        "query": "Acme 客户的提单能寄正本吗？收货人必须写什么？",
+        "expect_doc": "internal/client_sop_acme.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/internal/client_sop_acme.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/shortqa/telex_vs_original.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/bl_fields/bl_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/internal/sop_bl_checklist.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 12,
+        "pool_ranks": [
+          12
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.695
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "priv_005",
+        "stage": "recall",
+        "strategy": "semantic_rerank",
+        "query": "我们箱号跟设备交接单对不上，进港怎么办？",
+        "expect_doc": "internal/sop_bl_checklist.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/internal/sop_bl_checklist.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/bl_fields/bl_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/processs/bl_amendment.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/shortqa/hawb_vs_master.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 2,
+        "pool_ranks": [
+          2
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.449
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "priv_006",
+        "stage": "recall",
+        "strategy": "semantic_rerank",
+        "query": "公司退运申报要附什么？退税的退运还要什么？",
+        "expect_doc": "internal/sop_customs_window.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/tables/surcharge_table.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/internal/sop_bl_checklist.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/hs_codes/lithium_battery.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/internal/rate_rules.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/incoterms/EXW.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": false,
+        "pool_rank": null,
+        "pool_ranks": [
+          null
+        ],
+        "final_ranks": [
+          null
+        ],
+        "latency_sec": 0.45
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "mh_001",
+        "stage": "recall",
+        "strategy": "semantic_rerank",
+        "query": "FOB 条款下提单运费标记写什么？如果收货人写错了会怎样？",
+        "expect_doc": "incoterms/FOB.md,bl_fields/parties.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/bl_fields/freight_charges.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/bl_fields/bl_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/internal/sop_bl_checklist.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/bl_fields/parties.md",
+            "is_expected": true
+          },
+          {
+            "rank": 5,
+            "source": "freight/customs/customs_declaration.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": true,
+        "pool_rank": 8,
+        "pool_ranks": [
+          8,
+          14
+        ],
+        "final_ranks": [
+          null,
+          4
+        ],
+        "latency_sec": 0.501
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "mh_002",
+        "stage": "recall",
+        "strategy": "semantic_rerank",
+        "query": "CIF 条款下卖方投保什么险别？如果买方要求平安险怎么办？",
+        "expect_doc": "incoterms/CIF.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/incoterms/CIF.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/incoterms/CIP.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/incoterms/CFR.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/faq/trade_terms_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/incoterms/FOB.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 8,
+        "pool_ranks": [
+          8
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.642
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "mh_003",
+        "stage": "recall",
+        "strategy": "semantic_rerank",
+        "query": "锂电池出口要 UN38.3 的什么测试？危险品怎么申报？",
+        "expect_doc": "customs/un38_3_lithium.md,longdocs/un38_3_full_process.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/longdocs/un38_3_full_process.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/customs/un38_3_lithium.md",
+            "is_expected": true
+          },
+          {
+            "rank": 3,
+            "source": "freight/internal/sop_customs_window.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/hs_codes/lithium_battery.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/longdocs/export_licenses_system.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 12,
+        "pool_ranks": [
+          12,
+          9
+        ],
+        "final_ranks": [
+          2,
+          1
+        ],
+        "latency_sec": 0.537
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "mh_004",
+        "stage": "recall",
+        "strategy": "semantic_rerank",
+        "query": "滞期费和滞箱费分别什么时候开始计费？免箱期怎么算？",
+        "expect_doc": "shortqa/demurrage_vs_detention.md,bl_fields/freight_charges.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/shortqa/demurrage_vs_detention.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/bl_fields/freight_charges.md",
+            "is_expected": true
+          },
+          {
+            "rank": 3,
+            "source": "freight/internal/rate_rules.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/tables/surcharge_table.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/bl_fields/parties.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 1,
+        "pool_ranks": [
+          1,
+          7
+        ],
+        "final_ranks": [
+          1,
+          2
+        ],
+        "latency_sec": 0.526
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "hero_001",
+        "stage": "recall",
+        "strategy": "hybrid_rerank",
+        "query": "FOB 和 CIF 的主要区别是什么",
+        "expect_doc": "incoterms/FOB.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/incoterms/FOB.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/incoterms/CIF.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/faq/trade_terms_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/incoterms/CFR.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/longdocs/incoterms_2020_full.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 12,
+        "pool_ranks": [
+          12
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.456
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "hero_002",
+        "stage": "recall",
+        "strategy": "hybrid_rerank",
+        "query": "CIF 条款下海运途中货物损毁谁承担损失",
+        "expect_doc": "incoterms/CIF.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/incoterms/CIF.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/incoterms/FOB.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/incoterms/CIP.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/faq/trade_terms_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/incoterms/CFR.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 3,
+        "pool_ranks": [
+          3
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.459
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "hero_003",
+        "stage": "recall",
+        "strategy": "hybrid_rerank",
+        "query": "锂电池出口 HS 编码是多少，要什么监管文件",
+        "expect_doc": "hs_codes/lithium_battery.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/hs_codes/lithium_battery.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/customs/un38_3_lithium.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/customs/export_licenses.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/customs/customs_declaration.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 1,
+        "pool_ranks": [
+          1
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.494
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "hero_004",
+        "stage": "recall",
+        "strategy": "hybrid_rerank",
+        "query": "提单收货人写错会产生什么后果",
+        "expect_doc": "bl_fields/parties.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/bl_fields/bl_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/bl_fields/parties.md",
+            "is_expected": true
+          },
+          {
+            "rank": 3,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/bl_fields/container_seal.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/faq/trade_terms_faq.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 12,
+        "pool_ranks": [
+          12
+        ],
+        "final_ranks": [
+          2
+        ],
+        "latency_sec": 0.478
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "hero_005",
+        "stage": "recall",
+        "strategy": "hybrid_rerank",
+        "query": "滞期费和滞箱费怎么区分",
+        "expect_doc": "shortqa/demurrage_vs_detention.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/shortqa/demurrage_vs_detention.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/bl_fields/freight_charges.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/customs/return_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/internal/sop_customs_window.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/incoterms/FOB.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 1,
+        "pool_ranks": [
+          1
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.555
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "hero_006",
+        "stage": "recall",
+        "strategy": "hybrid_rerank",
+        "query": "出口退运海关要什么手续",
+        "expect_doc": "customs/return_process.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/customs/return_process.md",
+            "is_expected": true
+          },
+          {
+            "rank": 3,
+            "source": "freight/internal/sop_customs_window.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/longdocs/export_licenses_system.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/hs_codes/electronics.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 11,
+        "pool_ranks": [
+          11
+        ],
+        "final_ranks": [
+          2
+        ],
+        "latency_sec": 0.519
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "hero_007",
+        "stage": "recall",
+        "strategy": "hybrid_rerank",
+        "query": "上海到汉堡的海运费怎么构成",
+        "expect_doc": "rates_and_ports/freight_composition.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/rates_and_ports/freight_composition.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/internal/rate_rules.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/tables/surcharge_table.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/rates_and_ports/hamburg_port.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/bl_fields/marks_numbers.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 1,
+        "pool_ranks": [
+          1
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.574
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "lt_001",
+        "stage": "recall",
+        "strategy": "hybrid_rerank",
+        "query": "客户说要到港前付运费的是不是 CIF",
+        "expect_doc": "incoterms/CIF.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/incoterms/CIF.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/faq/trade_terms_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/incoterms/CFR.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/incoterms/risk_transfer_general.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/incoterms/FOB.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 5,
+        "pool_ranks": [
+          5
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.476
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "lt_002",
+        "stage": "recall",
+        "strategy": "hybrid_rerank",
+        "query": "客人问电池出口要办什么检测",
+        "expect_doc": "customs/un38_3_lithium.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/longdocs/un38_3_full_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/customs/un38_3_lithium.md",
+            "is_expected": true
+          },
+          {
+            "rank": 4,
+            "source": "freight/customs/export_licenses.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/internal/sop_customs_window.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 13,
+        "pool_ranks": [
+          13
+        ],
+        "final_ranks": [
+          3
+        ],
+        "latency_sec": 0.714
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "lt_003",
+        "stage": "recall",
+        "strategy": "hybrid_rerank",
+        "query": "提单上那个收货人跟通知方是不是得写一样的",
+        "expect_doc": "bl_fields/parties.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/bl_fields/parties.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/internal/sop_bl_checklist.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/faq/trade_terms_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/processs/bl_amendment.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 1,
+        "pool_ranks": [
+          1
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.647
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "lt_004",
+        "stage": "recall",
+        "strategy": "hybrid_rerank",
+        "query": "货到港没人来提货产生了滞箱费算谁的",
+        "expect_doc": "shortqa/demurrage_vs_detention.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/faq/trade_terms_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/shortqa/demurrage_vs_detention.md",
+            "is_expected": true
+          },
+          {
+            "rank": 3,
+            "source": "freight/customs/return_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/bl_fields/parties.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/bl_fields/freight_charges.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 1,
+        "pool_ranks": [
+          1
+        ],
+        "final_ranks": [
+          2
+        ],
+        "latency_sec": 0.518
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "lt_005",
+        "stage": "recall",
+        "strategy": "hybrid_rerank",
+        "query": "海关单子上品名跟发票写的不一样会怎样",
+        "expect_doc": "faq/customs_faq.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/customs/customs_declaration.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/processs/bl_amendment.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/bl_fields/container_seal.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/bl_fields/parties.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 9,
+        "pool_ranks": [
+          9
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.542
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "lt_006",
+        "stage": "recall",
+        "strategy": "hybrid_rerank",
+        "query": "我们出口的玩具小孩玩的那种，要什么认证",
+        "expect_doc": "hs_codes/toys.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/longdocs/export_licenses_system.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/hs_codes/toys.md",
+            "is_expected": true
+          },
+          {
+            "rank": 3,
+            "source": "freight/customs/export_licenses.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/internal/sop_customs_window.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 17,
+        "pool_ranks": [
+          17
+        ],
+        "final_ranks": [
+          2
+        ],
+        "latency_sec": 0.585
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "priv_001",
+        "stage": "recall",
+        "strategy": "hybrid_rerank",
+        "query": "我们公司提单收货人跟通知方写得不一致，单证员要做什么？",
+        "expect_doc": "internal/sop_bl_checklist.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/internal/sop_bl_checklist.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/bl_fields/parties.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/shortqa/hawb_vs_master.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/bl_fields/bl_process.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 1,
+        "pool_ranks": [
+          1
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.468
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "priv_002",
+        "stage": "recall",
+        "strategy": "hybrid_rerank",
+        "query": "我们锂电池出口报关前要向海关科做预审吗？要提前几天？",
+        "expect_doc": "internal/sop_customs_window.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/internal/sop_customs_window.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/customs/un38_3_lithium.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/hs_codes/lithium_battery.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/longdocs/un38_3_full_process.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 2,
+        "pool_ranks": [
+          2
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.526
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "priv_003",
+        "stage": "recall",
+        "strategy": "hybrid_rerank",
+        "query": "公司欧线旺季 PSS 加收多少？",
+        "expect_doc": "internal/rate_rules.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/internal/rate_rules.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/tables/surcharge_table.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/rates_and_ports/freight_composition.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/rates_and_ports/rotterdam_port.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 1,
+        "pool_ranks": [
+          1
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.466
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "priv_004",
+        "stage": "recall",
+        "strategy": "hybrid_rerank",
+        "query": "Acme 客户的提单能寄正本吗？收货人必须写什么？",
+        "expect_doc": "internal/client_sop_acme.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/internal/client_sop_acme.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/shortqa/telex_vs_original.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/bl_fields/bl_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/faq/trade_terms_faq.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 3,
+        "pool_ranks": [
+          3
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.491
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "priv_005",
+        "stage": "recall",
+        "strategy": "hybrid_rerank",
+        "query": "我们箱号跟设备交接单对不上，进港怎么办？",
+        "expect_doc": "internal/sop_bl_checklist.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/internal/sop_bl_checklist.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/bl_fields/container_seal.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/bl_fields/bl_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/rates_and_ports/shanghai_port.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 1,
+        "pool_ranks": [
+          1
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.569
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "priv_006",
+        "stage": "recall",
+        "strategy": "hybrid_rerank",
+        "query": "公司退运申报要附什么？退税的退运还要什么？",
+        "expect_doc": "internal/sop_customs_window.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/internal/sop_customs_window.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/customs/return_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/longdocs/export_licenses_system.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/internal/sop_bl_checklist.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 12,
+        "pool_ranks": [
+          12
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.528
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "mh_001",
+        "stage": "recall",
+        "strategy": "hybrid_rerank",
+        "query": "FOB 条款下提单运费标记写什么？如果收货人写错了会怎样？",
+        "expect_doc": "incoterms/FOB.md,bl_fields/parties.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/bl_fields/freight_charges.md",
+            "is_expected": false
+          },
+          {
+            "rank": 2,
+            "source": "freight/bl_fields/bl_process.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/internal/sop_bl_checklist.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/faq/trade_terms_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/faq/bl_faq.md",
+            "is_expected": false
+          }
+        ],
+        "hit": false,
+        "hit20": true,
+        "pool_rank": 10,
+        "pool_ranks": [
+          10,
+          11
+        ],
+        "final_ranks": [
+          null,
+          null
+        ],
+        "latency_sec": 0.617
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "mh_002",
+        "stage": "recall",
+        "strategy": "hybrid_rerank",
+        "query": "CIF 条款下卖方投保什么险别？如果买方要求平安险怎么办？",
+        "expect_doc": "incoterms/CIF.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/incoterms/CIF.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/incoterms/CIP.md",
+            "is_expected": false
+          },
+          {
+            "rank": 3,
+            "source": "freight/incoterms/CFR.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/faq/trade_terms_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/longdocs/incoterms_2020_full.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 1,
+        "pool_ranks": [
+          1
+        ],
+        "final_ranks": [
+          1
+        ],
+        "latency_sec": 0.631
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "mh_003",
+        "stage": "recall",
+        "strategy": "hybrid_rerank",
+        "query": "锂电池出口要 UN38.3 的什么测试？危险品怎么申报？",
+        "expect_doc": "customs/un38_3_lithium.md,longdocs/un38_3_full_process.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/longdocs/un38_3_full_process.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/customs/un38_3_lithium.md",
+            "is_expected": true
+          },
+          {
+            "rank": 3,
+            "source": "freight/longdocs/un38_3_full_process.md",
+            "is_expected": true
+          },
+          {
+            "rank": 4,
+            "source": "freight/faq/customs_faq.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/internal/sop_customs_window.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 3,
+        "pool_ranks": [
+          3,
+          2
+        ],
+        "final_ranks": [
+          2,
+          1
+        ],
+        "latency_sec": 0.685
+      },
+      {
+        "run_id": "run_1798365102",
+        "case_id": "mh_004",
+        "stage": "recall",
+        "strategy": "hybrid_rerank",
+        "query": "滞期费和滞箱费分别什么时候开始计费？免箱期怎么算？",
+        "expect_doc": "shortqa/demurrage_vs_detention.md,bl_fields/freight_charges.md",
+        "top5": [
+          {
+            "rank": 1,
+            "source": "freight/shortqa/demurrage_vs_detention.md",
+            "is_expected": true
+          },
+          {
+            "rank": 2,
+            "source": "freight/bl_fields/freight_charges.md",
+            "is_expected": true
+          },
+          {
+            "rank": 3,
+            "source": "freight/rates_and_ports/hamburg_port.md",
+            "is_expected": false
+          },
+          {
+            "rank": 4,
+            "source": "freight/internal/rate_rules.md",
+            "is_expected": false
+          },
+          {
+            "rank": 5,
+            "source": "freight/faq/trade_terms_faq.md",
+            "is_expected": false
+          }
+        ],
+        "hit": true,
+        "hit20": true,
+        "pool_rank": 1,
+        "pool_ranks": [
+          1,
+          3
+        ],
+        "final_ranks": [
+          1,
+          2
+        ],
+        "latency_sec": 0.893
       }
     ]
   }
