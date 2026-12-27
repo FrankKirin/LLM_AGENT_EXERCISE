@@ -51,6 +51,20 @@ REPORT_PATH = Path("docs/eval_report.md")
 JUDGE_FAITHFULNESS_THRESHOLD = 6.5
 
 
+def _norm(s: str) -> str:
+    """关键词/回答机械归一化：NFKC（全角→半角）+ 去全部空白 + casefold。
+
+    治格式性差异（mh_002 实证：期望「C 险」、模型写「C险」——语义对字符串 miss）。
+    不去标点：HS 编码的点（8507.60）、温度的 ±° 是内容不是格式噪音，
+    去标点会制造假阳性（「1.5」→「15」撞无关内容）。
+    """
+    import unicodedata
+
+    s = unicodedata.normalize("NFKC", s)
+    s = "".join(s.split())
+    return s.casefold()
+
+
 def diff_hits(cur: dict[str, bool], old: dict[str, bool]) -> tuple[list[str], list[str]]:
     """两轮明细 diff（方向显式：cur=最新一轮，old=上一轮）。
 
@@ -167,8 +181,8 @@ def _parse_sse_tokens(resp) -> str:
     return _parse_sse(resp)[0]
 
 
-def _run_v1_chat_with_usage(query: str) -> tuple[str, int | None, list[str]]:
-    """调 /v1/chat，返回 (回答文本, total_tokens)（TestClient 缓冲整个 SSE 流）。
+def _do_chat(query: str) -> tuple[str, int | None, list[str]]:
+    """单次调 /v1/chat（TestClient 缓冲整个 SSE 流）——_run_v1_chat_with_usage 的单次尝试体。
 
     mock：verify_tenant（假租户，合法 UUID——与向量库 tenant 一致）与
     check_token_quota（评测测回答质量，配额是 M2 已验证能力）。
@@ -203,6 +217,29 @@ def _run_v1_chat_with_usage(query: str) -> tuple[str, int | None, list[str]]:
             },
         )
     return _parse_sse(resp)
+
+
+def _run_v1_chat_with_usage(
+    query: str, max_attempts: int = 4,
+) -> tuple[str, int | None, list[str], int]:
+    """调 /v1/chat，瞬时失败指数退避重试（首次 + 3 次重试 = 最多 4 次调用，
+    sleep 1s → 2s → 4s）——API 抖动不污染评测结果（hero_001 实证：500 一次
+    即永久红，报告不完整）。
+
+    返回 (回答文本, total_tokens, citations, attempts)——attempts 为实际调用
+    次数（审计用：报告可区分"重试救回"与"一次过"）。
+    latency 口径：调用方 t0 包住整个重试过程，端到端含退避等待（诚实口径）。
+    """
+    last_err: Exception | None = None
+    for attempt in range(1, max_attempts + 1):
+        try:
+            return _do_chat(query) + (attempt,)
+        except Exception as e:  # noqa: BLE001  评测工具：任何调用异常都值得重试
+            last_err = e
+            print(f"  调用失败（第 {attempt}/{max_attempts} 次）: {e}")
+            if attempt < max_attempts:
+                time.sleep(2 ** (attempt - 1))  # 1s → 2s → 4s
+    raise last_err  # type: ignore[misc]  # 循环内必然赋值，mypy 需显式声明
 
 
 def _run_v1_chat(query: str) -> str:
@@ -375,18 +412,22 @@ def stage_regression() -> dict:
         for case in case_list:
             expect = case["expect"]
             t0 = time.time()
+            max_attempts_default = 4  # 与 _run_v1_chat_with_usage 默认值同源（异常分支审计用）
             total_tokens = None
             try:
-                resp, total_tokens, citations = _run_v1_chat_with_usage(case["query"])
+                resp, total_tokens, citations, attempts = _run_v1_chat_with_usage(
+                    case["query"],
+                )
                 latency = round(time.time() - t0, 2)
             except Exception as e:  # noqa: BLE001  单用例调用异常不中断整类评测
-                resp, latency = "", 0
-                print(f"  {case['case_id']} 调用异常: {e}")
+                resp, latency, attempts = "", 0, max_attempts_default
+                print(f"  {case['case_id']} 调用异常（{attempts} 次尝试均失败）: {e}")
                 traces.append({
                     "run_id": run_id, "case_id": case["case_id"],
                     "query": case["query"], "response_full": "",
                     "context": "", "error": str(e),
                     "latency_sec": latency, "total_tokens": None,
+                    "attempts": attempts,
                 })
             else:
                 traces.append({
@@ -395,44 +436,49 @@ def stage_regression() -> dict:
                     # 实际检索 context（citation 事件 text 拼接）——judge 兜底/复评的数据源
                     "context": "\n\n".join(citations),
                     "latency_sec": latency, "total_tokens": total_tokens,
+                    "attempts": attempts,
                 })
 
             if case_type == "adversarial_case":
                 # "或"逻辑：任一诚实划界词命中即通过（拒答行为是确定性信号，
                 # judge 不可靠——评测报告实证 adv_002 诚实拒答被 judge 判"不有用"）
-                kw_detail = [{"keyword": k, "hit": k in resp} for k in expect["key_contain"]]
+                kw_detail = [{"keyword": k, "hit": _norm(k) in _norm(resp)} for k in expect["key_contain"]]
                 task_success = any(d["hit"] for d in kw_detail)
             else:
                 # "且"逻辑：全部关键词命中（精确值断言免费且确定——8507/UN38.3）
-                kw_detail = [{"keyword": k, "hit": k in resp} for k in expect["key_contain"]]
+                kw_detail = [{"keyword": k, "hit": _norm(k) in _norm(resp)} for k in expect["key_contain"]]
                 task_success = all(d["hit"] for d in kw_detail)
             # 负面断言：key_not_contain 中任一关键词出现即判失败（防幻觉模板）
             not_contain = expect.get("key_not_contain", [])
             if not_contain:
-                neg_hits = [k for k in not_contain if k in resp]
+                neg_hits = [k for k in not_contain if _norm(k) in _norm(resp)]
                 if neg_hits:
                     task_success = False
                     kw_detail.append({"keyword": f"negative_hit: {neg_hits}", "hit": False})
-                # judge 兜底：字符串未命中时，judge 判回答是否忠于期望文档
-                # （hero_002 类：检索命中、LLM 同义改写、字符串 miss 但语义对）
-                if not task_success:
-                    import asyncio
 
-                    from infra.eval.llm_judge import judge
+            # judge 兜底：字符串未命中时，judge 判回答是否忠于期望文档
+            # （hero_002 类：检索命中、LLM 同义改写、字符串 miss 但语义对；
+            #  mh_004 实证 bug：兜底此前嵌在 not_contain 块内——无 key_not_contain
+            #  的用例（mh_002/mh_004）永不触发，语义对的 miss 白白判 fail）
+            # adversarial 豁免保持既有口径：judge 对诚实拒答不可靠（adv_002 实证）
+            if not task_success and case_type != "adversarial_case":
+                import asyncio
 
-                    try:
-                        # 多跳题用 docs 数组（拼前两篇作裁判参考）；其余题 doc 字符串
-                        expect_doc = (expect.get("docs") or [expect["doc"]])[0]
-                        result = asyncio.run(judge.score(
-                            case["query"], _load_expect_doc(expect_doc), resp,
-                        ))
-                        if result is not None and result.faithfulness >= JUDGE_FAITHFULNESS_THRESHOLD:
-                            task_success = True
-                            kw_detail.append(
-                                {"keyword": f"judge faithfulness={result.faithfulness}", "hit": True}
-                            )
-                    except Exception as e:  # noqa: BLE001  judge 失败不中断评测
-                        print(f"  {case['case_id']} judge 兜底失败: {e}")
+                from infra.eval.llm_judge import judge
+
+                try:
+                    # 多跳题用 docs 数组（拼前两篇作裁判参考）；其余题 doc 字符串
+                    expect_doc = (expect.get("docs") or [expect["doc"]])[0]
+                    result = asyncio.run(judge.score(
+                        case["query"], _load_expect_doc(expect_doc), resp,
+                    ))
+                    if result is not None and result.faithfulness >= JUDGE_FAITHFULNESS_THRESHOLD:
+                        task_success = True
+                        kw_detail.append(
+                            {"keyword": f"judge faithfulness={result.faithfulness}", "hit": True}
+                        )
+                except Exception as e:  # noqa: BLE001  judge 失败不中断评测
+                    print(f"  {case['case_id']} judge 兜底失败: {e}")
 
             # 客户隔离泄漏检查（全局自动推导）：query 未提及客户别名 → 回答不得
             # 引用该客户专属条款（mh_001 实证：通用 FOB 问题串台引用 Acme SOP）。
@@ -515,7 +561,9 @@ def stage_judge(sample: int = 10, seed: int = 42) -> dict:
             case_type, {"hallucination": [], "faithfulness": [], "usefulness": [], "details": []}
         )
         try:
-            resp, total_tokens, citations = _run_v1_chat_with_usage(case["query"])
+            resp, total_tokens, citations, attempts = _run_v1_chat_with_usage(
+                case["query"],
+            )
             # context = 实际检索 context（SSE citation 事件 text 拼接）——judge 评
             # "忠于实际检索到的文档"（RAGAS 主流口径：生成层忠实度，检索质量归 recall 阶段）。
             # 生成分支用例（adv_004 类）无检索 → citations 空 → context 空——真实情况。
@@ -526,6 +574,7 @@ def stage_judge(sample: int = 10, seed: int = 42) -> dict:
                 "run_id": run_id, "case_id": case["case_id"],
                 "query": case["query"], "context": context,
                 "response_full": resp, "total_tokens": total_tokens,
+                "attempts": attempts,
             }
             import asyncio
 

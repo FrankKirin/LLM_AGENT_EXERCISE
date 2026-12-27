@@ -47,13 +47,13 @@ class OfflineEvaluator:
 
             if expect.get("key_contain"):
                 # 如果key要求包含哪些value，看一下是否包含，包含返回1，否则返回0
-                metric.task_success = 1.0 if all(k in resp for k in expect["key_contain"]) else 0.0
+                metric.task_success = 1.0 if all(k.replace(" ", "") in resp.replace(" ", "") for k in expect["key_contain"]) else 0.0
             else:
                 metric.task_success = 1.0
 
             # 负面断言：key_not_contain 中任一关键词出现即判失败（防幻觉模板）
             not_contain = expect.get("key_not_contain", [])
-            if not_contain and any(k in resp for k in not_contain):
+            if not_contain and any(k.replace(" ", "") in resp.replace(" ", "") for k in not_contain):
                 metric.task_success = 0.0
 
             metric.is_timeout = metric.full_latency > expect.get("timeout", 10)

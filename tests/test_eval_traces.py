@@ -21,7 +21,8 @@ def tmp_paths(tmp_path, monkeypatch):
 def _patch_chat(monkeypatch, response="完整回答全文" * 10, tokens=100,
                 citations=("检索文档甲", "检索文档乙")):
     def fake(query):
-        return response, tokens, list(citations)
+        # 契约同步：_run_v1_chat_with_usage 返回 4 元组（含 attempts 审计字段）
+        return response, tokens, list(citations), 1
 
     monkeypatch.setattr(run_eval, "_run_v1_chat_with_usage", fake)
 
@@ -77,6 +78,61 @@ def test_regression_trace_on_exception(tmp_paths, monkeypatch, no_real_judge):
     assert failed["error"] == "LLM down"
     # 异常分支 detail 照常记录（现有行为不回归）
     assert result["details"][0]["task_success"] is False
+
+
+def test_retry_saves_flaky_call(tmp_paths, monkeypatch, no_real_judge):
+    """退避重试：前 2 次调用失败、第 3 次成功 → attempts=3 且评测通过。
+
+    sleep 被 mock 掉——测试不真等退避；attempts 审计字段进 trace。
+    """
+    calls = {"n": 0}
+
+    HERO001 = "FOB 和 CIF 的主要区别是什么"
+
+    def flaky(query):
+        if query == HERO001:
+            calls["n"] += 1
+        if query == HERO001 and calls["n"] < 3:
+            raise RuntimeError("API 500 抖动")
+        # 回答须含 hero_001 的期望关键词（风险转移/运费）才判通过
+        return "重试后成功：风险转移与运费要点", 100, ["检索文档甲"]
+
+    monkeypatch.setattr(run_eval, "_do_chat", flaky)
+    monkeypatch.setattr(run_eval.time, "sleep", lambda s: None)
+
+    result = run_eval.stage_regression()
+    detail = next(d for d in result["details"] if d["case_id"] == "hero_001")
+    trace = next(t for t in result["traces"] if t["case_id"] == "hero_001")
+
+    assert calls["n"] == 3  # 首次 + 2 次重试
+    assert trace["attempts"] == 3  # 审计字段落 trace
+    assert detail["task_success"] is True
+    assert detail["response_snippet"].startswith("重试后成功")
+
+
+def test_retry_exhausted_marks_fail(tmp_paths, monkeypatch, no_real_judge):
+    """4 次调用全失败 → attempts=4、task_success False、error 进 trace。"""
+    calls = {"n": 0}
+
+    HERO001 = "FOB 和 CIF 的主要区别是什么"
+
+    def always_down(query):
+        if query == HERO001:
+            calls["n"] += 1
+        if query == HERO001:
+            raise RuntimeError("API down")
+
+    monkeypatch.setattr(run_eval, "_do_chat", always_down)
+    monkeypatch.setattr(run_eval.time, "sleep", lambda s: None)
+
+    result = run_eval.stage_regression()
+    detail = next(d for d in result["details"] if d["case_id"] == "hero_001")
+    trace = next(t for t in result["traces"] if t["case_id"] == "hero_001")
+
+    assert calls["n"] == 4  # 首次 + 3 次重试
+    assert trace["attempts"] == 4
+    assert trace["error"] == "API down"
+    assert detail["task_success"] is False
 
 
 def test_persist_traces_writes_jsonl(tmp_paths, monkeypatch, no_real_judge):
