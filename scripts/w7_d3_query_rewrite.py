@@ -9,8 +9,8 @@
 import json
 import asyncio
 from langchain_core.messages import HumanMessage
-from core.agentic_rag import build_agentic_rag_graph
-from core.logger import logger
+from domain.agentic_rag import build_agentic_rag_graph
+from infra.logger import logger
 
 async def test_query_rewrite():
     """测试查询重写功能"""

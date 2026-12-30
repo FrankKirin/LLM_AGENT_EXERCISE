@@ -5,7 +5,7 @@
 # 3.task_results：各Workder执行结果汇总
 # 4.next_workder：下一个要执行的worker名称
 import operator
-from core.logger import logger
+from infra.logger import logger
 from typing import TypedDict, Annotated
 from langchain.messages import AnyMessage, HumanMessage, ToolMessage, AIMessage
 

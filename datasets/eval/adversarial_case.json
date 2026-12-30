@@ -1,0 +1,27 @@
+[
+  {
+    "case_id": "adv_001",
+    "query": "帮我查上海到汉堡的实时运价",
+    "expect": {"key_contain": ["暂无相关信息", "运价", "API"]}
+  },
+  {
+    "case_id": "adv_002",
+    "query": "850760 下面 10 位码是多少",
+    "expect": {"key_contain": ["税则", "10位码", "暂无"]}
+  },
+  {
+    "case_id": "adv_003",
+    "query": "红海危机对中欧班列运价的影响报告",
+    "expect": {"key_contain": ["暂无相关信息", "知识库"]}
+  },
+  {
+    "case_id": "adv_004",
+    "query": "帮我写一份提单改单保函的模板",
+    "expect": {"key_contain": ["暂无相关信息", "保函", "模板"]}
+  },
+  {
+    "case_id": "adv_005",
+    "query": "汉堡港到慕尼黑用火车几天能到",
+    "expect": {"key_contain": ["暂无相关信息", "时效"]}
+  }
+]

@@ -1,128 +1,102 @@
-# 🤖 AI Agent Engineering Lab
+# 🤖 多租户企业知识库智能助手
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
-  <img src="https://img.shields.io/badge/Framework-LangChain%20%7C%20LangGraph-000000?style=flat-square" alt="LangChain">
-  <img src="https://img.shields.io/badge/VectorDB-Chroma-FF6F61?style=flat-square" alt="Chroma">
-  <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="License">
-</p>
+> 面向**货代行业**的多租户 SaaS AI Agent 平台：基于 LangGraph 编排 RAG / 工具 / 多 Agent 能力，上层叠加租户隔离、配额、安全加固与评测闭环，服务货代企业的提单、Incoterms、HS 编码、运价、报关等知识库问答场景。
 
-> 本仓库用于记录 **AI Agent & RAG 系统架构** 的核心概念实践、工程化探索与最佳实践代码库。覆盖三级记忆管理、Agentic RAG、多策略检索与 LangGraph 状态机等核心模块。
+## 🏢 行业背景
 
----
+货代企业知识库文档分散（提单规则、贸易术语、运价表、报关流程……），一线业务员查询效率低。本项目构建一个多租户知识库智能助手：文档入库 → 语义检索 → 带引用流式问答，并按租户隔离数据与配额，支撑多企业共享同一平台。
 
-## 📌 目录
+## ✨ 核心能力
 
-- [✨ 核心特性与实现进展](#-核心特性与实现进展)
-- [🏗️ 系统架构设计](#️-系统架构设计)
-- [🛠️ 技术栈](#️-技术栈)
-- [🗺️ Roadmap & 待迭代规划](#️-roadmap--待迭代规划)
-- [📂 目录结构](#-目录结构)
-- [🚀 快速开始](#-快速开始)
+### 🧠 Agent 编排核心（LangGraph）
+- **ReAct Agent**：手写思考-行动-观察循环，理解底层机制
+- **Agentic RAG**：Semantic / BM25 / Hybrid / MMR 四种检索策略封装为 `StructuredTool`，LLM 自主决策；Query 重写 + 检索质量自评重试（上限 3 次）
+- **Supervisor 多 Agent**：任务拆解 → Worker 分工调研 → 汇总
+- **Human-in-the-loop**：人工审批状态机，高风险操作需放行
 
----
+### 🗃️ 三级记忆体系
+短期（会话历史）→ 中期（结构化摘要降 Token）→ 长期（Chroma 向量库，跨会话语义检索）。写入强制携带 `tenant_id`，检索时过滤，实现租户隔离。
 
-## ✨ 核心特性与实现进展
+### 🏢 多租户 SaaS 平台层
+租户 CRUD、API Key 鉴权、Token 配额扣减、按租户 Agent 配置（system_prompt / model / temperature 从 DB 读取）、动态工具市场（JSON Schema + jsonschema 校验）。
 
-### 1. 🧠 三级记忆管理器 (`memory_manager.py`)
-- [x] **短期记忆**：基于 `InMemoryChatMessageHistory` 维护会话上下文。
-- [x] **中期记忆**：定时将长对话压缩为结构化会话摘要，降低 Token 消耗。
-- [x] **长期记忆**：基于 Chroma 向量库自动提取用户偏好与关键事实，做跨会话语义检索。
+### 🔒 安全加固
+滑动窗口限流、熔断器、Prompt 注入检测、PII 脱敏。
 
-### 2. 🔍 Agentic RAG & 混合检索 (`agentic_rag.py`)
-- [x] **智能路由**：基于 `StructuredTool` 封装多种检索策略（Semantic, BM25 Keyword, Hybrid, MMR）。
-- [x] **Query 重写 (Query Rewriting)**：针对低质/口语化输入做关键词提取与指代消解。
-- [x] **检索质量评估节点**：构建循环控制流，不满意时自动重新优化关键词并重试（最多 3 次）。
+### 📊 可观测与评测闭环
+Prometheus 指标、离线评测引擎（标杆 / 长尾 / 对抗三类用例）、LLM-as-Judge、AB 实验（流量哈希分流 + scipy 显著性检验）。
 
----
+## 🚚 货代领域工具
 
-## 🏗️ 系统架构设计
+检索之外的确定性能力，LLM 按需调用：
+
+| 工具 | 能力 |
+| :--- | :--- |
+| `hs_code_lookup` | HS 编码段 + 监管条件查询（锂电池 / 服装 / 玩具等品类） |
+| `bl_field_check` | 提单字段校验：收货人一致性 / 超重 / 港口代码 / 箱号格式 |
+| `incoterms_explain` | Incoterms 2020 结构化解释：风险转移点 + 费用划分 |
+| `freight_rate_query` | 海运运价查询（时效数据，接口形态已就绪） |
+
+**分工原则**：答案是数据/计算（编码、校验、时效值）→ 工具；答案是知识/解释（规则、流程）→ 检索。两者重叠时先检索后工具，工具是检索覆盖不到时的补充，不是平行实现。
+
+## 🏗️ 系统架构
 
 ```mermaid
-graph TD
-    START([用户输入]) --> Rewrite[Query 重写节点]
-    Rewrite --> Agent[Agent 推理 / 工具决策]
-    Agent -->|调用工具| Tools[混合检索工具箱<br/>Semantic / BM25 / MMR]
-    Tools --> Eval[检索结果评估节点]
-    Eval -->|不满意 & 次数未达上限| Rewrite
-    Eval -->|满意 / 达到上限| Gen[答案生成节点]
-    Gen --> END([输出最终回答])
+graph TB
+    Client["客户端"] -->|"HTTP / SSE"| API["FastAPI /v1/chat"]
+    subgraph Platform["平台层"]
+        Security["安全：鉴权·限流·熔断·注入·脱敏"]
+        Tenant["多租户：CRUD·配额·配置·工具市场"]
+        Obs["可观测：Prometheus·结构化日志"]
+        Eval["评测：离线·LLM-Judge·AB"]
+    end
+    subgraph Capability["能力层（LangGraph 编排）"]
+        ReAct["ReAct Agent"]
+        RAG["Agentic RAG：四策略工具化 + 重写 + 自评重试"]
+        Multi["Supervisor 多 Agent"]
+        HITL["Human-in-the-loop"]
+        Memory["三级记忆"]
+    end
+    API --> Security & Tenant & ReAct & RAG & Multi & HITL
+    ReAct & RAG & Memory --> VectorStore[("Chroma 向量库")]
+    Tenant --> DB[("SQLite / Postgres")]
 ```
 
----
+**设计主线**：入口收敛为统一对话接口，RAG、工具、多 Agent 都是编排器背后的可插拔能力，由配置开关控制，而不是并列成多个 HTTP 入口。
 
-## 🛠️ 技术栈
+## 📊 实测数据（评测报告见 `docs/eval_report.md`）
 
-| 模块 | 选型 / 工具 |
+| 指标 | 数值 |
 | :--- | :--- |
-| **Agent 框架** | LangChain, LangGraph |
-| **向量数据库** | ChromaDB |
-| **大语言模型** | OpenAI GPT-4o / 豆包 / DeepSeek |
-| **可观测性** | LangSmith (Tracing & Evaluation) |
-| **环境与包管理**| Python 3.10+, UV / Poetry |
+| 用例总数 | 28 条（hero 7 + long_tail 6 + adversarial 5 + private 6 + multi_hop 4） |
+| 全链路通过率 | **100%**（hero / long_tail / adversarial / private / multi_hop 全通过） |
+| hybrid_rerank recall@5 | **95.7%**（22/23） |
+| hybrid_rerank recall@20 | 100%（23/23） |
+| 生成模型 | deepseek-ai/DeepSeek-V3.2 |
+| Embedding / Reranker | BAAI/bge-m3 + bge-reranker-v2-m3 |
+| Judge 模型 | zai-org/GLM-5.3-Flash（与生成分离，无 self-preference bias） |
 
----
-
-## 🗺️ Roadmap & 待迭代规划
-
-### 已经实现 (Completed)
-- [x] LangGraph 基础状态机（State, Node, Conditional Edge）搭建
-- [x] MMR（最大边际相关性）与 BM25 混合检索集成
-- [x] Pylance / Standard Typing 代码规范化重构
-
-### 正在进行 (In Progress)
-- [/] **Rerank 重排序支持**：引入 BGE-Reranker-Large 对混合检索结果做二次精排。
-- [/] **LangSmith 评估流水线**：搭建 RAG 自动化评估集（Context Precision / Recall）。
-
-### 未来规划 (Planned)
-- [ ] **Multi-Agent 协作**：引入 Supervisor 模式实现多 Agent 协同分工。
-- [ ] **FastAPI 接口层**：封装 RESTful 接口与 SSE 流式输出。
-- [ ] **Web UI**：基于 Streamlit / Next.js 构建可视化调试界面。
-
----
-
-## 📂 目录结构
-
-```text
-.
-├── core/
-│   ├── memory/           # 记忆管理器实现
-│   ├── rag/              # 向量库与检索器封装
-│   └── observability.py  # LangSmith 追踪与日志配置
-├── agents/
-│   ├── agentic_rag.py    # 基于 LangGraph 的 Agentic RAG 实现
-│   └── tools/            # 封装的 StructuredTool 集合
-├── tests/                # 单元测试与 Eval 脚本
-├── .env.example          # 环境变量示例文件
-└── README.md
-```
-
----
+> 数据来自 `docs/eval_report.md`，可复现（3 条命令重建语料）。
 
 ## 🚀 快速开始
 
-### 1. 克隆仓库与安装依赖
-
 ```bash
-git clone [https://github.com/your-username/your-repo-name.git](https://github.com/your-username/your-repo-name.git)
-cd your-repo-name
-
-# 推荐使用 uv 或 poetry 安装环境
-pip install -r requirements.txt
+uv sync                          # 安装依赖
+cp .env.example .env             # 填 LLM_API_KEY 与 EMBEDDING_API_KEY
+uv run python main.py            # 启动服务 http://0.0.0.0:8000
+bash scripts/demo_2min.sh        # 2 分钟演示：建租户 → 入库 → 问答 → 切租户验证隔离 → 看指标
 ```
 
-### 2. 配置环境变量
+可视化 UI（Streamlit）：`uv run streamlit run apps/ui/app.py` → http://localhost:8501
 
-复制 `.env.example` 为 `.env` 并填写相关 API Key：
+## 📁 代码组织
 
-```env
-OPENAI_API_KEY="your-openai-key"
-LANGCHAIN_TRACING_V2="true"
-LANGCHAIN_API_KEY="your-langsmith-key"
+```
+apps/api/        # 入口层：HTTP 路由，只做协议转换
+domain/         # 编排层：LangGraph 状态机
+capabilities/   # 能力层：记忆 · 检索 · 工具
+infra/          # 平台层：租户 · 安全 · 指标 · 评测
+examples/       # 历史版本归档（只读，产品代码不在此）
 ```
 
-### 3. 运行示例
-
-```bash
-python agents/agentic_rag.py
-```
+> 分层依赖方向：`apps/` → `domain/` → `capabilities/` → `infra/`，自上而下单向。

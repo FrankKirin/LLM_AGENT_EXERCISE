@@ -1,8 +1,11 @@
 # 把后台复杂的检索服务，包装成AI Agent能够听懂并调用的工具
 from langchain_core.tools import tool
-from rag.retrieval.service import RetrievalStrategy, RetrievalService
+
+from rag.retrieval.service import RetrievalService, RetrievalStrategy
+
 
 def build_retrieval_tools(retrieval_service:RetrievalService):
+    from infra.tenant_context import get_tenant_id
 
     @tool
     def semantic_search(query:str, top_k:int=5):
@@ -14,6 +17,7 @@ def build_retrieval_tools(retrieval_service:RetrievalService):
             query=query,
             strategy=RetrievalStrategy.SEMANTIC,
             top_k=top_k,
+            tenant_id=get_tenant_id(),
         )
 
     @tool
@@ -26,6 +30,7 @@ def build_retrieval_tools(retrieval_service:RetrievalService):
             query=query,
             strategy=RetrievalStrategy.KEYWORD,
             top_k=top_k,
+            tenant_id=get_tenant_id(),
         )
 
     @tool
@@ -38,6 +43,7 @@ def build_retrieval_tools(retrieval_service:RetrievalService):
             query=query,
             strategy=RetrievalStrategy.HYBRID,
             top_k=top_k,
+            tenant_id=get_tenant_id(),
         )
 
     @tool
@@ -50,6 +56,7 @@ def build_retrieval_tools(retrieval_service:RetrievalService):
             query=query,
             strategy=RetrievalStrategy.MMR,
             top_k=top_k,
+            tenant_id=get_tenant_id(),
         )
 
     return [

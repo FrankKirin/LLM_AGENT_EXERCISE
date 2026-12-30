@@ -1,8 +1,8 @@
 import asyncio
-from core.logger import logger
+from infra.logger import logger
 from langchain_core.messages import HumanMessage
-from core.memory_agent import build_memory_agent_graph
-from core.memory_agent import MemoryAgentState
+from domain.memory_agent import build_memory_agent_graph
+from domain.memory_agent import MemoryAgentState
 
 
 async def test_memory_extraction():

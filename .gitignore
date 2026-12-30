@@ -58,3 +58,12 @@ chroma_db/
 
 # 所有png
 *.png
+
+# AI Agent
+.deveco/
+
+# env file
+.env.*
+
+# eval_traces
+docs/eval_traces

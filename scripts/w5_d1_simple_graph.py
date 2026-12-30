@@ -1,9 +1,9 @@
 from typing import TypedDict, Annotated, Sequence
 from langchain_core.messages import BaseMessage, HumanMessage
 import operator
-from core.lc_baseline import llm
+from infra.lc_baseline import llm
 from langgraph.graph import StateGraph, START, END
-from core.logger import logger
+from infra.logger import logger
 
 class AgentState(TypedDict):
     # operator.add使得每次message不是覆盖而是追加

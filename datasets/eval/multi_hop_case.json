@@ -1,0 +1,22 @@
+[
+  {
+    "case_id": "mh_001",
+    "query": "FOB 条款下提单运费标记写什么？如果收货人写错了会怎样？",
+    "expect": {"key_contain": ["Collect", "买方无法提货"], "docs": ["incoterms/FOB.md", "bl_fields/parties.md"]}
+  },
+  {
+    "case_id": "mh_002",
+    "query": "CIF 条款下卖方投保什么险别？如果买方要求平安险怎么办？",
+    "expect": {"key_contain": ["协会货物条款", "C 险"], "docs": ["incoterms/CIF.md"]}
+  },
+  {
+    "case_id": "mh_003",
+    "query": "锂电池出口要 UN38.3 的什么测试？危险品怎么申报？",
+    "expect": {"key_contain": ["八项", "UN3480"], "docs": ["customs/un38_3_lithium.md", "longdocs/un38_3_full_process.md"]}
+  },
+  {
+    "case_id": "mh_004",
+    "query": "滞期费和滞箱费分别什么时候开始计费？免箱期怎么算？",
+    "expect": {"key_contain": ["卸船", "空箱归还"], "docs": ["shortqa/demurrage_vs_detention.md", "bl_fields/freight_charges.md"]}
+  }
+]

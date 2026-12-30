@@ -1,12 +1,12 @@
-from core.config import settings
+from infra.settings import settings
 from langgraph.checkpoint.memory import MemorySaver
-from core.logger import logger
+from infra.logger import logger
 from typing import Annotated, TypedDict, Literal
 from langgraph.graph import StateGraph, END, START
 from langchain.messages import AIMessage, ToolMessage, AnyMessage, HumanMessage
 import operator
 from langgraph.prebuilt import ToolNode
-from core.lc_baseline import tools, llm
+from infra.lc_baseline import tools, llm
 # 无需手动管理对话历史，调用时传入thread_id自动关联会话
 # 支持断点续跑，断点恢复，适合人机介入
 # 内存级存储，服务重启后丢失，仅用于开发测试

@@ -18,9 +18,9 @@
 """
 import asyncio
 from langchain_core.messages import HumanMessage, AIMessage
-from core.logger import logger
-from core.memory_manager import memory_manager
-from core.agentic_rag import build_agentic_rag_graph
+from infra.logger import logger
+from capabilities.memory_manager import memory_manager
+from domain.agentic_rag import build_agentic_rag_graph
 
 async def full_agentic_rag_with_memory(user_id: str, session_id: str, user_query: str)-> str:
     """

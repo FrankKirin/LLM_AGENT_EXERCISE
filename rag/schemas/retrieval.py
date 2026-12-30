@@ -3,6 +3,7 @@ from typing import Any
 from langchain_core.documents import Document
 from pydantic import BaseModel, Field
 
+
 class RetrievalResult(BaseModel):
     # 单个检索到的文档
     document: Document

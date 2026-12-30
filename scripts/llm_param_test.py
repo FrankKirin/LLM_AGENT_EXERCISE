@@ -1,7 +1,7 @@
 from openai import OpenAI
-from core.config import settings
+from infra.settings import settings
 import json
-from core.logger import logger
+from infra.logger import logger
 
 # 只设置了base_url和api_key是为什么？
 client = OpenAI(

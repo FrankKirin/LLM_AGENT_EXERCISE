@@ -1,10 +1,25 @@
 # 设计思路：
-# 本地开发用docker-compose一键启动所有依赖服务
-# 开发环境可以用uv run启动，挂载源码实现热更新
-
-version: "3.9"
+# 本地开发用 docker-compose 一键启动 app + Postgres + Prometheus。
+# 开发环境挂载源码实现热更新；DATABASE_URL 指向 compose 内 postgres 服务——
+# M2 的 AsyncPostgresSaver checkpointer 分支首次真实环境验证。
 
 services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: agent
+      POSTGRES_PASSWORD: agent
+      POSTGRES_DB: agent
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agent -d agent"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - agent-network
+
   app:
     build:
       context: .
@@ -14,15 +29,25 @@ services:
     env_file:
       - .env
     volumes:
-      # 开发环境挂载源码，实现热更新
-      - ./core:/app/core
-      - ./api:/app/api
+      # 挂载路径已随 M1 目录收敛更新（core/api → apps/domain/capabilities/infra）
+      - ./apps:/app/apps
+      - ./domain:/app/domain
+      - ./capabilities:/app/capabilities
+      - ./infra:/app/infra
+      - ./rag:/app/rag
+      - ./datasets:/app/datasets
       - ./chroma_db:/app/chroma_db
+      - ./scripts:/app/scripts
     environment:
       - ENV=development
-    # 开发环境用uv run启动，带reload
+      # Postgres checkpointer + 租户表（M2 的 DATABASE_URL 分支首次真实执行）
+      - DATABASE_URL=postgresql://agent:agent@postgres:5432/agent
+    # 开发环境用 uvicorn 启动，带 reload
     command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
     restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy   # PG 就绪才起 app——避免启动期连接失败
     networks:
       - agent-network
 
@@ -40,3 +65,6 @@ services:
 networks:
   agent-network:
     driver: bridge
+
+volumes:
+  pgdata:   # checkpointer + 租户数据持久化——compose down/up 不丢
